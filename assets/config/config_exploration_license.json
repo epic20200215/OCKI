@@ -1,0 +1,47 @@
+{
+  "LICENSE_LEVELS": [
+    {
+      "license_level": "C",
+      "display_name": "C级探索许可证",
+      "is_initial": true,
+      "promotion_requires": {
+        "eligible_probe_completions": 0
+      }
+    },
+    {
+      "license_level": "B",
+      "display_name": "B级探索许可证",
+      "promotion_requires": {
+        "eligible_probe_completions": 2
+      }
+    },
+    {
+      "license_level": "A",
+      "display_name": "A级探索许可证",
+      "promotion_requires": {
+        "eligible_probe_completions": 5
+      }
+    },
+    {
+      "license_level": "S",
+      "display_name": "S级探索许可证",
+      "promotion_requires": {
+        "eligible_probe_completions": 9
+      }
+    },
+    {
+      "license_level": "SS",
+      "display_name": "SS级探索许可证",
+      "promotion_requires": {
+        "eligible_probe_completions": 14
+      }
+    },
+    {
+      "license_level": "SSS",
+      "display_name": "SSS级探索许可证",
+      "promotion_requires": {
+        "eligible_probe_completions": 20
+      }
+    }
+  ]
+}

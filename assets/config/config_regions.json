@@ -1,0 +1,84 @@
+{
+  "REGIONS": [
+    {
+      "region_id": "region_town_ocki",
+      "name": "奥奇城镇",
+      "short_name": "奥奇镇",
+      "unlock_completed_tasks": 0,
+      "default_open": true,
+      "order": 1
+    },
+    {
+      "region_id": "region_farm_wheat",
+      "name": "麦穗农场",
+      "short_name": "麦穗农场",
+      "unlock_completed_tasks": 0,
+      "default_open": true,
+      "order": 2
+    },
+    {
+      "region_id": "region_forest_echo",
+      "name": "回声森林",
+      "short_name": "回声森林",
+      "unlock_completed_tasks": 0,
+      "default_open": true,
+      "order": 3
+    },
+    {
+      "region_id": "region_station_starloop",
+      "name": "星环探测站",
+      "short_name": "星环站",
+      "unlock_completed_tasks": 5,
+      "default_open": false,
+      "order": 4
+    },
+    {
+      "region_id": "region_lab_future",
+      "name": "未来科技馆",
+      "short_name": "科技馆",
+      "unlock_completed_tasks": 10,
+      "default_open": false,
+      "order": 5
+    },
+    {
+      "region_id": "region_coast_tide",
+      "name": "潮汐海岸",
+      "short_name": "潮汐海岸",
+      "unlock_completed_tasks": 18,
+      "default_open": false,
+      "order": 6
+    },
+    {
+      "region_id": "region_art_creative",
+      "name": "创意艺术馆",
+      "short_name": "艺术馆",
+      "unlock_completed_tasks": 28,
+      "default_open": false,
+      "order": 7
+    },
+    {
+      "region_id": "region_game_workshop",
+      "name": "游戏工坊",
+      "short_name": "游戏工坊",
+      "unlock_completed_tasks": 40,
+      "default_open": false,
+      "order": 8
+    },
+    {
+      "region_id": "region_medical_relief",
+      "name": "医疗救助站",
+      "short_name": "救助站",
+      "unlock_completed_tasks": 55,
+      "default_open": false,
+      "order": 9
+    },
+    {
+      "region_id": "region_arena_vigor",
+      "name": "跃能竞技场",
+      "short_name": "竞技场",
+      "unlock_completed_tasks": 72,
+      "default_open": false,
+      "order": 10
+    }
+  ]
+}

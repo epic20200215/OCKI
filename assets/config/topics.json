@@ -1,0 +1,76 @@
+{
+  "TOPICS": [
+    {
+      "topic_id": "topic_town_new_investigator_intro",
+      "parent_topic_id": "parent_topic_town_investigator_path",
+      "topic_name": "新调查官的委任",
+      "real_world_problem": "帮助新用户建立身份感并理解奥奇镇的世界入口",
+      "ai_core_mechanism": "轻量能力调研与信息判断",
+      "recommended_regions": ["region_town_ocki"],
+      "recommended_npc_types": ["guide", "town_manager"],
+      "supported_task_types": ["onboarding"],
+      "supported_age_bands": ["6-8", "9-12", "13-15"],
+      "supported_ability_layers": ["L1", "L2"]
+    },
+    {
+      "topic_id": "topic_town_lost_pet",
+      "parent_topic_id": "parent_topic_town_lost_pet",
+      "topic_name": "寻找走失的宠物",
+      "real_world_problem": "根据有效线索找到走失的小动物",
+      "ai_core_mechanism": "线索清洗、规则提炼与藏身点预测",
+      "recommended_regions": ["region_town_ocki"],
+      "recommended_npc_types": ["guide", "pet_owner"],
+      "supported_task_types": ["mainline", "daily", "probe"],
+      "supported_age_bands": ["6-8", "9-12", "13-15"],
+      "supported_ability_layers": ["L1", "L2", "L3"]
+    },
+    {
+      "topic_id": "topic_farm_leaf_signal",
+      "parent_topic_id": "parent_topic_farm_orchard_health",
+      "topic_name": "生病的果园",
+      "real_world_problem": "分辨哪些叶片样本值得进入后续识别训练",
+      "ai_core_mechanism": "样本筛选、清洗与标签准备",
+      "recommended_regions": ["region_farm_wheat"],
+      "recommended_npc_types": ["orchard_keeper", "farm_helper"],
+      "supported_task_types": ["daily", "mainline", "probe"],
+      "supported_age_bands": ["6-8", "9-12", "13-15"],
+      "supported_ability_layers": ["L1", "L2", "L3"]
+    },
+    {
+      "topic_id": "topic_farm_orchard_ai_doctor",
+      "parent_topic_id": "parent_topic_farm_orchard_health",
+      "topic_name": "训练果园小医生",
+      "real_world_problem": "把筛好的叶片样本变成病虫害初步识别助手",
+      "ai_core_mechanism": "样本标注、模型训练与误差归因",
+      "recommended_regions": ["region_farm_wheat"],
+      "recommended_npc_types": ["orchard_keeper", "guide"],
+      "supported_task_types": ["mainline", "probe"],
+      "supported_age_bands": ["6-8", "9-12", "13-15"],
+      "supported_ability_layers": ["L1", "L2", "L3"]
+    },
+    {
+      "topic_id": "topic_forest_water_source",
+      "parent_topic_id": "parent_topic_forest_environment_check",
+      "topic_name": "调查异常的水源",
+      "real_world_problem": "优先锁定最应该采样检查的河段",
+      "ai_core_mechanism": "环境线索筛选与采样优先级判断",
+      "recommended_regions": ["region_forest_echo"],
+      "recommended_npc_types": ["forest_ranger", "guide"],
+      "supported_task_types": ["daily", "mainline", "probe"],
+      "supported_age_bands": ["6-8", "9-12", "13-15"],
+      "supported_ability_layers": ["L1", "L2", "L3"]
+    },
+    {
+      "topic_id": "topic_forest_water_ai_check",
+      "parent_topic_id": "parent_topic_forest_environment_check",
+      "topic_name": "给溪流做体检",
+      "real_world_problem": "将上次锁定的采样点变成水质异常初步检查助手",
+      "ai_core_mechanism": "多特征样本分类、验证与结果解释",
+      "recommended_regions": ["region_forest_echo"],
+      "recommended_npc_types": ["forest_ranger", "guide"],
+      "supported_task_types": ["mainline", "probe"],
+      "supported_age_bands": ["6-8", "9-12", "13-15"],
+      "supported_ability_layers": ["L1", "L2", "L3"]
+    }
+  ]
+}

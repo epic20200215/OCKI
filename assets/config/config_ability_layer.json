@@ -1,0 +1,85 @@
+{
+  "ABILITY_LAYERS": [
+    {
+      "age_band": "6-8",
+      "ability_layer": "L1",
+      "display_name": "L1 入门",
+      "ui_difficulty_badge": "C",
+      "step_complexity": "light",
+      "prompt_strength": "high",
+      "validation_depth": "light"
+    },
+    {
+      "age_band": "6-8",
+      "ability_layer": "L2",
+      "display_name": "L2 标准",
+      "ui_difficulty_badge": "B",
+      "step_complexity": "standard",
+      "prompt_strength": "medium",
+      "validation_depth": "standard"
+    },
+    {
+      "age_band": "6-8",
+      "ability_layer": "L3",
+      "display_name": "L3 进阶",
+      "ui_difficulty_badge": "A",
+      "step_complexity": "expanded",
+      "prompt_strength": "medium",
+      "validation_depth": "expanded"
+    },
+    {
+      "age_band": "9-12",
+      "ability_layer": "L1",
+      "display_name": "L1 入门",
+      "ui_difficulty_badge": "B",
+      "step_complexity": "light",
+      "prompt_strength": "medium",
+      "validation_depth": "light"
+    },
+    {
+      "age_band": "9-12",
+      "ability_layer": "L2",
+      "display_name": "L2 标准",
+      "ui_difficulty_badge": "A",
+      "step_complexity": "standard",
+      "prompt_strength": "medium",
+      "validation_depth": "standard"
+    },
+    {
+      "age_band": "9-12",
+      "ability_layer": "L3",
+      "display_name": "L3 进阶",
+      "ui_difficulty_badge": "S",
+      "step_complexity": "expanded",
+      "prompt_strength": "low",
+      "validation_depth": "expanded"
+    },
+    {
+      "age_band": "13-15",
+      "ability_layer": "L1",
+      "display_name": "L1 入门",
+      "ui_difficulty_badge": "A",
+      "step_complexity": "standard",
+      "prompt_strength": "medium",
+      "validation_depth": "standard"
+    },
+    {
+      "age_band": "13-15",
+      "ability_layer": "L2",
+      "display_name": "L2 标准",
+      "ui_difficulty_badge": "S",
+      "step_complexity": "expanded",
+      "prompt_strength": "low",
+      "validation_depth": "expanded"
+    },
+    {
+      "age_band": "13-15",
+      "ability_layer": "L3",
+      "display_name": "L3 进阶",
+      "ui_difficulty_badge": "SS",
+      "step_complexity": "advanced",
+      "prompt_strength": "low",
+      "validation_depth": "advanced"
+    }
+  ]
+}

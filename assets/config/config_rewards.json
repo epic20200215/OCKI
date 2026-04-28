@@ -1,0 +1,28 @@
+{
+  "SUB_TASK_GEM_BASE": 10,
+  "MAIN_TASK_REWARD_MULTIPLIER": 1.5,
+  "SUB_TASK_ABILITY_BASE": 2,
+  "QUALITY_WEIGHT_RANGE": [0.5, 2.0],
+  "ITERATION_BONUS_FACTOR": 1.2,
+  "STREAK_MILESTONE_REWARDS": {
+    "3": 10,
+    "7": 20,
+    "14": 30,
+    "30": 50,
+    "50": 100,
+    "100": 200,
+    "365": 500
+  },
+  "DAILY_CHALLENGE_GEM": 15,
+  "DAILY_CHALLENGE_ENERGY": 10,
+  "WEEKEND_TASK_GEM": 30,
+  "WEEKEND_TASK_ABILITY_MULTIPLIER": 2,
+  "ACHIEVEMENT_REWARDS_BY_RARITY": {
+    "common": 10,
+    "uncommon": 20,
+    "rare": 40,
+    "epic": 80,
+    "legendary": 150
+  },
+  "GRADE_THRESHOLDS": { "A": 1.5, "B": 1.0, "C": 0.7, "D": 0 }
+}

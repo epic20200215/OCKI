@@ -39,3 +39,18 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local Android SDK (optional; used when ANDROID_HOME is not set globally)
+.android-sdk/
+assets/.generated-cache/
+
+# local browser/debug/test artifacts
+.chrome-*/
+.lint.out
+.type.out
+logs/
+output/
+dist-dev/
+build-artifacts/
+brand-concept-temp*.png
+write-test.txt

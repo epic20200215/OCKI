@@ -1,0 +1,21 @@
+{
+  "DEFAULT_OPEN_REGION_IDS": [
+    "region_town_ocki",
+    "region_farm_wheat",
+    "region_forest_echo"
+  ],
+  "FIXED_SEQUENCE": [
+    "onboarding_intro_new_investigator",
+    "task_main_lost_pet_basic",
+    "task_daily_farm_leaf_signal_sort",
+    "task_daily_forest_water_source_check"
+  ],
+  "FOLLOWUP_QUEUE_IDS": [
+    "task_main_orchard_ai_doctor",
+    "task_main_forest_water_ai_check"
+  ],
+  "STABLE_DISTRIBUTION_UNLOCK_AFTER": {
+    "fixed_tasks_completed": 3,
+    "first_rank_animation_seen": true
+  }
+}

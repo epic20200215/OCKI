@@ -1,4 +1,7 @@
 {
+  "terminal.integrated.env.windows": {
+    "GRADLE_USER_HOME": "F:\\.gradle"
+  },
   "editor.codeActionsOnSave": {
     "source.fixAll": "explicit",
     "source.organizeImports": "explicit",

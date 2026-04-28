@@ -1,35 +1,56 @@
-import { StatusBar } from 'expo-status-bar';
-import { Platform, StyleSheet } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+import { OckiCard } from '@/components/ui/OckiCard';
+import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
+import { OckiTheme } from '@/constants/OckiTheme';
 
 export default function ModalScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Modal</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/modal.tsx" />
+  const { t } = useTranslation();
+  const router = useRouter();
 
-      {/* Use a light status bar on iOS to account for the black space above the modal */}
-      <StatusBar style={Platform.OS === 'ios' ? 'light' : 'auto'} />
-    </View>
+  return (
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <ScreenScaffold scroll={false}>
+        <View style={styles.wrap}>
+          <OckiCard tone="white" style={styles.card}>
+            <Text style={styles.title}>{t('about.title', { defaultValue: '说明' })}</Text>
+            <Text style={styles.body}>
+              {t('modal.body', {
+                defaultValue: '这是一个临时说明页，后续会替换成正式弹层内容。',
+              })}
+            </Text>
+            <PrimaryButton
+              title={t('modal.close', { defaultValue: '关闭' })}
+              onPress={() => router.back()}
+            />
+          </OckiCard>
+        </View>
+      </ScreenScaffold>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  wrap: {
     flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+  card: {
+    gap: 14,
   },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+  title: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  body: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '700',
+    color: OckiTheme.color.textSecondary,
   },
 });
