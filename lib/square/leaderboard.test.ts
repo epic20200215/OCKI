@@ -6,8 +6,8 @@ import type { SquareMockUser } from '@/lib/square/mockSquareData';
 const REGIONS = [
   {
     region_id: 'region_town_ocki',
-    name: '好奇镇',
-    short_name: '好奇镇',
+    name: '奥奇城镇',
+    short_name: '奥奇城镇',
     unlock_completed_tasks: 0,
     default_open: true,
     order: 1,

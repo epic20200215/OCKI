@@ -38,10 +38,10 @@ export function WebPreviewShell({ children }: Props) {
   const scale = useMemo(() => {
     const availableWidth = Math.max(320, width - 48);
     const availableHeight = Math.max(480, height - 128);
-    const scaleByWidth = availableWidth / preset.width;
-    const scaleByHeight = availableHeight / preset.height;
-    return Math.min(1, Math.max(0.45, Math.min(scaleByWidth, scaleByHeight)));
-  }, [height, preset.height, preset.width, width]);
+    const scaleByWidth = availableWidth / preset.physicalWidth;
+    const scaleByHeight = availableHeight / preset.physicalHeight;
+    return Math.min(1, Math.max(0.15, Math.min(scaleByWidth, scaleByHeight)));
+  }, [height, preset.physicalHeight, preset.physicalWidth, width]);
 
   const onSelect = (nextKey: string) => {
     setDeviceKey(nextKey);
@@ -81,14 +81,26 @@ export function WebPreviewShell({ children }: Props) {
       <View style={styles.viewportStage}>
         <View
           style={[
-            styles.viewport,
+            styles.deviceFrame,
             {
-              width: preset.width,
-              height: preset.height,
+              width: preset.physicalWidth,
+              height: preset.physicalHeight,
               transform: [{ scale }],
             },
           ]}>
-          {children}
+          <View style={styles.renderSurface}>
+            <View
+              style={[
+                styles.appViewport,
+                {
+                  width: preset.logicalWidth,
+                  height: preset.logicalHeight,
+                  transform: [{ scale: preset.pixelRatio }],
+                },
+              ]}>
+              {children}
+            </View>
+          </View>
         </View>
       </View>
     </View>
@@ -145,7 +157,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
   },
-  viewport: {
+  deviceFrame: {
     overflow: 'hidden',
     borderRadius: 30,
     borderWidth: 2,
@@ -155,5 +167,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.28,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 10 },
+  },
+  renderSurface: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+  },
+  appViewport: {
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
   },
 });

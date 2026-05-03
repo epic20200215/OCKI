@@ -56,6 +56,19 @@ function compactK(n: number) {
   return `${(n / 1000).toFixed(1)}k`;
 }
 
+function profileNumber(seed: number) {
+  return 900 + (seed % 900);
+}
+
+function formatJoinedSince(iso: string, locale: string) {
+  const date = new Date(iso);
+  const value = Number.isFinite(date.getTime()) ? date : new Date();
+  if (locale.startsWith('zh')) {
+    return `${value.getFullYear()} 年 ${value.getMonth() + 1} 月加入`;
+  }
+  return `Joined ${value.toLocaleDateString(locale, { month: 'short', year: 'numeric' })}`;
+}
+
 export default function ProfileTab() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -63,6 +76,7 @@ export default function ProfileTab() {
 
   const streak = useUserStore((s) => s.streak);
   const gems = useUserStore((s) => s.gems);
+  const profileCreatedAt = useUserStore((s) => s.profileCreatedAt);
   const localeOverride = useUserStore((s) => s.localeOverride);
   const lifetimeTaskCompletes = useUserStore((s) => s.lifetimeTaskCompletes);
   const rankNameKey = useUserStore((s) => s.evolutionRankNameKey);
@@ -84,7 +98,11 @@ export default function ProfileTab() {
     }, [db])
   );
 
-  const nickname = useMemo(() => `Captain OCKI #${900 + ((streak * 5 + lifetimeTaskCompletes * 9 + gems) % 900)}`, [gems, lifetimeTaskCompletes, streak]);
+  const nickname = useMemo(() => `OCKI #${profileNumber(streak * 5 + lifetimeTaskCompletes * 9 + gems)}`, [gems, lifetimeTaskCompletes, streak]);
+  const joinedSince = useMemo(
+    () => formatJoinedSince(profileCreatedAt, i18n.resolvedLanguage || 'zh'),
+    [i18n.resolvedLanguage, profileCreatedAt]
+  );
   const rankLabel = displayRankLabel(rankNameKey, rankStars, i18n.resolvedLanguage || 'zh', (key) =>
     t(key as never)
   );
@@ -105,7 +123,7 @@ export default function ProfileTab() {
         </View>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={styles.name}>{nickname}</Text>
 
-        <Text style={styles.joined}>{t('profile.joined_since')}</Text>
+        <Text style={styles.joined}>{joinedSince}</Text>
       </View>
 
       <View style={styles.metricsRow}>
@@ -226,6 +244,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     shadowColor: '#1A2442',
     shadowOpacity: 0.2,
     shadowRadius: 0,
@@ -238,11 +258,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#6E6A8F',
     textTransform: 'uppercase',
+    textAlign: 'center',
   },
   metricValue: {
     marginTop: 6,
     fontSize: 24,
     fontWeight: '800',
+    textAlign: 'center',
+    width: '100%',
   },
 
   metricValueBlue: {

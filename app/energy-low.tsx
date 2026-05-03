@@ -9,11 +9,10 @@ import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { OckiStateScene } from '@/components/ui/OckiStateScene';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { ConfigManager } from '@/lib/config/configManager';
+import { getOckiDatabaseName } from '@/lib/db/databaseName';
 import { insertGemTransaction } from '@/lib/db/gemTransactionRepository';
 import { useEnergyStore } from '@/lib/stores/energyStore';
 import { useUserStore } from '@/lib/stores/userStore';
-
-const DB_NAME = 'ocki.db';
 
 export default function EnergyLowScreen() {
   const { t } = useTranslation();
@@ -35,7 +34,7 @@ export default function EnergyLowScreen() {
     setBuying(true);
     addEnergy(purchaseEnergy);
     try {
-      const db = await openDatabaseAsync(DB_NAME);
+      const db = await openDatabaseAsync(getOckiDatabaseName());
       await insertGemTransaction(db, {
         amount: -purchaseCost,
         type: 'spend',

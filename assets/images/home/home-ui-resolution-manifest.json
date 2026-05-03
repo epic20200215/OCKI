@@ -1,0 +1,224 @@
+{
+  "designSize": {
+    "width": 852,
+    "height": 1847
+  },
+  "targetSize": {
+    "width": 1179,
+    "height": 2556
+  },
+  "widthRatio": 1.3838028169014085,
+  "heightRatio": 1.3838657282079048,
+  "assets": [
+    {
+      "outputName": "home-background.png",
+      "source": "background.png",
+      "mode": "exact",
+      "designMin": "1179x2556",
+      "finalSize": "1179x2556"
+    },
+    {
+      "outputName": "mission-scene-photo.png",
+      "source": "Home_001.png",
+      "mode": "contain-box",
+      "designMin": "461x493",
+      "finalSize": "530x455"
+    },
+    {
+      "outputName": "mission-reward-panel.png",
+      "source": "Home_002.png",
+      "mode": "stretch-min",
+      "designMin": "803x145",
+      "finalSize": "803x185"
+    },
+    {
+      "outputName": "reward-shield.png",
+      "source": "Home_003.png",
+      "mode": "contain-box",
+      "designMin": "114x114",
+      "finalSize": "110x135"
+    },
+    {
+      "outputName": "reward-clock.png",
+      "source": "Home_004.png",
+      "mode": "contain-box",
+      "designMin": "102x102",
+      "finalSize": "116x120"
+    },
+    {
+      "outputName": "mission-start-button.png",
+      "source": "Home_006.png",
+      "mode": "stretch-min",
+      "designMin": "710x186",
+      "finalSize": "710x186"
+    },
+    {
+      "outputName": "mission-title-underline.png",
+      "source": "Home_007.png",
+      "mode": "stretch-min",
+      "designMin": "808x30",
+      "finalSize": "808x35"
+    },
+    {
+      "outputName": "mission-paper-stack.png",
+      "source": "Home_008.png",
+      "mode": "exact",
+      "designMin": "1113x1721",
+      "finalSize": "1113x1721"
+    },
+    {
+      "outputName": "mission-paper-front.png",
+      "source": "Home_009.png",
+      "mode": "contain-box",
+      "designMin": "1021x1662",
+      "finalSize": "1103x1570"
+    },
+    {
+      "outputName": "mission-ribbon-main.png",
+      "source": "Home_010.png",
+      "mode": "stretch-min",
+      "designMin": "482x138",
+      "finalSize": "482x138"
+    },
+    {
+      "outputName": "decor-paperclip.png",
+      "source": "Home_012.png",
+      "mode": "contain-box",
+      "designMin": "96x154",
+      "finalSize": "108x138"
+    },
+    {
+      "outputName": "decor-small-star.png",
+      "source": "Home_013.png",
+      "mode": "contain-box",
+      "designMin": "46x46",
+      "finalSize": "48x51"
+    },
+    {
+      "outputName": "mission-avatar-ring.png",
+      "source": "Home_014.png",
+      "mode": "contain-box",
+      "designMin": "290x295",
+      "finalSize": "296x300"
+    },
+    {
+      "outputName": "mission-publisher-card.png",
+      "source": "Home_015.png",
+      "mode": "stretch-min",
+      "designMin": "356x138",
+      "finalSize": "356x138"
+    },
+    {
+      "outputName": "mission-region-tag.png",
+      "source": "Home_016.png",
+      "mode": "stretch-min",
+      "designMin": "436x105",
+      "finalSize": "436x105"
+    },
+    {
+      "outputName": "top-bar-frame.png",
+      "source": "top-bar-bottom-bar_001.png",
+      "mode": "exact",
+      "designMin": "1098x216",
+      "finalSize": "1098x216"
+    },
+    {
+      "outputName": "icon-energy.png",
+      "source": "top-bar-bottom-bar_003.png",
+      "mode": "contain-box",
+      "designMin": "87x87",
+      "finalSize": "81x103"
+    },
+    {
+      "outputName": "icon-gem.png",
+      "source": "top-bar-bottom-bar_004.png",
+      "mode": "contain-box",
+      "designMin": "87x87",
+      "finalSize": "87x103"
+    },
+    {
+      "outputName": "icon-flame.png",
+      "source": "top-bar-bottom-bar_005.png",
+      "mode": "contain-box",
+      "designMin": "87x87",
+      "finalSize": "77x103"
+    },
+    {
+      "outputName": "icon-plus.png",
+      "source": "top-bar-bottom-bar_006.png",
+      "mode": "contain-box",
+      "designMin": "66x66",
+      "finalSize": "71x74"
+    },
+    {
+      "outputName": "tab-active-bg.png",
+      "source": "top-bar-bottom-bar_002.png",
+      "mode": "exact",
+      "designMin": "174x144",
+      "finalSize": "174x144"
+    },
+    {
+      "outputName": "tabbar-bg.png",
+      "source": "top-bar-bottom-bar_008.png",
+      "mode": "exact",
+      "designMin": "1119x246",
+      "finalSize": "1119x246"
+    },
+    {
+      "outputName": "tab-activity.png",
+      "source": "top-bar-bottom-bar_009.png",
+      "mode": "contain-box",
+      "designMin": "126x114",
+      "finalSize": "132x135"
+    },
+    {
+      "outputName": "tab-home.png",
+      "source": "top-bar-bottom-bar_010.png",
+      "mode": "contain-box",
+      "designMin": "126x114",
+      "finalSize": "136x135"
+    },
+    {
+      "outputName": "tab-growth.png",
+      "source": "top-bar-bottom-bar_011.png",
+      "mode": "contain-box",
+      "designMin": "126x114",
+      "finalSize": "130x135"
+    },
+    {
+      "outputName": "tab-creation.png",
+      "source": "top-bar-bottom-bar_012.png",
+      "mode": "contain-box",
+      "designMin": "126x114",
+      "finalSize": "116x135"
+    },
+    {
+      "outputName": "tab-square.png",
+      "source": "top-bar-bottom-bar_013.png",
+      "mode": "contain-box",
+      "designMin": "126x114",
+      "finalSize": "149x133"
+    },
+    {
+      "outputName": "deco-balloons.png",
+      "source": "Deco_002.png",
+      "mode": "contain-box",
+      "designMin": "354x414",
+      "finalSize": "277x476"
+    },
+    {
+      "outputName": "deco-signpost.png",
+      "source": "Deco_001.png",
+      "mode": "contain-box",
+      "designMin": "282x450",
+      "finalSize": "218x518"
+    },
+    {
+      "outputName": "deco-grass.png",
+      "source": "Deco_010.png",
+      "mode": "contain-box",
+      "designMin": "348x210",
+      "finalSize": "324x235"
+    }
+  ]
+}

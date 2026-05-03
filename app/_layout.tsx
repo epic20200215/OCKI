@@ -3,8 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { I18nextProvider } from 'react-i18next';
-import { useTranslation } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 import 'react-native-reanimated';
 
@@ -43,6 +42,7 @@ const queryClient = new QueryClient({
 });
 
 const I18N_FAILSAFE_MS = 2500;
+const MIN_BOOT_SPLASH_MS = 1100;
 
 function I18nBootFallback() {
   return <StitchSplashScreen />;
@@ -50,7 +50,13 @@ function I18nBootFallback() {
 
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
+  const [bootSplashDone, setBootSplashDone] = useState(false);
   const localeOverride = useUserStore((s) => s.localeOverride);
+
+  useEffect(() => {
+    const t = setTimeout(() => setBootSplashDone(true), MIN_BOOT_SPLASH_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,10 +91,10 @@ export default function RootLayout() {
   }, [i18nReady]);
 
   useEffect(() => {
-    if (!i18nReady) return;
+    if (!i18nReady || !bootSplashDone) return;
     void SplashScreen.hideAsync().catch(() => {});
     void preloadUiSounds();
-  }, [i18nReady]);
+  }, [bootSplashDone, i18nReady]);
 
   /** 仅收起原生闪屏，避免个别 ROM 上 hide 未触发时长时间白屏 */
   useEffect(() => {
@@ -108,7 +114,7 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (!i18nReady) {
+  if (!i18nReady || !bootSplashDone) {
     return <I18nBootFallback />;
   }
 

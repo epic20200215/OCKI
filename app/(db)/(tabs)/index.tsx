@@ -1,1094 +1,899 @@
-﻿import Ionicons from '@expo/vector-icons/Ionicons';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Image as RNImage, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-
-import { OckiCard } from '@/components/ui/OckiCard';
-import { OckiIcon, type OckiIconName } from '@/components/ui/OckiIcon';
-import { MotionAttention, MotionPressable, MotionReveal } from '@/components/ui/OckiMotion';
-import { TabScreenScaffold } from '@/components/ui/TabScreenScaffold';
-import { OckiTheme } from '@/constants/OckiTheme';
-import { logEvent } from '@/lib/analytics/telemetry';
-import { playNewsFeedEvent } from '@/lib/audio/uiEvents';
-import { playUiTap } from '@/lib/audio/uiFeedback';
-import { getEconomyConfig, getRegionsConfig } from '@/lib/config/appConfig';
-import { getTaskByIdOrFallback } from '@/lib/data/tasks/registry';
-import { countUnclaimedAchievements } from '@/lib/db/achievementRepository';
-import { insertGemTransaction } from '@/lib/db/gemTransactionRepository';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  countUnreadNewsFeedItems,
-  listLatestNewsFeedItems,
-  type NewsFeedItem,
-} from '@/lib/db/newsFeedRepository';
-import { listNpcThreads } from '@/lib/db/npcThreadRepository';
-import { refreshCost } from '@/lib/domain/gems';
-import { canStartTaskForRegion } from '@/lib/domain/taskAccess';
-import { getRegionLabel } from '@/lib/regions/regionPresentation';
+  Animated,
+  Easing,
+  Image,
+  ImageBackground,
+  type ImageSourcePropType,
+  Modal,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { MotionPressable } from '@/components/ui/OckiMotion';
+import { OckiTopStatusBar } from '@/components/ui/OckiTopStatusBar';
+import { OckiTheme } from '@/constants/OckiTheme';
+import { playUiTap } from '@/lib/audio/uiFeedback';
+import { getRegionsConfig } from '@/lib/config/appConfig';
+import type { TaskDefinition } from '@/lib/course/types';
+import { getTaskByIdOrFallback } from '@/lib/data/tasks/registry';
+import { homeLayoutNode, relativeToHomeNode } from '@/lib/home/homeLayout';
 import type { RailSlot } from '@/lib/tasks/distribution';
 import { useEnergyStore } from '@/lib/stores/energyStore';
 import { useUserStore } from '@/lib/stores/userStore';
-import { useRef } from 'react';
 
-function PinnedMapCard({
-  highlighted = false,
-  freshLabel,
-}: {
-  highlighted?: boolean;
-  freshLabel: string;
-}) {
-  return (
-    <MotionAttention active amplitude={highlighted ? 5 : 2} scaleTo={1.01} delayMs={highlighted ? 700 : 1800}>
-      <View
-        style={[
-          styles.mapCardWrap,
-          highlighted && styles.mapCardWrapHighlighted,
-          { transform: [{ rotate: '-5deg' }] },
-        ]}>
-        {highlighted ? (
-          <View style={styles.mapFreshBadge}>
-            <Ionicons name="sparkles" size={12} color={OckiTheme.color.outlineStrong} />
-            <Text style={styles.mapFreshBadgeText}>{freshLabel}</Text>
-          </View>
-        ) : null}
-        <RNImage source={require('../../../assets/images/ocki-map-mini.png')} style={styles.mapCardImage} resizeMode="contain" />
-      </View>
-    </MotionAttention>
-  );
-}
+const HOME_BG = require('../../../assets/images/home/home-background.png');
+const PAPER_STACK = require('../../../assets/images/home/mission-paper-stack.png');
+const PAPER_FRONT = require('../../../assets/images/home/mission-paper-front.png');
+const RIBBON_MAIN = require('../../../assets/images/home/mission-ribbon-main.png');
+const SCENE_PHOTO = require('../../../assets/images/home/mission-scene-photo.png');
+const REGION_TAG = require('../../../assets/images/home/mission-region-tag.png');
+const REWARD_PANEL = require('../../../assets/images/home/mission-reward-panel.png');
+const START_BUTTON = require('../../../assets/images/home/mission-start-button.png');
+const TITLE_UNDERLINE = require('../../../assets/images/home/mission-title-underline.png');
+const PUBLISHER_CARD = require('../../../assets/images/home/mission-publisher-card.png');
+const AVATAR_RING = require('../../../assets/images/home/mission-avatar-ring.png');
+const DECOR_PAPERCLIP = require('../../../assets/images/home/decor-paperclip.png');
+const DECOR_SMALL_STAR = require('../../../assets/images/home/decor-small-star.png');
+const CLOCK_ICON = require('../../../assets/images/home/reward-clock.png');
+const SHIELD_ICON = require('../../../assets/images/home/reward-shield.png');
+const ENERGY_ICON = require('../../../assets/images/home/icon-energy.png');
+const DECO_SIGNPOST = require('../../../assets/images/home/deco-signpost.png');
+const DECO_BALLOONS = require('../../../assets/images/home/deco-balloons.png');
+const DECO_GRASS = require('../../../assets/images/home/deco-grass.png');
+const YAYA_AVATAR = require('../../../assets/images/generated/common/npcs/npc_yaya.png');
+const AHE_AVATAR = require('../../../assets/images/generated/common/npcs/npc_ahe.png');
+const GUOGUO_AVATAR = require('../../../assets/images/generated/common/npcs/npc_guoguo.png');
+const MILO_AVATAR = require('../../../assets/images/generated/common/npcs/npc_milo.png');
+const MAIMAI_AVATAR = require('../../../assets/images/generated/common/npcs/npc_maimai.png');
 
-type MissionType = 'mainline' | 'daily' | 'story';
+const FALLBACK_TASK_IDS = [
+  'task_main_lost_pet_basic',
+  'task_daily_farm_leaf_signal_sort',
+  'task_daily_forest_water_source_check',
+];
 
-function AbilityRewardIcons({ missionType }: { missionType: MissionType }) {
-  const abilities: OckiIconName[] = missionType === 'mainline' ? ['judgment', 'questioning', 'autonomy'] : ['creativity', 'perception', 'collaboration'];
-  return (
-        <View style={styles.rewardIconRow}>
-      {abilities.map((ability) => (
-        <View key={ability} style={styles.rewardIconSquare}>
-          <OckiIcon name={ability} />
-        </View>
-      ))}
-    </View>
+const TOP_BAR_FRAME_NODE = homeLayoutNode('home.top-bar-frame');
+const PAPER_STACK_NODE = homeLayoutNode('home.paper-stack');
+const PAPER_FRONT_NODE = relativeToHomeNode('home.paper-front', 'home.paper-stack');
+const PAPERCLIP_NODE = relativeToHomeNode('home.paperclip', 'home.paper-stack');
+const SIDE_STAR_NODE = relativeToHomeNode('home.side-star', 'home.paper-stack');
+const RIBBON_NODE = relativeToHomeNode('home.ribbon', 'home.paper-stack');
+const AVATAR_RING_NODE = relativeToHomeNode('home.avatar-ring', 'home.paper-stack');
+const SCENE_PHOTO_NODE = relativeToHomeNode('home.scene-photo', 'home.paper-stack');
+const REGION_TAG_NODE = relativeToHomeNode('home.region-tag', 'home.paper-stack');
+const PUBLISHER_CARD_NODE = relativeToHomeNode('home.publisher-card', 'home.paper-stack');
+const TITLE_UNDERLINE_NODE = relativeToHomeNode('home.title-underline', 'home.paper-stack');
+const REWARD_PANEL_NODE = relativeToHomeNode('home.reward-panel', 'home.paper-stack');
+const REWARD_CLOCK_NODE = relativeToHomeNode('home.reward-clock', 'home.paper-stack');
+const REWARD_SHIELD_NODE = relativeToHomeNode('home.reward-shield', 'home.paper-stack');
+const START_BUTTON_NODE = relativeToHomeNode('home.start-button', 'home.paper-stack');
+const START_ENERGY_NODE = relativeToHomeNode('home.start-energy', 'home.start-button');
+const BALLOONS_NODE = homeLayoutNode('home.balloons');
+const SIGNPOST_NODE = homeLayoutNode('home.signpost');
+const GRASS_NODE = homeLayoutNode('home.grass');
 
-  );
-}
-
-function MissionCard({
-  title,
-  missionType,
-  typeLabel,
-  region,
-  difficultyBadge,
-  cta,
-  duration,
-  rewardLabel,
-  done,
-  tone,
-  quirky,
-  onPress,
-}: {
-  title: string;
-  missionType: MissionType;
+type HomeMission = {
+  task: TaskDefinition;
+  role: 'main' | 'sub';
   typeLabel: string;
-  region: string;
-  difficultyBadge?: string;
-  cta: string;
-  duration: string;
-  rewardLabel: string;
-  done?: boolean;
-  tone: 'yellow' | 'lavender';
-  quirky: 'left' | 'right';
-  onPress: () => void;
-}) {
-  const isMainline = missionType === 'mainline';
+  publisherName: string;
+  publisherRole: string;
+  publisherAvatar: ImageSourcePropType;
+  energyCost: number;
+  rewardXp: number;
+  remainingLabel: string;
+  regionName: string;
+};
+
+type PaperTransition = {
+  fromIndex: number;
+  toIndex: number;
+  direction: 'up' | 'down';
+};
+
+const NPC_AVATARS: Record<string, ImageSourcePropType> = {
+  npc_yaya: YAYA_AVATAR,
+  npc_ahe: AHE_AVATAR,
+  npc_guoguo: GUOGUO_AVATAR,
+  npc_milo: MILO_AVATAR,
+  npc_maimai: MAIMAI_AVATAR,
+};
+
+const NPC_NAMES: Record<string, string> = {
+  npc_yaya: '丫丫',
+  npc_ahe: '阿禾',
+  npc_guoguo: '果果',
+  npc_milo: '米洛',
+  npc_maimai: '麦麦',
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  pet_owner: '居民',
+  orchard_keeper: '果园管理员',
+  forest_ranger: '森林巡护员',
+  ai_mentor: 'AI导师',
+  resident: '居民',
+};
+
+function taskTypeLabel(task: TaskDefinition) {
+  if (task.task_variant_type === 'mainline') return '主线任务';
+  if (task.task_variant_type === 'daily') return '日常任务';
+  return '活动任务';
+}
+
+function energyCostForTask(task: TaskDefinition) {
+  return task.task_variant_type === 'mainline' ? 20 : 10;
+}
+
+function rewardXpForTask(task: TaskDefinition) {
+  if (task.task_variant_type === 'mainline') return 80;
+  if (task.task_variant_type === 'daily') return 30;
+  return 40;
+}
+
+function remainingLabel(task: TaskDefinition) {
+  if (task.countdown_hours && task.countdown_hours <= 24) return `${task.countdown_hours}:00:00`;
+  return task.task_variant_type === 'mainline' ? '剩余2天' : '剩余1天';
+}
+
+function buildPublisher(task: TaskDefinition) {
+  const npcId = task.npc_ids?.find((id) => id !== 'npc_ocki') ?? task.npc_ids?.[0] ?? 'npc_yaya';
+  const rawRole = task.npc_role?.trim();
+  return {
+    name: NPC_NAMES[npcId] ?? '居民',
+    role: rawRole ? (ROLE_LABELS[rawRole] ?? rawRole) : '居民',
+    avatar: NPC_AVATARS[npcId] ?? YAYA_AVATAR,
+  };
+}
+
+function objectiveText(task: TaskDefinition) {
+  if (task.task_id === 'task_main_lost_pet_basic') {
+    return '制作宠物定位AI模型，找到走失的宠物！';
+  }
+  if (task.task_id.includes('water')) return '整理水源线索，训练可靠的检查助手！';
+  if (task.task_id.includes('leaf') || task.task_id.includes('orchard')) {
+    return '筛选叶片样本，帮助农场训练AI医生！';
+  }
+  return '完成一个AI小工具，解决这次委托！';
+}
+
+function TaskCardFrame() {
   return (
-    <OckiCard
-      tone={tone}
-      style={[
-        styles.missionCard,
-        isMainline ? styles.missionCardMainline : styles.missionCardDaily,
-        quirky === 'left' ? styles.missionCardLeft : styles.missionCardRight,
-      ]}>
-      <View style={[styles.missionTypeTag, isMainline ? styles.missionTypeTagMainline : styles.missionTypeTagDaily]}>
-        <Ionicons name={isMainline ? 'star' : 'shield'} size={10} color={OckiTheme.color.outlineStrong} />
-        <Text style={styles.missionTypeText}>{typeLabel}</Text>
-      </View>
-      <View style={styles.missionTopRow}>
-        <View style={styles.regionPill}>
-          <Ionicons name="location" size={12} color={OckiTheme.color.outlineStrong} />
-          <Text style={styles.regionText}>{region}</Text>
-        </View>
-        <View style={styles.missionMetaWrap}>
-          {difficultyBadge ? (
-            <View style={styles.difficultyPill}>
-              <Ionicons name="sparkles-outline" size={11} color={OckiTheme.color.outlineStrong} />
-              <Text style={styles.difficultyPillText}>{difficultyBadge}</Text>
-            </View>
-          ) : null}
-          <Text style={[styles.durationText, isMainline ? styles.durationTextMainline : styles.durationTextDaily]}>{duration}</Text>
-        </View>
-      </View>
-      <Text style={styles.missionTitle} numberOfLines={3}>
-        {title}
-      </Text>
-      <View style={styles.missionDivider} />
-      <View style={styles.missionRewardRow}>
-        <Text style={styles.rewardLabel}>{rewardLabel}</Text>
-        <AbilityRewardIcons missionType={missionType} />
-      </View>
-      <View style={styles.missionBottomRow}>
-        <MotionPressable
-          style={[styles.missionButton, done && styles.missionButtonDone]}
-          onPressIn={() => void playUiTap()}
-          onPress={onPress}>
-          <Text style={styles.missionButtonText}>{cta}</Text>
-        </MotionPressable>
-      </View>
-    </OckiCard>
+    <View style={styles.cardShell} pointerEvents="none">
+      <Image source={PAPER_STACK} style={styles.paperImage} resizeMode="stretch" />
+    </View>
   );
 }
 
-function TimedEventCard({
-  title,
-  body,
-  rewardValue,
-  done,
-  state,
-  showDoubleBanner,
-  doubleBannerText,
-  claimText,
-  rewardPrefix,
-  quirky,
+function TaskPaperFace({
+  mission,
+  compact,
+  onStart,
+  onRewardInfo,
 }: {
-  title: string;
-  body: string;
-  rewardValue: number;
-  done: boolean;
-  state: 'active' | 'done' | 'locked';
-  showDoubleBanner?: boolean;
-  doubleBannerText?: string;
-  claimText: string;
-  rewardPrefix: string;
-  quirky: 'top' | 'bottom';
+  mission: HomeMission;
+  compact: boolean;
+  onStart: () => void;
+  onRewardInfo: () => void;
 }) {
   return (
-    <View style={[styles.eventCard, state === 'done' ? styles.eventCardDone : state === 'locked' ? styles.eventCardLocked : styles.eventCardActive, quirky === 'top' ? styles.eventCardTop : styles.eventCardBottom]}>
-      <View style={[styles.eventIconWrap, state === 'done' ? styles.eventIconWrapDone : state === 'locked' ? styles.eventIconWrapLocked : styles.eventIconWrapPending]}>
-        <Ionicons name={state === 'done' ? 'checkmark' : state === 'locked' ? 'time-outline' : 'star'} size={24} color={OckiTheme.color.outlineStrong} />
+    <View style={styles.paperFace}>
+      <Image source={PAPER_FRONT} style={styles.paperFrontImage} resizeMode="stretch" />
+      <Image source={DECOR_PAPERCLIP} style={styles.paperclipDecor} resizeMode="contain" />
+      <Image source={DECOR_SMALL_STAR} style={styles.starDecor} resizeMode="contain" />
+      <Image source={RIBBON_MAIN} style={styles.ribbonImage} resizeMode="contain" />
+      <View style={styles.ribbonTextRow}>
+        <Ionicons name="star" size={compact ? 18 : 21} color="#FFE36E" />
+        <Text style={[styles.ribbonText, compact && styles.ribbonTextCompact]}>{mission.typeLabel}</Text>
       </View>
-      <View style={styles.eventCopy}>
-        <View style={styles.eventTitleRow}>
-          <Text style={styles.eventTitle}>{title}</Text>
-          {showDoubleBanner ? (
-            <View style={styles.doubleBanner}>
-              <Text style={styles.doubleBannerText}>{doubleBannerText}</Text>
+
+      <View style={[styles.publisherSceneRow, compact && styles.publisherSceneRowCompact]}>
+        <View style={styles.publisherColumn}>
+          <View style={styles.publisherAvatarWrap}>
+            <Image source={AVATAR_RING} style={styles.publisherAvatarRing} resizeMode="contain" />
+            <Image source={mission.publisherAvatar} style={styles.publisherAvatar} resizeMode="cover" />
+          </View>
+          <ImageBackground source={PUBLISHER_CARD} resizeMode="stretch" style={styles.publisherCard}>
+            <View style={styles.publisherLine}>
+              <Text style={styles.publisherLabel}>发布人</Text>
+              <Text style={styles.publisherValue}>{mission.publisherName}</Text>
             </View>
-          ) : null}
+            <View style={styles.publisherLine}>
+              <Text style={styles.publisherLabel}>职务</Text>
+              <Text style={styles.publisherValue}>{mission.publisherRole}</Text>
+            </View>
+          </ImageBackground>
         </View>
-        <Text style={styles.eventBody} numberOfLines={1}>
-          {body}
-        </Text>
-        <View style={styles.eventRewardRow}>
-          <Text style={styles.eventRewardPrefix}>{rewardPrefix}{rewardValue}</Text>
-          <OckiIcon name="gem" size={15} />
+
+        <View style={styles.sceneColumn}>
+          <Image source={SCENE_PHOTO} style={styles.scenePhoto} resizeMode="contain" />
+          <ImageBackground source={REGION_TAG} resizeMode="stretch" style={styles.regionTag}>
+            <Ionicons name="location" size={18} color="#FFFFFF" />
+            <Text style={styles.regionTagText}>{mission.regionName}</Text>
+          </ImageBackground>
         </View>
       </View>
-      <MotionAttention active={done} amplitude={5} scaleTo={1.03} delayMs={220}>
-        <View style={[styles.claimButton, !done && styles.claimButtonDisabled, done && styles.claimButtonGlow]}>
-          <Text style={[styles.claimButtonText, !done && styles.claimButtonTextDisabled]}>{claimText}</Text>
+
+      <View style={styles.titleBlock}>
+        <Text style={[styles.title, compact && styles.titleCompact]} numberOfLines={2}>
+          {mission.task.title}
+        </Text>
+        <Image source={TITLE_UNDERLINE} style={styles.titleUnderline} resizeMode="stretch" />
+        <Text style={[styles.objective, compact && styles.objectiveCompact]} numberOfLines={2}>
+          {objectiveText(mission.task)}
+        </Text>
+      </View>
+
+      <Pressable style={styles.rewardPressable} onPress={onRewardInfo}>
+        <Image source={REWARD_PANEL} style={styles.rewardPanel} resizeMode="stretch" />
+        <View style={styles.rewardLeft}>
+          <Image source={CLOCK_ICON} style={styles.rewardClock} resizeMode="contain" />
+          <Text style={styles.rewardTime}>{mission.remainingLabel}</Text>
         </View>
-      </MotionAttention>
+        <View style={styles.rewardRight}>
+          <Image source={SHIELD_ICON} style={styles.rewardShield} resizeMode="contain" />
+          <Text style={styles.rewardXp}>+{mission.rewardXp}</Text>
+          <Text style={styles.rewardExp}>EXP</Text>
+        </View>
+      </Pressable>
+
+      <MotionPressable style={styles.startPressable} onPressIn={() => void playUiTap()} onPress={onStart}>
+        <Image source={START_BUTTON} style={styles.startButtonImage} resizeMode="stretch" />
+        <Text style={styles.startButtonText}>开始委托</Text>
+        <View style={styles.energyCost}>
+          <Image source={ENERGY_ICON} style={styles.energyCostIcon} resizeMode="contain" />
+          <Text style={styles.energyCostText}>{mission.energyCost}</Text>
+        </View>
+      </MotionPressable>
     </View>
   );
 }
 
 export default function HomeTab() {
-  const { t } = useTranslation();
   const router = useRouter();
-  const db = useSQLiteContext();
+  const { height } = useWindowDimensions();
+  const compact = height < 760;
   const tickRecovery = useEnergyStore((s) => s.tickRecovery);
   const spendForTask = useEnergyStore((s) => s.spendForTask);
-  const dailyBundle = useUserStore((s) => s.dailyBundle);
-  const distributionStage = useUserStore((s) => s.distributionStage);
   const ensureDailyBundle = useUserStore((s) => s.ensureDailyBundle);
-  const taskRailSlots = useUserStore((s) => s.taskRailSlots);
   const syncStructuredTaskRail = useUserStore((s) => s.syncStructuredTaskRail);
   const syncStreakForCalendarDay = useUserStore((s) => s.syncStreakForCalendarDay);
-  const pendingStreakBroken = useUserStore((s) => s.pendingStreakBroken);
-  const firstGrowthGuided = useUserStore((s) => s.firstGrowthGuided);
-  const dailyGuidedCompleted = useUserStore((s) => s.dailyGuidedCompleted);
-  const firstRankAnimationSeen = useUserStore((s) => s.firstRankAnimationSeen);
-  const refreshDailyTasksWithGems = useUserStore((s) => s.refreshDailyTasksWithGems);
-  const lifetimeTaskCompletes = useUserStore((s) => s.lifetimeTaskCompletes);
-  const [latestNews, setLatestNews] = useState<NewsFeedItem | null>(null);
-  const [unreadNewsCount, setUnreadNewsCount] = useState(0);
-  const [unreadThreadCount, setUnreadThreadCount] = useState(0);
-  const [unclaimedAchievementCount, setUnclaimedAchievementCount] = useState(0);
-  const lastPlayedNewsId = useRef<string | null>(null);
+  const taskRailSlots = useUserStore((s) => s.taskRailSlots);
+  const [rewardVisible, setRewardVisible] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paperTransition, setPaperTransition] = useState<PaperTransition | null>(null);
+  const paperAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     tickRecovery();
-  }, [tickRecovery]);
-
-  useEffect(() => {
     ensureDailyBundle();
-  }, [ensureDailyBundle]);
-
-  useEffect(() => {
     syncStructuredTaskRail();
-  }, [syncStructuredTaskRail]);
-
-  useEffect(() => {
     syncStreakForCalendarDay();
-  }, [syncStreakForCalendarDay]);
+  }, [ensureDailyBundle, syncStreakForCalendarDay, syncStructuredTaskRail, tickRecovery]);
 
-  const refreshWorldSignals = useCallback(() => {
-    let alive = true;
-    void Promise.all([
-      listLatestNewsFeedItems(db, 1),
-      listNpcThreads(db),
-      countUnclaimedAchievements(db),
-      countUnreadNewsFeedItems(db),
-    ])
-      .then(([items, threads, achievementCount, unreadNews]) => {
-        if (!alive) return;
-        setLatestNews(items[0] ?? null);
-        setUnreadNewsCount(unreadNews);
-        setUnreadThreadCount(
-          threads.reduce((sum, thread) => sum + thread.unread_count, 0)
-        );
-        setUnclaimedAchievementCount(achievementCount);
+  const regionNameMap = useMemo(() => {
+    return Object.fromEntries(
+      getRegionsConfig().REGIONS.map((region) => [
+        region.region_id,
+        region.short_name ?? region.name ?? region.region_id,
+      ])
+    );
+  }, []);
+
+  const missions = useMemo<HomeMission[]>(() => {
+    const seen = new Set<string>();
+    const sourceSlots: Pick<RailSlot, 'task_id' | 'slot_kind'>[] = [
+      ...taskRailSlots,
+      ...FALLBACK_TASK_IDS.map((task_id) => ({
+        task_id,
+        slot_kind: task_id === 'task_main_lost_pet_basic' ? ('mainline' as const) : ('daily' as const),
+      })),
+    ];
+
+    return sourceSlots
+      .filter((slot) => {
+        if (seen.has(slot.task_id)) return false;
+        seen.add(slot.task_id);
+        return true;
       })
-      .catch(() => {
-        if (!alive) return;
-        setLatestNews(null);
-        setUnreadNewsCount(0);
-        setUnreadThreadCount(0);
-        setUnclaimedAchievementCount(0);
+      .slice(0, 3)
+      .map((slot) => {
+        const task = getTaskByIdOrFallback(slot.task_id);
+        const publisher = buildPublisher(task);
+        return {
+          task,
+          role: slot.slot_kind === 'mainline' ? 'main' : 'sub',
+          typeLabel: taskTypeLabel(task),
+          publisherName: publisher.name,
+          publisherRole: publisher.role,
+          publisherAvatar: publisher.avatar,
+          energyCost: energyCostForTask(task),
+          rewardXp: rewardXpForTask(task),
+          remainingLabel: remainingLabel(task),
+          regionName: regionNameMap[task.region_id] ?? '奥奇城镇',
+        };
       });
-    return () => {
-      alive = false;
-    };
-  }, [db]);
+  }, [regionNameMap, taskRailSlots]);
 
-  useFocusEffect(
-    useCallback(() => {
-      return refreshWorldSignals();
-    }, [refreshWorldSignals, lifetimeTaskCompletes, taskRailSlots])
-  );
-
-  useEffect(() => {
-    if (!latestNews || unreadNewsCount <= 0) return;
-    if (lastPlayedNewsId.current === latestNews.news_id) return;
-    lastPlayedNewsId.current = latestNews.news_id;
-    void playNewsFeedEvent(latestNews.category);
-  }, [latestNews, unreadNewsCount]);
-
-  const economy = getEconomyConfig();
-  const regions = getRegionsConfig().REGIONS;
-  const cost = economy.ENERGY_COST_PER_TASK;
-  const regionNameMap = Object.fromEntries(
-    regions.map((region) => [
-      region.region_id,
-      getRegionLabel(region.region_id, region.short_name ?? region.name ?? region.region_id),
-    ])
-  );
-
-  const startTask = (role: 'main' | 'sub') => {
-    if (!dailyBundle) return;
-    const taskId = role === 'main' ? dailyBundle.mainTaskId : dailyBundle.subTaskId;
-    const taskDef = getTaskByIdOrFallback(taskId);
-    if (role === 'main' && dailyBundle.mainDone) return;
-    if (role === 'sub' && dailyBundle.subDone) return;
-    const access = canStartTaskForRegion(regions, taskDef.region_id, lifetimeTaskCompletes);
-    if (!access.ok) {
-      router.push({ pathname: '/region-locked', params: { regionId: access.region_id, required: String(access.required) } });
-      return;
-    }
-    if (!spendForTask(cost)) {
-      router.push('/energy-low');
-      return;
-    }
-    router.push({ pathname: '/demo-task', params: { taskId, role } });
-  };
-
-  const startStructuredTask = (slot: RailSlot) => {
-    const taskDef = getTaskByIdOrFallback(slot.task_id);
-    const access = canStartTaskForRegion(regions, taskDef.region_id, lifetimeTaskCompletes);
-    if (!access.ok) {
-      router.push({
-        pathname: '/region-locked',
-        params: { regionId: access.region_id, required: String(access.required) },
-      });
-      return;
-    }
-    if (!spendForTask(cost)) {
+  const startMission = (mission: HomeMission) => {
+    if (!spendForTask(mission.energyCost)) {
       router.push('/energy-low');
       return;
     }
     router.push({
       pathname: '/demo-task',
       params: {
-        taskId: slot.task_id,
-        role: slot.slot_kind === 'mainline' ? 'main' : 'sub',
+        taskId: mission.task.task_id,
+        role: mission.role,
       },
     });
   };
 
-  const onRefreshDaily = () => {
-    const state = useUserStore.getState();
-    const refreshPrice = refreshCost(economy.REFRESH_COST_SEQUENCE, state.dailyRefreshCount);
-    const result = refreshDailyTasksWithGems(new Date());
-    if (result === 'ok') {
-      logEvent('daily_refresh', { cost: refreshPrice });
-      void insertGemTransaction(db, { amount: -refreshPrice, type: 'spend', source: 'daily_refresh' });
-    } else if (result === 'no_gems') {
-      router.push('/refresh-blocked');
-    }
-  };
+  const resolveDirection = useCallback(
+    (nextIndex: number): 'up' | 'down' => {
+      if (missions.length <= 1) return 'up';
+      const forwardDistance = (nextIndex - activeIndex + missions.length) % missions.length;
+      const backwardDistance = (activeIndex - nextIndex + missions.length) % missions.length;
+      return forwardDistance <= backwardDistance ? 'up' : 'down';
+    },
+    [activeIndex, missions.length]
+  );
 
-  if (!dailyBundle) {
-    return <TabScreenScaffold scroll={false}><View style={styles.loadingWrap} /></TabScreenScaffold>;
-  }
+  const goToMission = useCallback((nextIndex: number, directionOverride?: 'up' | 'down') => {
+    if (missions.length <= 1 || paperTransition) return;
+    const normalized = (nextIndex + missions.length) % missions.length;
+    if (normalized === activeIndex) return;
+    const direction = directionOverride ?? resolveDirection(normalized);
+    setPaperTransition({
+      fromIndex: activeIndex,
+      toIndex: normalized,
+      direction,
+    });
+    paperAnim.setValue(0);
+    void playUiTap();
+    Animated.timing(paperAnim, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (!finished) return;
+      setActiveIndex(normalized);
+      setPaperTransition(null);
+      paperAnim.setValue(0);
+    });
+  }, [activeIndex, missions.length, paperAnim, paperTransition, resolveDirection]);
 
-  const mainTask = getTaskByIdOrFallback(dailyBundle.mainTaskId);
-  const subTask = getTaskByIdOrFallback(dailyBundle.subTaskId);
-  const structuredSlots = taskRailSlots.filter((slot) => !slot.locked);
-  const hasStructuredRail = structuredSlots.length > 0;
-  const showGrowthHoldCard =
-    distributionStage === 'fixed_first_batch' &&
-    !hasStructuredRail &&
-    (firstGrowthGuided ? !dailyGuidedCompleted || !firstRankAnimationSeen : false);
-  const heroSlot = hasStructuredRail ? structuredSlots[0]! : null;
-  const allDone = hasStructuredRail ? false : dailyBundle.mainDone && dailyBundle.subDone;
-  const pendingCount = hasStructuredRail
-    ? structuredSlots.length
-    : Number(!dailyBundle.mainDone) + Number(!dailyBundle.subDone);
-  const completedCount = Number(dailyBundle.mainDone) + Number(dailyBundle.subDone);
-  const isWeekend = [0, 6].includes(new Date().getDay());
-  const dailyEventDone = completedCount >= 1;
-  const weekendEventDone = isWeekend && completedCount >= 2;
-  const dailyEventRewardValue = 20;
-  const weekendEventRewardValue = dailyEventRewardValue * 2;
-  const latestNewsFollowupRoute = latestNews
-    ? latestNews.category === 'region_unlock'
-      ? '/world-map'
-      : latestNews.category === 'achievement_unlock'
-        ? '/achievements'
-        : latestNews.category === 'player_highlight'
-          ? '/tasks'
-          : '/communications'
-    : '/today-briefing';
-  const latestNewsFollowupLabel = latestNews
-    ? latestNews.category === 'region_unlock'
-      ? t('home.follow_map')
-      : latestNews.category === 'achievement_unlock'
-        ? unclaimedAchievementCount > 0
-          ? t('home.follow_achievement_count', { count: unclaimedAchievementCount })
-          : t('home.follow_achievement')
-        : latestNews.category === 'player_highlight'
-          ? t('home.follow_result')
-          : unreadThreadCount > 0
-            ? t('home.follow_thread_count', { count: unreadThreadCount })
-            : t('home.follow_communications')
-    : t('home.follow_briefing');
-  const latestNewsFollowupIcon = latestNews
-    ? latestNews.category === 'region_unlock'
-      ? 'map-outline'
-      : latestNews.category === 'achievement_unlock'
-        ? 'ribbon-outline'
-        : latestNews.category === 'player_highlight'
-          ? 'sparkles-outline'
-          : 'mail-outline'
-    : 'newspaper-outline';
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          Math.abs(gesture.dy) > 12 && Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.15,
+        onPanResponderRelease: (_, gesture) => {
+          if (paperTransition) return;
+          if (gesture.dy < -42) goToMission(activeIndex + 1, 'up');
+          if (gesture.dy > 42) goToMission(activeIndex - 1, 'down');
+        },
+      }),
+    [activeIndex, goToMission, paperTransition]
+  );
+
+  useEffect(() => {
+    if (activeIndex > missions.length - 1) setActiveIndex(0);
+  }, [activeIndex, missions.length]);
+
+  const activeMission = missions[activeIndex] ?? missions[0];
+  const displayIndex = paperTransition?.toIndex ?? activeIndex;
+  const transitionDirectionSign = paperTransition?.direction === 'down' ? 1 : -1;
+  const outgoingMission = paperTransition ? missions[paperTransition.fromIndex] : null;
+  const incomingMission = paperTransition ? missions[paperTransition.toIndex] : null;
+  const outgoingPaperStyle = paperTransition
+    ? {
+        opacity: paperAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+        transform: [
+          {
+            translateY: paperAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, transitionDirectionSign * 74],
+            }),
+          },
+        ],
+      }
+    : null;
+  const incomingPaperStyle = paperTransition
+    ? {
+        opacity: paperAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }),
+        transform: [
+          {
+            translateY: paperAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [-transitionDirectionSign * 74, 0],
+            }),
+          },
+        ],
+      }
+    : null;
 
   return (
-    <TabScreenScaffold>
-      {pendingStreakBroken ? (
-        <MotionPressable onPressIn={() => void playUiTap()} onPress={() => router.push('/streak-broken')}>
-          <OckiCard tone="warm" style={styles.bannerCard}>
-            <View style={styles.bannerIconWrap}>
-              <Ionicons name="flame-outline" size={18} color={OckiTheme.color.outlineStrong} />
-            </View>
-            <View style={styles.bannerTextWrap}>
-              <Text style={styles.bannerTitle}>{t('home.streak_banner_title')}</Text>
-              <Text style={styles.bannerBody}>{t('home.streak_broken_banner')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={OckiTheme.color.outlineStrong} />
-          </OckiCard>
-        </MotionPressable>
-      ) : null}
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <Image source={HOME_BG} style={styles.bg} resizeMode="cover" blurRadius={3} />
+      <View style={styles.bgWash} />
+      <View style={styles.topSlot}>
+        <OckiTopStatusBar />
+      </View>
 
-      <OckiCard tone="white" style={styles.heroCard}>
-        <View style={styles.heroContent}>
-          <View style={styles.heroTopRow}>
-            <View style={styles.heroCopy}>
-              <Text style={styles.heroBadge}>{t('home.hero_badge')}</Text>
-              <Text style={styles.heroTitleTop}>{t('home.hero_title_top')}</Text>
-              <Text style={styles.heroTitleBottom}>{t('home.hero_title_bottom')}</Text>
-            </View>
-            <PinnedMapCard
-              highlighted={latestNews?.category === 'region_unlock'}
-              freshLabel={t('home.map_new')}
-            />
-          </View>
-          <MotionAttention active amplitude={4} scaleTo={1.01} delayMs={900}>
-            <MotionPressable
-              style={styles.heroButton}
-              onPressIn={() => void playUiTap()}
-              onPress={
-                heroSlot
-                  ? () => startStructuredTask(heroSlot)
-                  : allDone
-                    ? onRefreshDaily
-                    : dailyBundle.mainDone
-                      ? () => startTask('sub')
-                      : () => startTask('main')
-              }>
-              <View style={styles.heroButtonInner}>
-                <Text style={styles.heroButtonText}>
-                  {heroSlot
-                    ? heroSlot.slot_kind === 'onboarding'
-                      ? t('home.cta_finish_task')
-                      : t('home.ctaStart')
-                    : t('home.ctaStart')}
-                </Text>
-                <View style={styles.heroButtonIconWrap}>
-                  <Ionicons name="navigate" size={18} color="#34D957" style={{ transform: [{ rotate: '45deg' }] }} />
-                </View>
+      <View style={styles.deck} {...panResponder.panHandlers}>
+        <Image source={DECO_BALLOONS} style={styles.balloons} resizeMode="contain" />
+        <Image source={DECO_SIGNPOST} style={styles.signpost} resizeMode="contain" />
+        <Image source={DECO_GRASS} style={styles.grass} resizeMode="contain" />
+        {activeMission ? (
+          <View style={styles.cardMotion}>
+            <TaskCardFrame />
+            {paperTransition && outgoingMission && outgoingPaperStyle ? (
+              <Animated.View pointerEvents="none" style={[styles.paperLayer, outgoingPaperStyle]}>
+                <TaskPaperFace
+                  mission={outgoingMission}
+                  compact={compact}
+                  onStart={() => undefined}
+                  onRewardInfo={() => undefined}
+                />
+              </Animated.View>
+            ) : null}
+            {paperTransition && incomingMission && incomingPaperStyle ? (
+              <Animated.View pointerEvents="none" style={[styles.paperLayer, incomingPaperStyle]}>
+                <TaskPaperFace
+                  mission={incomingMission}
+                  compact={compact}
+                  onStart={() => undefined}
+                  onRewardInfo={() => undefined}
+                />
+              </Animated.View>
+            ) : null}
+            {!paperTransition ? (
+              <View style={styles.paperLayer}>
+                <TaskPaperFace
+                  mission={activeMission}
+                  compact={compact}
+                  onStart={() => startMission(activeMission)}
+                  onRewardInfo={() => setRewardVisible(true)}
+                />
               </View>
-            </MotionPressable>
-          </MotionAttention>
-        </View>
-      </OckiCard>
-
-      {latestNews ? (
-        <MotionAttention active={unreadNewsCount > 0 || latestNews.category === 'region_unlock'}>
-          <OckiCard
-            tone={latestNews.category === 'region_unlock' ? 'yellow' : 'mint'}
-            style={styles.newsCard}>
-            <View style={styles.newsHeader}>
-              <Text style={styles.newsBadge}>{t('home.follow_briefing_badge')}</Text>
-              <Ionicons
-                name={latestNews.category === 'region_unlock' ? 'map-outline' : 'newspaper-outline'}
-                size={18}
-                color={OckiTheme.color.outlineStrong}
-              />
-            </View>
-            <Text style={styles.newsTitle}>{latestNews.title}</Text>
-            <Text style={styles.newsBody}>{latestNews.body}</Text>
-            <View style={styles.feedbackRow}>
-              <MotionPressable
-                style={styles.feedbackPill}
-                onPressIn={() => void playUiTap()}
-                onPress={() => router.push('/today-briefing' as never)}>
-                <Ionicons name="newspaper-outline" size={14} color={OckiTheme.color.outlineStrong} />
-                <Text style={styles.feedbackPillText}>
-                  {unreadNewsCount > 0
-                    ? t('home.follow_briefing_count', { count: unreadNewsCount })
-                    : t('home.follow_briefing')}
-                </Text>
-              </MotionPressable>
-              <MotionPressable
-                style={styles.feedbackPill}
-                onPressIn={() => void playUiTap()}
-                onPress={() => router.push(latestNewsFollowupRoute as never)}>
-                <Ionicons
-                  name={latestNewsFollowupIcon as keyof typeof Ionicons.glyphMap}
-                  size={14}
-                  color={OckiTheme.color.outlineStrong}
-                />
-                <Text style={styles.feedbackPillText}>{latestNewsFollowupLabel}</Text>
-              </MotionPressable>
-              <MotionPressable
-                style={styles.feedbackPill}
-                onPressIn={() => void playUiTap()}
-                onPress={() => router.push('/achievements' as never)}>
-                <Ionicons name="ribbon-outline" size={14} color={OckiTheme.color.outlineStrong} />
-                <Text style={styles.feedbackPillText}>
-                  {unclaimedAchievementCount > 0
-                    ? t('home.follow_achievement_count', { count: unclaimedAchievementCount })
-                    : t('home.follow_achievement')}
-                </Text>
-              </MotionPressable>
-            </View>
-          </OckiCard>
-        </MotionAttention>
-      ) : null}
-
-      {showGrowthHoldCard ? (
-        <MotionAttention active>
-          <OckiCard tone="yellow" style={styles.holdCard}>
-            <View style={styles.holdCardHeader}>
-              <Ionicons name="sparkles-outline" size={18} color={OckiTheme.color.outlineStrong} />
-              <Text style={styles.holdCardTitle}>{t('home.hold_title')}</Text>
-            </View>
-            <Text style={styles.holdCardBody}>
-              {!dailyGuidedCompleted
-                ? t('home.hold_body_growth')
-                : t('home.hold_body_rank')}
-            </Text>
-            <MotionPressable
-              style={styles.holdCardButton}
-              onPressIn={() => void playUiTap()}
-              onPress={() => router.push('/(db)/(tabs)/growth' as never)}>
-              <Text style={styles.holdCardButtonText}>{t('home.hold_cta')}</Text>
-            </MotionPressable>
-          </OckiCard>
-        </MotionAttention>
-      ) : null}
-
-      <View style={styles.sectionHeader}>
-        <View>
-          <Text style={styles.sectionTitle}>{t('home.section_world_commissions')}</Text>
-          <Text style={styles.sectionHint}>{t('home.section_world_commissions_hint', { count: pendingCount })}</Text>
-        </View>
-        <MotionPressable style={styles.overviewButton} onPressIn={() => void playUiTap()} onPress={() => router.push('/world-map' as never)}>
-          <Text style={styles.overviewButtonText}>{t('home.overview_map')}</Text>
-        </MotionPressable>
-      </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.missionRail}>
-        {hasStructuredRail
-          ? structuredSlots.map((slot, index) => {
-              const task = getTaskByIdOrFallback(slot.task_id);
-              const missionType = slot.slot_kind === 'mainline' ? 'mainline' : 'daily';
-              const typeLabel =
-                slot.slot_kind === 'onboarding'
-                  ? t('home.onboarding_tag')
-                  : slot.slot_kind === 'mainline'
-                    ? t('home.primary_tag')
-                    : t('home.side_tag');
-              const duration =
-                task.countdown_hours != null
-                  ? `${task.countdown_hours}h`
-                  : missionType === 'mainline'
-                    ? t('home.duration_main')
-                    : t('home.duration_side');
-              return (
-                <MotionReveal key={slot.slot_id} delayMs={index * 90} distance={14}>
-                  <MissionCard
-                    title={task.title}
-                    missionType={missionType}
-                    typeLabel={typeLabel}
-                    region={regionNameMap[task.region_id] ?? task.region_id}
-                    difficultyBadge={slot.resolved_difficulty_badge ?? task.ui_difficulty_badge}
-                    cta={slot.slot_kind === 'onboarding' ? t('home.cta_finish_task') : t('home.ctaStart')}
-                    duration={duration}
-                    rewardLabel={t('home.reward_preview')}
-                    tone={index % 2 === 0 ? 'yellow' : 'lavender'}
-                    quirky={index % 2 === 0 ? 'left' : 'right'}
-                    onPress={() => startStructuredTask(slot)}
-                  />
-                </MotionReveal>
-              );
-            })
-          : (
-            <>
-              <MotionReveal delayMs={0} distance={14}>
-                <MissionCard
-                  title={mainTask.title}
-                  missionType="mainline"
-                  typeLabel={t('home.primary_tag')}
-                  region={regionNameMap[mainTask.region_id] ?? mainTask.region_id}
-                  difficultyBadge={mainTask.ui_difficulty_badge}
-                  cta={dailyBundle.mainDone ? t('home.done_today') : t('home.cta_continue')}
-                  duration={t('home.duration_main')}
-                  rewardLabel={t('home.reward_preview')}
-                  done={dailyBundle.mainDone}
-                  tone="yellow"
-                  quirky="left"
-                  onPress={() => startTask('main')}
-                />
-              </MotionReveal>
-              <MotionReveal delayMs={90} distance={14}>
-                <MissionCard
-                  title={subTask.title}
-                  missionType="daily"
-                  typeLabel={t('home.side_tag')}
-                  region={regionNameMap[subTask.region_id] ?? subTask.region_id}
-                  difficultyBadge={subTask.ui_difficulty_badge}
-                  cta={dailyBundle.subDone ? t('home.done_today') : t('home.cta_explore')}
-                  duration={t('home.duration_side')}
-                  rewardLabel={t('home.reward_preview')}
-                  done={dailyBundle.subDone}
-                  tone="lavender"
-                  quirky="right"
-                  onPress={() => startTask('sub')}
-                />
-              </MotionReveal>
-            </>
-          )}
-      </ScrollView>
-
-
-      <View style={styles.sectionHeader}>
-        <View>
-          <Text style={styles.sectionTitle}>{t('home.section_activities')}</Text>
+            ) : null}
+          </View>
+        ) : null}
+        <View style={styles.pageDots}>
+          {missions.map((mission, index) => (
+            <Pressable
+              key={mission.task.task_id}
+              onPress={() => goToMission(index)}
+              style={[styles.pageDot, index === displayIndex && styles.pageDotActive]}
+              accessibilityRole="button"
+              accessibilityLabel={`切换到第 ${index + 1} 个委托`}
+            />
+          ))}
         </View>
       </View>
 
-      <View style={styles.eventStack}>
-        <MotionReveal delayMs={0} distance={12}>
-          <TimedEventCard
-            title={t('home.daily_title')}
-            body={dailyEventDone ? t('home.daily_done_body') : t('home.daily_body')}
-            rewardValue={dailyEventRewardValue}
-            done={dailyEventDone}
-            state={dailyEventDone ? 'done' : 'active'}
-            claimText={t('home.event_claim')}
-            rewardPrefix={t('home.event_reward_prefix')}
-            quirky="top"
-          />
-        </MotionReveal>
-        <MotionReveal delayMs={90} distance={12}>
-          <TimedEventCard
-            title={t('home.weekend_title')}
-            body={weekendEventDone ? t('home.weekend_body_done') : isWeekend ? t('home.weekend_body') : t('home.weekend_body_closed')}
-            rewardValue={weekendEventRewardValue}
-            done={weekendEventDone}
-            state={weekendEventDone ? 'done' : isWeekend ? 'active' : 'locked'}
-            showDoubleBanner
-            doubleBannerText={t('home.event_double_bonus')}
-            claimText={t('home.event_claim')}
-            rewardPrefix={t('home.event_reward_prefix')}
-            quirky="bottom"
-          />
-        </MotionReveal>
-      </View>
-    </TabScreenScaffold>
+      <Modal transparent visible={rewardVisible} animationType="fade" onRequestClose={() => setRewardVisible(false)}>
+        <Pressable style={styles.modalScrim} onPress={() => setRewardVisible(false)}>
+          <View style={styles.tipCard}>
+            <Text style={styles.tipTitle}>EXP 是什么？</Text>
+            <Text style={styles.tipBody}>完成委托会获得 EXP。EXP 用来提升星级，星级满了以后就能提升段位。</Text>
+          </View>
+        </Pressable>
+      </Modal>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  loadingWrap: { flex: 1 },
-  bannerCard: {
-    marginBottom: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  bannerIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: OckiTheme.color.surfaceYellow,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-  },
-  bannerTextWrap: { flex: 1 },
-  bannerTitle: { fontSize: 14, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  bannerBody: { marginTop: 2, fontSize: 12, color: OckiTheme.color.textSecondary, fontWeight: '700' },
-  heroCard: {
-    marginBottom: 14,
+  safe: {
+    flex: 1,
+    backgroundColor: '#79C9F3',
     overflow: 'hidden',
-    borderRadius: 24,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FEFDF8',
-    paddingTop: 12,
-    paddingBottom: 12,
   },
-  newsCard: {
-    marginBottom: 14,
+  bg: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  bgWash: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  topSlot: {
+    paddingHorizontal: 0,
+    paddingTop: TOP_BAR_FRAME_NODE.y,
+    zIndex: 10,
+  },
+  deck: {
+    flex: 1,
+    position: 'relative',
+    paddingHorizontal: 0,
+    paddingBottom: 0,
+  },
+  cardMotion: {
+    width: PAPER_STACK_NODE.width,
+    height: PAPER_STACK_NODE.height,
+    alignSelf: 'center',
+    marginTop: PAPER_STACK_NODE.y - TOP_BAR_FRAME_NODE.y - TOP_BAR_FRAME_NODE.height,
+    zIndex: 3,
+  },
+  paperLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 4,
+  },
+  balloons: {
+    position: 'absolute',
+    left: BALLOONS_NODE.x,
+    top: BALLOONS_NODE.y - TOP_BAR_FRAME_NODE.y - TOP_BAR_FRAME_NODE.height,
+    width: BALLOONS_NODE.width,
+    height: BALLOONS_NODE.height,
+    opacity: 0.92,
+    zIndex: 1,
+  },
+  signpost: {
+    position: 'absolute',
+    left: SIGNPOST_NODE.x,
+    bottom: 852 - SIGNPOST_NODE.y - SIGNPOST_NODE.height - TOP_BAR_FRAME_NODE.y - TOP_BAR_FRAME_NODE.height,
+    width: SIGNPOST_NODE.width,
+    height: SIGNPOST_NODE.height,
+    zIndex: 4,
+  },
+  grass: {
+    position: 'absolute',
+    left: GRASS_NODE.x,
+    bottom: 852 - GRASS_NODE.y - GRASS_NODE.height - TOP_BAR_FRAME_NODE.y - TOP_BAR_FRAME_NODE.height,
+    width: GRASS_NODE.width,
+    height: GRASS_NODE.height,
+    zIndex: 2,
+  },
+  pageDots: {
+    position: 'absolute',
+    right: 10,
+    top: 294,
+    zIndex: 6,
     gap: 8,
   },
-  holdCard: {
-    marginBottom: 14,
-    gap: 10,
+  pageDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: '#2D3156',
+    backgroundColor: '#FFF8E8',
   },
-  holdCardHeader: {
+  pageDotActive: {
+    height: 22,
+    backgroundColor: '#FFC222',
+  },
+  cardShell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  paperFace: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  paperImage: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+  },
+  paperFrontImage: {
+    position: 'absolute',
+    left: PAPER_FRONT_NODE.x,
+    top: PAPER_FRONT_NODE.y,
+    width: PAPER_FRONT_NODE.width,
+    height: PAPER_FRONT_NODE.height,
+    zIndex: 1,
+  },
+  paperclipDecor: {
+    position: 'absolute',
+    left: PAPERCLIP_NODE.x,
+    top: PAPERCLIP_NODE.y,
+    width: PAPERCLIP_NODE.width,
+    height: PAPERCLIP_NODE.height,
+    zIndex: 5,
+    transform: [{ rotate: '6deg' }],
+  },
+  starDecor: {
+    position: 'absolute',
+    left: SIDE_STAR_NODE.x,
+    top: SIDE_STAR_NODE.y,
+    width: SIDE_STAR_NODE.width,
+    height: SIDE_STAR_NODE.height,
+    zIndex: 5,
+  },
+  ribbonImage: {
+    position: 'absolute',
+    left: RIBBON_NODE.x,
+    top: RIBBON_NODE.y,
+    width: RIBBON_NODE.width,
+    height: RIBBON_NODE.height,
+    zIndex: 4,
+  },
+  ribbonTextRow: {
+    position: 'absolute',
+    left: RIBBON_NODE.x + 23,
+    top: RIBBON_NODE.y + 9,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 5,
+    zIndex: 5,
   },
-  holdCardTitle: {
-    fontSize: 16,
+  ribbonText: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    lineHeight: 24,
     fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
   },
-  holdCardBody: {
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
+  ribbonTextCompact: {
+    fontSize: 19,
+    lineHeight: 23,
   },
-  holdCardButton: {
-    alignSelf: 'flex-start',
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
+  publisherSceneRow: {
+    position: 'absolute',
+    left: PUBLISHER_CARD_NODE.x - PAPER_STACK_NODE.x,
+    top: SCENE_PHOTO_NODE.y,
+    width: 292,
+    height: 231,
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 4,
+  },
+  publisherSceneRowCompact: {
+    top: 58,
+    height: 170,
+  },
+  publisherColumn: {
+    width: PUBLISHER_CARD_NODE.width,
+    alignItems: 'center',
+    paddingTop: AVATAR_RING_NODE.y - SCENE_PHOTO_NODE.y,
+  },
+  publisherAvatarWrap: {
+    width: AVATAR_RING_NODE.width,
+    height: AVATAR_RING_NODE.height,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  holdCardButtonText: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
+  publisherAvatarRing: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
   },
-  newsHeader: {
+  publisherAvatar: {
+    width: 83,
+    height: 83,
+    borderRadius: 42,
+  },
+  publisherCard: {
+    marginTop: PUBLISHER_CARD_NODE.y - AVATAR_RING_NODE.y - AVATAR_RING_NODE.height,
+    width: PUBLISHER_CARD_NODE.width,
+    height: PUBLISHER_CARD_NODE.height,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    gap: 2,
+  },
+  publisherLine: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  newsBadge: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: OckiTheme.color.moodAiAccent,
-  },
-  newsTitle: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  newsBody: {
-    fontSize: 14,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  feedbackRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 8,
-    marginTop: 4,
   },
-  feedbackPill: {
+  publisherLabel: {
+    fontSize: 12,
+    lineHeight: 14,
+    fontWeight: '900',
+    color: '#5C3C25',
+  },
+  publisherValue: {
+    flexShrink: 1,
+    fontSize: 13,
+    lineHeight: 15,
+    fontWeight: '900',
+    color: '#E5672B',
+  },
+  sceneColumn: {
+    flex: 1,
+    height: '100%',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+  },
+  scenePhoto: {
+    width: SCENE_PHOTO_NODE.width,
+    height: SCENE_PHOTO_NODE.height,
+    marginTop: 0,
+    transform: [{ rotate: '-2deg' }],
+  },
+  regionTag: {
+    position: 'absolute',
+    right: PUBLISHER_CARD_NODE.x + 309 - REGION_TAG_NODE.x - REGION_TAG_NODE.width,
+    top: REGION_TAG_NODE.y - SCENE_PHOTO_NODE.y,
+    width: REGION_TAG_NODE.width,
+    height: REGION_TAG_NODE.height,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    justifyContent: 'center',
+    gap: 3,
   },
-  feedbackPillText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  heroContent: { gap: 10 },
-  heroTopRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
-  heroCopy: { flex: 1, paddingRight: 2 },
-  heroBadge: {
-    alignSelf: 'flex-start',
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    backgroundColor: '#FFAD4D',
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
+  regionTagText: {
     color: '#FFFFFF',
     fontSize: 16,
-    lineHeight: 18,
-    fontWeight: '900',
-    marginBottom: 10,
-    transform: [{ rotate: '-3deg' }],
-  },
-  heroTitleTop: { marginTop: 2, fontSize: 44, lineHeight: 48, fontWeight: '900', color: OckiTheme.color.outlineStrong, letterSpacing: -0.3 },
-  heroTitleBottom: { marginTop: -2, fontSize: 44, lineHeight: 48, fontWeight: '900', color: '#FFA94F', letterSpacing: -0.3 },
-  heroTitleUnderline: {
-    marginTop: -2,
-    alignSelf: 'flex-start',
-    fontSize: 18,
     lineHeight: 20,
-    transform: [{ rotate: '-1deg' }],
-  },
-  mapCardWrap: {
-    width: 178,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    paddingTop: 2,
-    marginRight: -4,
-  },
-  mapCardWrapHighlighted: {
-    marginTop: -2,
-    shadowColor: '#F7C948',
-    shadowOpacity: 0.32,
-    shadowRadius: 0,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 6,
-  },
-  mapFreshBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 14,
-    zIndex: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: 999,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFE384',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  mapFreshBadgeText: {
-    fontSize: 10,
     fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
   },
-  mapCardImage: {
-    width: 166,
-    height: 146,
-    transform: [{ translateY: -2 }],
-  },
-  pinDot: {
+  titleBlock: {
     position: 'absolute',
-    top: -2,
-    right: 52,
-    zIndex: 4,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FF5A57',
-  },
-  mapCardInner: {
-    width: 136,
-    height: 146,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
+    left: 52,
+    top: 275,
+    width: 290,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 8,
-    position: 'relative',
-    zIndex: 2,
+    zIndex: 4,
   },
-  mapMarkTag: {
-    position: 'absolute',
-    right: 12,
-    bottom: 12,
-    backgroundColor: OckiTheme.color.outlineStrong,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  mapMark: {
-    fontSize: 11,
-    lineHeight: 12,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: 0.2,
-  },
-  heroButton: {
-    minHeight: 64,
-    borderRadius: 22,
-    backgroundColor: '#34D957',
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    paddingHorizontal: 24,
-    marginHorizontal: -4,
-    width: '100%',
-    shadowColor: '#1A2442',
-    shadowOpacity: 0.25,
-    shadowRadius: 0,
-    shadowOffset: { width: 5, height: 5 },
-    elevation: 5,
-  },
-  heroButtonInner: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', gap: 10 },
-  heroButtonText: {
+  title: {
+    color: '#3B241A',
     fontSize: 42,
-    lineHeight: 42,
+    lineHeight: 49,
     fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
     textAlign: 'center',
-    includeFontPadding: false,
-    textAlignVertical: 'center',
   },
-  heroButtonIconWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: OckiTheme.color.outlineStrong,
-    alignItems: 'center',
+  titleCompact: {
+    fontSize: 36,
+    lineHeight: 42,
+  },
+  titleUnderline: {
+    width: TITLE_UNDERLINE_NODE.width,
+    height: TITLE_UNDERLINE_NODE.height,
+    marginTop: 0,
+    marginBottom: 11,
+  },
+  objective: {
+    color: '#5D3A24',
+    fontSize: 19,
+    lineHeight: 29,
+    fontWeight: '900',
+    textAlign: 'center',
+  },
+  objectiveCompact: {
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  rewardPressable: {
+    position: 'absolute',
+    left: REWARD_PANEL_NODE.x,
+    top: REWARD_PANEL_NODE.y,
+    width: REWARD_PANEL_NODE.width,
+    height: REWARD_PANEL_NODE.height,
+    zIndex: 4,
     justifyContent: 'center',
   },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 10 },
-  sectionTitle: { fontSize: 24, fontWeight: '800', color: OckiTheme.color.outlineStrong },
-  sectionHint: { marginTop: 4, fontSize: 12, color: OckiTheme.color.textSecondary, fontWeight: '700' },
-  overviewButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 14,
-    backgroundColor: '#E8F0FF',
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    transform: [{ rotate: '-2deg' }],
+  rewardPanel: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
   },
-  overviewButtonText: { fontSize: 13, fontWeight: '900', color: OckiTheme.color.brandDeep },
-  missionRail: { gap: 14, paddingBottom: 10, paddingTop: 14, paddingRight: 8 },
-  missionCard: {
-    width: 304,
-    minHeight: 232,
-    paddingHorizontal: 14,
-    paddingTop: 24,
-    paddingBottom: 14,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 26,
-    gap: 10,
-  },
-  missionCardMainline: { backgroundColor: '#FFE25F' },
-  missionCardDaily: { backgroundColor: '#F7F5FF' },
-  missionCardLeft: { marginTop: 4, marginLeft: 8, transform: [{ rotate: '-1deg' }] },
-  missionCardRight: { marginTop: 10, transform: [{ rotate: '0.9deg' }] },
-  missionTypeTag: {
+  rewardLeft: {
     position: 'absolute',
     left: 14,
-    top: -18,
-    zIndex: 3,
+    top: 0,
+    bottom: 0,
+    width: '43%',
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
   },
-  missionTypeTagMainline: { backgroundColor: '#FFD20F' },
-  missionTypeTagDaily: { backgroundColor: '#AFA6F6' },
-  missionTypeText: { fontSize: 16, lineHeight: 18, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  missionTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  regionPill: {
+  rewardRight: {
+    position: 'absolute',
+    right: 8,
+    top: 0,
+    bottom: 0,
+    width: '47%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    gap: 3,
   },
-  missionMetaWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  difficultyPill: {
+  rewardClock: {
+    width: REWARD_CLOCK_NODE.width,
+    height: REWARD_CLOCK_NODE.height,
+  },
+  rewardTime: {
+    color: '#4D3320',
+    fontSize: 17,
+    lineHeight: 21,
+    fontWeight: '900',
+  },
+  rewardShield: {
+    width: REWARD_SHIELD_NODE.width,
+    height: REWARD_SHIELD_NODE.height,
+  },
+  rewardXp: {
+    color: '#E96822',
+    fontSize: 25,
+    lineHeight: 30,
+    fontWeight: '900',
+  },
+  rewardExp: {
+    color: '#4D3320',
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '900',
+  },
+  startPressable: {
+    position: 'absolute',
+    left: START_BUTTON_NODE.x,
+    top: START_BUTTON_NODE.y,
+    width: START_BUTTON_NODE.width,
+    height: START_BUTTON_NODE.height,
+    zIndex: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  startButtonImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  startButtonText: {
+    color: '#FFFFFF',
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: '900',
+    textShadowColor: '#7A4A12',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
+  energyCost: {
+    position: 'absolute',
+    right: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
+    gap: 2,
   },
-  difficultyPillText: { fontSize: 11, lineHeight: 12, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  regionText: { fontSize: 14, lineHeight: 16, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  durationText: { fontSize: 14, lineHeight: 16, fontWeight: '400', color: OckiTheme.color.outlineStrong },
-  durationTextMainline: { color: OckiTheme.color.outlineStrong },
-  durationTextDaily: { color: OckiTheme.color.outlineStrong },
-  missionTitle: { fontSize: 24, lineHeight: 32, fontWeight: '900', color: OckiTheme.color.outlineStrong, minHeight: 98, letterSpacing: 0 },
-  missionDivider: {
-    borderTopWidth: 2,
-    borderStyle: 'dashed',
-    borderTopColor: OckiTheme.color.outlineStrong,
-    marginTop: 4,
-    marginBottom: 2,
+  energyCostIcon: {
+    width: START_ENERGY_NODE.width,
+    height: START_ENERGY_NODE.height,
   },
-  rewardLabel: { fontSize: 14, lineHeight: 16, color: OckiTheme.color.outlineStrong, fontWeight: '400' },
-  missionRewardRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  missionBottomRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, paddingTop: 2 },
-  rewardIconRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  rewardIconSquare: {
+  energyCostText: {
+    color: '#4B3118',
+    fontSize: 21,
+    lineHeight: 25,
+    fontWeight: '900',
+  },
+  modalScrim: {
+    flex: 1,
+    backgroundColor: 'rgba(24,27,52,0.28)',
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 24,
   },
-  missionButton: {
-    minHeight: 56,
-    borderRadius: 16,
-    backgroundColor: '#FFB257',
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 18,
-    minWidth: 160,
-  },
-  missionButtonDone: { backgroundColor: OckiTheme.color.surfaceMuted },
-  missionButtonText: { fontSize: 20, lineHeight: 24, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  eventStack: { gap: 12, paddingBottom: 6 },
-  eventCard: {
-    minHeight: 112,
-    borderRadius: 24,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  eventCardActive: { backgroundColor: '#FFF2C9' },
-  eventCardDone: { backgroundColor: '#DFF9D7' },
-  eventCardLocked: { backgroundColor: '#EBECF4' },
-  eventCardTop: { transform: [{ rotate: '-0.8deg' }] },
-  eventCardBottom: { transform: [{ rotate: '0.9deg' }] },
-  eventIconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
+  tipCard: {
+    borderRadius: 22,
     borderWidth: 3,
     borderColor: OckiTheme.color.outlineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    backgroundColor: '#FFF8E8',
+    padding: 18,
+    gap: 8,
   },
-  eventIconWrapDone: { backgroundColor: '#53DA63' },
-  eventIconWrapPending: { backgroundColor: '#FFB257' },
-  eventIconWrapLocked: { backgroundColor: '#C8CCDA' },
-  eventCopy: { flex: 1, gap: 2, paddingRight: 4 },
-  eventTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  eventTitle: { fontSize: 24, lineHeight: 28, fontWeight: '800', color: OckiTheme.color.outlineStrong, letterSpacing: -0.1 },
-  doubleBanner: {
-    marginLeft: 'auto',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    backgroundColor: '#FF3B3B',
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    transform: [{ rotate: '-2deg' }],
+  tipTitle: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
   },
-  doubleBannerText: { fontSize: 10, fontWeight: '900', color: '#FFFFFF' },
-  eventBody: { fontSize: 12, lineHeight: 16, color: OckiTheme.color.textSecondary, fontWeight: '700' },
-  eventRewardRow: { marginTop: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  eventRewardPrefix: { fontSize: 13, lineHeight: 17, color: OckiTheme.color.outlineStrong, fontWeight: '900' },
-  claimButton: {
-    width: 62,
-    minHeight: 56,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFD96A',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
+  tipBody: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '800',
+    color: '#5D3A24',
   },
-  claimButtonDisabled: { backgroundColor: '#C7C5CE' },
-  claimButtonGlow: {
-    shadowColor: '#FFD557',
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
-  },
-  claimButtonText: { fontSize: 16, lineHeight: 18, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  claimButtonTextDisabled: { color: '#666270' },
 });
-

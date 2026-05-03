@@ -6,7 +6,6 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { TaskIllustration } from '@/components/art/TaskIllustration';
 import { OckiCard } from '@/components/ui/OckiCard';
-import { OckiIcon, type OckiIconName } from '@/components/ui/OckiIcon';
 import { OckiInlineStateCard } from '@/components/ui/OckiInlineStateCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
@@ -16,15 +15,10 @@ import { getTaskByIdOrFallback } from '@/lib/data/tasks/registry';
 import { getResultCardById, type ResultCardRow } from '@/lib/db/resultCardRepository';
 import { getRegionLabel } from '@/lib/regions/regionPresentation';
 import {
-  ABILITY_LABELS,
   DEFAULT_KNOWLEDGE_CARDS,
   KNOWLEDGE_CARDS_BY_TASK,
 } from '@/lib/tasks/completionContent';
 
-type AbilityHighlight = {
-  abilityKey: string;
-  gain: number;
-};
 
 function gradeTone(grade: string): 'yellow' | 'mint' | 'lavender' | 'warm' {
   if (grade === 'A') return 'yellow';
@@ -33,22 +27,6 @@ function gradeTone(grade: string): 'yellow' | 'mint' | 'lavender' | 'warm' {
   return 'warm';
 }
 
-function parseAbilityHighlights(raw: string | null | undefined): AbilityHighlight[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as AbilityHighlight[];
-    return Array.isArray(parsed)
-      ? parsed.filter(
-          (item): item is AbilityHighlight =>
-            !!item &&
-            typeof item.abilityKey === 'string' &&
-            typeof item.gain === 'number'
-        )
-      : [];
-  } catch {
-    return [];
-  }
-}
 
 function formatResultTime(iso: string) {
   const date = new Date(iso);
@@ -95,10 +73,6 @@ export default function ResultDetailScreen() {
   }, [db, id]);
 
   const task = useMemo(() => (row ? getTaskByIdOrFallback(row.task_id) : null), [row]);
-  const highlights = useMemo(
-    () => parseAbilityHighlights(row?.ability_highlights_json),
-    [row?.ability_highlights_json]
-  );
   const knowledgeCards = useMemo(
     () => (task ? KNOWLEDGE_CARDS_BY_TASK[task.task_id] ?? DEFAULT_KNOWLEDGE_CARDS : []),
     [task]
@@ -188,39 +162,24 @@ export default function ResultDetailScreen() {
           <Text style={styles.summaryTitle}>{t('resultDetail.summary_title_full')}</Text>
           <View style={styles.metaGrid}>
             <View style={styles.metaBox}>
-              <Text style={styles.metaLabel}>{t('resultDetail.gems_label')}</Text>
+              <Text style={styles.metaLabel}>任务评价</Text>
+              <Text style={styles.metaValue}>{row.overall_grade}</Text>
+            </View>
+            <View style={styles.metaBox}>
+              <Text style={styles.metaLabel}>段位 EXP</Text>
+              <Text style={styles.metaValue}>+{row.rank_xp_gain ?? 0}</Text>
+            </View>
+            <View style={styles.metaBox}>
+              <Text style={styles.metaLabel}>晶币</Text>
               <Text style={styles.metaValue}>+{row.gems ?? 0}</Text>
-            </View>
-            <View style={styles.metaBox}>
-              <Text style={styles.metaLabel}>{t('resultDetail.bonus_label')}</Text>
-              <Text style={styles.metaValue}>+{row.bonus_gems ?? 0}</Text>
-            </View>
-            <View style={styles.metaBox}>
-              <Text style={styles.metaLabel}>{t('resultDetail.ability_gain_label')}</Text>
-              <Text style={styles.metaValue}>+{(row.ability_gain_total ?? 0).toFixed(1)}</Text>
             </View>
           </View>
           <Text style={styles.summaryBody}>{t('resultDetail.summary_body')}</Text>
         </OckiCard>
 
         <OckiCard tone="mint" style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>{t('resultDetail.section_highlights')}</Text>
-          {highlights.length > 0 ? (
-            <View style={styles.highlightList}>
-              {highlights.map((item) => (
-                <View key={`${item.abilityKey}-${item.gain}`} style={styles.highlightPill}>
-                  <View style={styles.highlightIcon}>
-                    <OckiIcon name={item.abilityKey as OckiIconName} />
-                  </View>
-                  <Text style={styles.highlightText}>
-                    {ABILITY_LABELS[item.abilityKey] ?? item.abilityKey} +{item.gain.toFixed(1)}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <Text style={styles.sectionBody}>{t('resultDetail.highlights_empty')}</Text>
-          )}
+          <Text style={styles.sectionTitle}>成果说明</Text>
+          <Text style={styles.sectionBody}>这张成果卡记录了你完成的 AI 委托、评价和段位 EXP。六大能力奖励已从本轮结算中移除。</Text>
         </OckiCard>
 
         <OckiCard tone="lavender" style={styles.sectionCard}>

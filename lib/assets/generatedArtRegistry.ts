@@ -48,6 +48,10 @@ export const GENERATED_ART_SOURCES = {
   'step-onboarding_intro_new_investigator-A01': require('../../assets/images/generated/task-exclusive/onboarding_intro_new_investigator/steps/A01.webp'),
   'step-task_main_lost_pet_basic-B05': require('../../assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/B05.webp'),
   'step-task_main_lost_pet_basic-B06': require('../../assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/B06.webp'),
+  'step-task_main_orchard_ai_doctor-E06': require('../../assets/images/generated/task-exclusive/task_main_orchard_ai_doctor/steps/E06.webp'),
+  'step-task_main_orchard_ai_doctor-E07': require('../../assets/images/generated/task-exclusive/task_main_orchard_ai_doctor/steps/E07.webp'),
+  'step-task_main_forest_water_ai_check-F06': require('../../assets/images/generated/task-exclusive/task_main_forest_water_ai_check/steps/F06.webp'),
+  'step-task_main_forest_water_ai_check-F07': require('../../assets/images/generated/task-exclusive/task_main_forest_water_ai_check/steps/F07.webp'),
 } as const satisfies Record<string, ImageSourcePropType>;
 
 export const GENERATED_ART_META = {
@@ -97,6 +101,10 @@ export const GENERATED_ART_META = {
   'step-onboarding_intro_new_investigator-A01': {"kind":"taskStepIllustration","taskId":"onboarding_intro_new_investigator","stepId":"A01","phase":"welcome","title":"奥奇先来见你"},
   'step-task_main_lost_pet_basic-B05': {"kind":"taskStepIllustration","taskId":"task_main_lost_pet_basic","stepId":"B05","phase":"generate","title":"生成宠物藏身点预测助手"},
   'step-task_main_lost_pet_basic-B06': {"kind":"taskStepIllustration","taskId":"task_main_lost_pet_basic","stepId":"B06","phase":"quality_check","title":"检查预测助手的质量"},
+  'step-task_main_orchard_ai_doctor-E06': {"kind":"taskStepIllustration","taskId":"task_main_orchard_ai_doctor","stepId":"E06","phase":"generate","title":"生成果园小医生"},
+  'step-task_main_orchard_ai_doctor-E07': {"kind":"taskStepIllustration","taskId":"task_main_orchard_ai_doctor","stepId":"E07","phase":"quality_check","title":"检查果园小医生质量"},
+  'step-task_main_forest_water_ai_check-F06': {"kind":"taskStepIllustration","taskId":"task_main_forest_water_ai_check","stepId":"F06","phase":"generate","title":"生成溪流体检助手"},
+  'step-task_main_forest_water_ai_check-F07': {"kind":"taskStepIllustration","taskId":"task_main_forest_water_ai_check","stepId":"F07","phase":"quality_check","title":"检查溪流体检助手质量"},
 } as const;
 
 export type GeneratedArtId = keyof typeof GENERATED_ART_SOURCES;

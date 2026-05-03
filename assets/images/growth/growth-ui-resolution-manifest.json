@@ -1,0 +1,363 @@
+{
+  "designSize": {
+    "width": 852,
+    "height": 1846
+  },
+  "targetSize": {
+    "width": 1179,
+    "height": 2556
+  },
+  "widthRatio": 1.3838028169014085,
+  "heightRatio": 1.3846153846153846,
+  "assets": [
+    {
+      "outputName": "growth-ribbon-achievement.png",
+      "source": "成长页_001.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "451x120"
+    },
+    {
+      "outputName": "growth-decor-sparkle.png",
+      "source": "成长页_002.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "78x88"
+    },
+    {
+      "outputName": "growth-ribbon-streak.png",
+      "source": "成长页_003.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "451x120"
+    },
+    {
+      "outputName": "growth-ribbon-rank.png",
+      "source": "成长页_004.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "451x120"
+    },
+    {
+      "outputName": "growth-rank-panel-bg.png",
+      "source": "成长页_005.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 40,
+        "right": 40,
+        "bottom": 40,
+        "left": 40
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "1058x591"
+    },
+    {
+      "outputName": "growth-arrow-left.png",
+      "source": "成长页_006.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "59x91"
+    },
+    {
+      "outputName": "growth-arrow-right.png",
+      "source": "成长页_007.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "59x91"
+    },
+    {
+      "outputName": "growth-progress-track-large.png",
+      "source": "成长页_008.png",
+      "renderMode": "nine-slice-x",
+      "capInsets": {
+        "top": 18,
+        "right": 26,
+        "bottom": 18,
+        "left": 26
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "524x73"
+    },
+    {
+      "outputName": "growth-progress-fill-large.png",
+      "source": "成长页_009.png",
+      "renderMode": "nine-slice-x",
+      "capInsets": {
+        "top": 16,
+        "right": 22,
+        "bottom": 16,
+        "left": 22
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "296x57"
+    },
+    {
+      "outputName": "growth-star-filled.png",
+      "source": "成长页_010.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "92x92"
+    },
+    {
+      "outputName": "growth-star-empty.png",
+      "source": "成长页_011.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "92x92"
+    },
+    {
+      "outputName": "growth-pager-dot-active.png",
+      "source": "成长页_012.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "49x50"
+    },
+    {
+      "outputName": "growth-pager-dot-idle.png",
+      "source": "成长页_013.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "49x50"
+    },
+    {
+      "outputName": "growth-shield-fill-button-idle.png",
+      "source": "成长页_014.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 24,
+        "right": 24,
+        "bottom": 24,
+        "left": 24
+      },
+      "sharedUsage": [],
+      "states": [
+        "idle"
+      ],
+      "finalSize": "413x158"
+    },
+    {
+      "outputName": "growth-flame-small-active.png",
+      "source": "成长页_015.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "74x95"
+    },
+    {
+      "outputName": "growth-flame-small-idle.png",
+      "source": "成长页_016.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "74x95"
+    },
+    {
+      "outputName": "growth-flame-large-active.png",
+      "source": "成长页_017.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "164x201"
+    },
+    {
+      "outputName": "growth-section-paper-bg-shared.png",
+      "source": "成长页_018.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 40,
+        "right": 40,
+        "bottom": 40,
+        "left": 40
+      },
+      "sharedUsage": [
+        "streak-section-bg",
+        "achievement-section-bg"
+      ],
+      "states": [],
+      "finalSize": "1056x745"
+    },
+    {
+      "outputName": "growth-gem.png",
+      "source": "成长页_019.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "82x102"
+    },
+    {
+      "outputName": "growth-shield-fill-button-active.png",
+      "source": "成长页_020.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 22,
+        "right": 22,
+        "bottom": 22,
+        "left": 22
+      },
+      "sharedUsage": [],
+      "states": [
+        "active"
+      ],
+      "finalSize": "413x157"
+    },
+    {
+      "outputName": "growth-shield-active.png",
+      "source": "成长页_021.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "185x225"
+    },
+    {
+      "outputName": "growth-shield-idle.png",
+      "source": "成长页_022.png",
+      "renderMode": "single",
+      "capInsets": null,
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "185x225"
+    },
+    {
+      "outputName": "growth-calendar-panel-bg.png",
+      "source": "成长页_023.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 34,
+        "right": 30,
+        "bottom": 30,
+        "left": 30
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "589x378"
+    },
+    {
+      "outputName": "growth-calendar-day-focus.png",
+      "source": "成长页_024.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 24,
+        "right": 24,
+        "bottom": 24,
+        "left": 24
+      },
+      "sharedUsage": [
+        "calendar-today-focus"
+      ],
+      "states": [],
+      "finalSize": "129x199"
+    },
+    {
+      "outputName": "growth-achievement-card-bg.png",
+      "source": "成长页_025.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 28,
+        "right": 22,
+        "bottom": 28,
+        "left": 22
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "239x385"
+    },
+    {
+      "outputName": "growth-button-small-cta.png",
+      "source": "成长页_026.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 20,
+        "right": 20,
+        "bottom": 20,
+        "left": 20
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "234x103"
+    },
+    {
+      "outputName": "growth-equipment-panel-bg.png",
+      "source": "成长页_027.png",
+      "renderMode": "nine-slice-xy",
+      "capInsets": {
+        "top": 26,
+        "right": 26,
+        "bottom": 26,
+        "left": 26
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "920x188"
+    },
+    {
+      "outputName": "growth-progress-track-mini.png",
+      "source": "成长页_028.png",
+      "renderMode": "nine-slice-x",
+      "capInsets": {
+        "top": 8,
+        "right": 14,
+        "bottom": 8,
+        "left": 14
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "177x33"
+    },
+    {
+      "outputName": "growth-progress-fill-mini.png",
+      "source": "成长页_029.png",
+      "renderMode": "nine-slice-x",
+      "capInsets": {
+        "top": 8,
+        "right": 12,
+        "bottom": 8,
+        "left": 12
+      },
+      "sharedUsage": [],
+      "states": [],
+      "finalSize": "130x33"
+    }
+  ],
+  "aliases": [
+    {
+      "alias": "growth-streak-section-bg.png",
+      "source": "growth-section-paper-bg-shared.png"
+    },
+    {
+      "alias": "growth-achievement-section-bg.png",
+      "source": "growth-section-paper-bg-shared.png"
+    },
+    {
+      "alias": "growth-calendar-today-focus.png",
+      "source": "growth-calendar-day-focus.png"
+    }
+  ]
+}

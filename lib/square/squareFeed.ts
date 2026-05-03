@@ -1,3 +1,4 @@
+import type { SquareMessageIconId } from '@/components/ui/SecondBatchIcon';
 import { ACHIEVEMENT_DEFS } from '@/lib/achievements/catalog';
 import { getTaskById } from '@/lib/data/tasks/registry';
 import type { AchievementRow } from '@/lib/db/achievementRepository';
@@ -11,7 +12,7 @@ export type LocalSquareFeedRow =
       source: 'self_result';
       createdAt: string;
       congratCount: number;
-      iconEmoji: string;
+      iconId: SquareMessageIconId;
       title: string;
       body: string;
       actionLabel: string;
@@ -22,7 +23,7 @@ export type LocalSquareFeedRow =
       source: 'self_achievement';
       createdAt: string;
       congratCount: number;
-      iconEmoji: string;
+      iconId: SquareMessageIconId;
       title: string;
       body: string;
       actionLabel: string;
@@ -33,18 +34,18 @@ export type LocalSquareFeedRow =
       source: 'self_news';
       createdAt: string;
       congratCount: number;
-      iconEmoji: string;
+      iconId: SquareMessageIconId;
       title: string;
       body: string;
       actionLabel: string;
-      route: '/communications' | '/world-map' | '/today-briefing';
+      route: '/world-map' | '/today-briefing';
     }
   | {
       id: string;
       source: 'self_growth';
       createdAt: string;
       congratCount: number;
-      iconEmoji: string;
+      iconId: SquareMessageIconId;
       title: string;
       body: string;
       actionLabel: string;
@@ -71,7 +72,7 @@ function buildResultRows(resultCards: ResultCardRow[]): LocalSquareFeedRow[] {
       source: 'self_result',
       createdAt: card.created_at,
       congratCount: 12,
-      iconEmoji: '✨',
+      iconId: 'square_task_result',
       title: '你刚完成了一次委托',
       body: `《${taskTitle}》评级 ${gradeLabel(card.overall_grade)}${qualityText}，这次进展已经被广场记录下来了。`,
       actionLabel: '查看结算',
@@ -86,7 +87,7 @@ function buildAchievementRows(achievements: AchievementRow[]): LocalSquareFeedRo
     source: 'self_achievement',
     createdAt: row.unlocked_at,
     congratCount: 8,
-    iconEmoji: '🏆',
+    iconId: 'square_achievement',
     title: '你解锁了新的成就',
     body: `成就 ${achievementTitle(row.achievement_id)} 已写入成长记录，这个节点也会留在广场动态里。`,
     actionLabel: '查看成就',
@@ -103,11 +104,11 @@ function buildNewsRows(newsItems: NewsFeedItem[]): LocalSquareFeedRow[] {
       source: 'self_news' as const,
       createdAt: item.created_at,
       congratCount: item.category === 'region_unlock' ? 15 : 10,
-      iconEmoji: item.category === 'region_unlock' ? '🗺️' : '📨',
+      iconId: item.category === 'region_unlock' ? 'square_region_unlock' : 'square_task_feedback',
       title: item.category === 'region_unlock' ? '世界地图发生了变化' : '任务后的世界回响到了',
       body: item.body,
       actionLabel: item.category === 'region_unlock' ? '打开地图' : '查看通讯',
-      route: item.category === 'region_unlock' ? '/world-map' : '/communications',
+      route: item.category === 'region_unlock' ? '/world-map' : '/today-briefing',
     }));
 }
 
@@ -119,7 +120,7 @@ function buildGrowthEventRows(growthEvents: GrowthEventEntry[]): LocalSquareFeed
         source: 'self_growth' as const,
         createdAt: event.createdAt,
         congratCount: 18,
-        iconEmoji: '🪪',
+        iconId: 'square_license_upgrade',
         title: '你的许可证升级了',
         body: `探索许可证已经提升到 ${event.licenseLevel} 级，这次关键成长会同步出现在广场里。`,
         actionLabel: '查看成长',
@@ -133,7 +134,7 @@ function buildGrowthEventRows(growthEvents: GrowthEventEntry[]): LocalSquareFeed
         source: 'self_growth' as const,
         createdAt: event.createdAt,
         congratCount: 20,
-        iconEmoji: '👑',
+        iconId: 'square_rank_up',
         title: '你完成了一次升段',
         body: `当前已经进入新的成长段位 ${event.rankNameKey}，这次进化会影响后续任务分发和广场展示。`,
         actionLabel: '查看成长',
@@ -146,7 +147,7 @@ function buildGrowthEventRows(growthEvents: GrowthEventEntry[]): LocalSquareFeed
       source: 'self_growth' as const,
       createdAt: event.createdAt,
       congratCount: 14,
-      iconEmoji: '⭐',
+      iconId: 'square_star_up',
       title: '你又升了一颗星',
       body: `当前段位下的成长星级已经提升到 ${event.starCount} 星，继续完成委托就能冲向下一次进化。`,
       actionLabel: '查看成长',

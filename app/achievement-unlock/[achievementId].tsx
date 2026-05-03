@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { OckiCard } from '@/components/ui/OckiCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
+import { SecondBatchIcon } from '@/components/ui/SecondBatchIcon';
 import { SubPageHeader } from '@/components/ui/SubPageHeader';
 
 import { OckiTheme } from '@/constants/OckiTheme';
@@ -93,7 +94,7 @@ export default function AchievementUnlockScreen() {
         <View style={styles.wrap}>
           <OckiCard tone="yellow" style={styles.card}>
             <View style={styles.iconWrap}>
-              <Text style={styles.iconEmoji}>{def?.icon ?? '✨'}</Text>
+              {def ? <SecondBatchIcon id={def.iconId} size={48} /> : null}
             </View>
 
             <Text style={styles.badge}>{t('achievementUnlock.title')}</Text>
@@ -155,7 +156,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 14,
   },
-  iconEmoji: { fontSize: 30 },
   badge: {
     fontSize: 12,
     fontWeight: '900',

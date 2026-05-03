@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { OckiCard } from '@/components/ui/OckiCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { OckiTheme } from '@/constants/OckiTheme';
 import {
-  ABILITY_LABELS,
   DEFAULT_KNOWLEDGE_CARDS,
   KNOWLEDGE_CARDS_BY_TASK,
 } from '@/lib/tasks/completionContent';
@@ -17,6 +15,7 @@ export type TaskCompletionSummary = {
   quality: number;
   gems: number;
   bonusGems: number;
+  rankXpGain: number;
   abilityGainTotal: number;
   abilityHighlights: { abilityKey: string; gain: number }[];
 };
@@ -44,60 +43,42 @@ export function TaskCompletionPager({
   afterAction?: TaskCompletionAfterAction | null;
   onFinish: () => void;
 }) {
-  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const pages = useMemo<PagerPage[]>(() => {
     const knowledgeCards = KNOWLEDGE_CARDS_BY_TASK[taskId] ?? DEFAULT_KNOWLEDGE_CARDS;
     return [
       {
-        page_id: 'summary',
-        title: t('taskResult.pager_complete_title'),
-        body: t('taskResult.pager_complete_body', {
-          title: summary.title,
-          abilityGainTotal: summary.abilityGainTotal,
-          highlightSummary: summary.abilityHighlights.length
-            ? summary.abilityHighlights
-                .map(
-                  (item) =>
-                    `${ABILITY_LABELS[item.abilityKey] ?? item.abilityKey} +${item.gain}`
-                )
-                .join('、')
-            : t('taskResult.pager_highlight_none'),
-        }),
+        page_id: 'rating',
+        title: '任务评价',
+        body: `本次委托获得 ${toStars(summary.quality)}\n可靠度 ${summary.quality.toFixed(2)}，成果可以发布。`,
         tone: 'yellow',
       },
       {
-        page_id: 'score',
-        title: t('taskResult.pager_score_title'),
-        body: t('taskResult.pager_score_body', {
-          grade: summary.grade,
-          quality: summary.quality.toFixed(2),
-          gems: summary.gems,
-          bonusText:
-            summary.bonusGems > 0
-              ? t('taskResult.pager_bonus_text', { value: summary.bonusGems })
-              : '',
-        }),
+        page_id: 'rank_xp',
+        title: '段位 EXP',
+        body: `+${summary.rankXpGain} EXP\nEXP 会提升星级，星级满后就能升段位。`,
         tone: 'mint',
+      },
+      {
+        page_id: 'result_card',
+        title: '成果卡',
+        body: `《${summary.title}》已经归档。\n你完成了一次真实的 AI 建模委托。`,
+        tone: 'white',
       },
       ...knowledgeCards.map((text, knowledgeIndex) => ({
         page_id: `knowledge_${knowledgeIndex}`,
-        title: t('taskResult.pager_knowledge_title', { index: knowledgeIndex + 1 }),
+        title: `知识卡 ${knowledgeIndex + 1}`,
         body: text,
         tone: (knowledgeIndex % 2 === 0 ? 'lavender' : 'warm') as PagerPage['tone'],
       })),
+      {
+        page_id: 'npc_reply',
+        title: '丫丫的回信',
+        body: '谢谢你！这次你不是只帮我找宠物，你还教会了工具怎样更可靠地判断线索。',
+        tone: 'blue',
+      },
     ];
-  }, [
-    t,
-    summary.abilityGainTotal,
-    summary.abilityHighlights,
-    summary.bonusGems,
-    summary.gems,
-    summary.grade,
-    summary.quality,
-    summary.title,
-    taskId,
-  ]);
+  }, [summary.quality, summary.rankXpGain, summary.title, taskId]);
 
   const page = pages[index]!;
   const isLast = index === pages.length - 1;
@@ -120,11 +101,16 @@ export function TaskCompletionPager({
         <PrimaryButton title={afterAction.label} tone="outline" onPress={afterAction.onPress} />
       ) : null}
       <PrimaryButton
-        title={isLast ? t('taskResult.collect') : t('taskResult.next')}
+        title={isLast ? '完成' : '下一步'}
         onPress={() => (isLast ? onFinish() : setIndex((value) => value + 1))}
       />
     </View>
   );
+}
+
+function toStars(quality: number) {
+  const stars = Math.max(1, Math.min(5, Math.round(quality * 5)));
+  return `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}`;
 }
 
 const styles = StyleSheet.create({
@@ -148,7 +134,7 @@ const styles = StyleSheet.create({
     backgroundColor: OckiTheme.color.surfaceYellow,
   },
   card: {
-    minHeight: 220,
+    minHeight: 260,
     justifyContent: 'center',
     gap: 10,
   },
@@ -164,9 +150,9 @@ const styles = StyleSheet.create({
     color: OckiTheme.color.outlineStrong,
   },
   body: {
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '700',
+    fontSize: 16,
+    lineHeight: 25,
+    fontWeight: '800',
     color: OckiTheme.color.outlineStrong,
   },
 });

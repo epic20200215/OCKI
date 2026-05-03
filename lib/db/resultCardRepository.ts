@@ -9,6 +9,7 @@ export type ResultCardRow = {
   gems?: number;
   bonus_gems?: number;
   ability_gain_total?: number;
+  rank_xp_gain?: number;
   ability_highlights_json?: string | null;
   world_feedback_kind?: string | null;
   world_feedback_target?: string | null;
@@ -21,7 +22,7 @@ export async function listRecentResultCards(
 ): Promise<ResultCardRow[]> {
   return db.getAllAsync<ResultCardRow>(
     `SELECT card_id, attempt_id, task_id, overall_grade, quality, gems, bonus_gems,
-            ability_gain_total, ability_highlights_json, world_feedback_kind,
+            ability_gain_total, rank_xp_gain, ability_highlights_json, world_feedback_kind,
             world_feedback_target, created_at
      FROM result_cards
      ORDER BY datetime(created_at) DESC
@@ -37,7 +38,7 @@ export async function getResultCardById(
   return (
     (await db.getFirstAsync<ResultCardRow>(
       `SELECT card_id, attempt_id, task_id, overall_grade, quality, gems, bonus_gems,
-              ability_gain_total, ability_highlights_json, world_feedback_kind,
+              ability_gain_total, rank_xp_gain, ability_highlights_json, world_feedback_kind,
               world_feedback_target, created_at
        FROM result_cards WHERE card_id = ?`,
       [cardId]
@@ -52,7 +53,7 @@ export async function getLatestResultCardByTaskId(
   return (
     (await db.getFirstAsync<ResultCardRow>(
       `SELECT card_id, attempt_id, task_id, overall_grade, quality, gems, bonus_gems,
-              ability_gain_total, ability_highlights_json, world_feedback_kind,
+              ability_gain_total, rank_xp_gain, ability_highlights_json, world_feedback_kind,
               world_feedback_target, created_at
        FROM result_cards
        WHERE task_id = ?
@@ -74,6 +75,7 @@ export async function insertResultCard(
     gems?: number;
     bonus_gems?: number;
     ability_gain_total?: number;
+    rank_xp_gain?: number;
     ability_highlights_json?: string | null;
     world_feedback_kind?: string | null;
     world_feedback_target?: string | null;
@@ -83,10 +85,10 @@ export async function insertResultCard(
   await db.runAsync(
     `INSERT INTO result_cards (
        card_id, attempt_id, task_id, overall_grade, quality, gems, bonus_gems,
-       ability_gain_total, ability_highlights_json, world_feedback_kind,
+       ability_gain_total, rank_xp_gain, ability_highlights_json, world_feedback_kind,
        world_feedback_target, created_at
      )
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       row.card_id,
       row.attempt_id,
@@ -96,6 +98,7 @@ export async function insertResultCard(
       row.gems ?? 0,
       row.bonus_gems ?? 0,
       row.ability_gain_total ?? 0,
+      row.rank_xp_gain ?? 0,
       row.ability_highlights_json ?? null,
       row.world_feedback_kind ?? null,
       row.world_feedback_target ?? null,

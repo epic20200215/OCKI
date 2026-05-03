@@ -11,7 +11,7 @@ const CLOCK_FAILSAFE_MS = 2000;
 /** 避免个别平台导航容器就绪事件异常时卡在启动页。 */
 /** Use the tab-group root to land on its index screen without falling into `+not-found`. */
 const HOME_TAB_HREF = '/(db)/(tabs)';
-const WEB_HOME_HREF = '/preview-home';
+const WEB_HOME_HREF = '/(db)/(tabs)';
 const ONBOARDING_HREF = '/onboarding';
 const TIME_ANOMALY_HREF = '/time-anomaly';
 

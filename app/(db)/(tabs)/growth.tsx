@@ -1,1097 +1,668 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useMemo, useState } from 'react';
+import { Image, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTranslation } from 'react-i18next';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-
-import { SixAbilityRadar } from '@/components/growth/SixAbilityRadar';
-import { OckiCard } from '@/components/ui/OckiCard';
-import { OckiIcon, type OckiIconName } from '@/components/ui/OckiIcon';
-import { MotionAttention, MotionPop, MotionPressable } from '@/components/ui/OckiMotion';
-import { PrimaryButton } from '@/components/ui/PrimaryButton';
+import { SecondBatchIcon, type AchievementIconId, type RankIconId } from '@/components/ui/SecondBatchIcon';
 import { TabScreenScaffold } from '@/components/ui/TabScreenScaffold';
-
-import { OckiTheme } from '@/constants/OckiTheme';
-import { ACHIEVEMENT_DEFS, achievementProgress } from '@/lib/achievements/catalog';
-import { playUiEvent } from '@/lib/audio/uiEvents';
+import { ACHIEVEMENT_DEFS, achievementProgress, type AchievementDef } from '@/lib/achievements/catalog';
 import { playUiTap } from '@/lib/audio/uiFeedback';
-import { getExplorationLicenseConfig, getRankConfig } from '@/lib/config/appConfig';
-import { countUnclaimedAchievements } from '@/lib/db/achievementRepository';
-
-
-import {
-  abilityRankSnapshot,
-  compareRankSnapshot,
-  nextRankSnapshot,
-  normalizeRankSnapshot,
-  rankStepValue,
-  rankThresholdKey,
-  type RankSnapshot,
-} from '@/lib/domain/rankDisplay';
+import { getRankConfig } from '@/lib/config/appConfig';
+import { rankXpStepValue, resolveRankXpSnapshot } from '@/lib/domain/rankXp';
 import { useUserStore } from '@/lib/stores/userStore';
 
+const GROWTH_IMAGES = {
+  rankPanel: require('../../../assets/images/growth/growth-rank-panel-bg.png'),
+  ribbonRank: require('../../../assets/images/growth/growth-ribbon-rank.png'),
+  arrowLeft: require('../../../assets/images/growth/growth-arrow-left.png'),
+  arrowRight: require('../../../assets/images/growth/growth-arrow-right.png'),
+  sparkle: require('../../../assets/images/growth/growth-decor-sparkle.png'),
+  starFilled: require('../../../assets/images/growth/growth-star-filled.png'),
+  starEmpty: require('../../../assets/images/growth/growth-star-empty.png'),
+  progressTrack: require('../../../assets/images/growth/growth-progress-track-large.png'),
+  progressFill: require('../../../assets/images/growth/growth-progress-fill-large.png'),
+  pagerActive: require('../../../assets/images/growth/growth-pager-dot-active.png'),
+  pagerIdle: require('../../../assets/images/growth/growth-pager-dot-idle.png'),
+  streakPanel: require('../../../assets/images/growth/growth-section-paper-bg-shared.png'),
+  ribbonStreak: require('../../../assets/images/growth/growth-ribbon-streak.png'),
+  flameLarge: require('../../../assets/images/growth/growth-flame-large-active.png'),
+  flameSmallActive: require('../../../assets/images/growth/growth-flame-small-active.png'),
+  flameSmallIdle: require('../../../assets/images/growth/growth-flame-small-idle.png'),
+  dayFocus: require('../../../assets/images/growth/growth-calendar-day-focus.png'),
+  shieldActive: require('../../../assets/images/growth/growth-shield-active.png'),
+  shieldIdle: require('../../../assets/images/growth/growth-shield-idle.png'),
+  shieldButton: require('../../../assets/images/growth/growth-shield-fill-button-active.png'),
+  gem: require('../../../assets/images/growth/growth-gem.png'),
+  achievementPanel: require('../../../assets/images/growth/growth-achievement-card-bg.png'),
+  ribbonAchievement: require('../../../assets/images/growth/growth-ribbon-achievement.png'),
+  ctaSmall: require('../../../assets/images/growth/growth-button-small-cta.png'),
+  achievementCard: require('../../../assets/images/growth/growth-calendar-panel-bg.png'),
+  progressTrackMini: require('../../../assets/images/growth/growth-progress-track-mini.png'),
+  progressFillMini: require('../../../assets/images/growth/growth-progress-fill-mini.png'),
+} as const;
 
+const RANK_LABELS: Record<string, string> = {
+  rank_apprentice: '见习调查员',
+  rank_assistant: '助理调查员',
+  rank_investigator: '调查员',
+  rank_researcher: '研究员',
+  rank_analyst: '分析师',
+  rank_inventor: '发明家',
+  rank_architect: '架构师',
+  rank_navigator: '领航员',
+  rank_pioneer: '开拓者',
+};
 
-import type { SixAbilities } from '@/lib/domain/rank';
+const ACHIEVEMENT_TITLES: Partial<Record<string, string>> = {
+  ach_tasks_1: '初次委托',
+  ach_tasks_20: '任务达人',
+  ach_region_town_10: '初探寻宠',
+  ach_region_beach_10: '海岸足迹',
+  ach_rank_1: '升星学徒',
+  ach_rank_8: '段位大师',
+  ach_login_7: '七日连击',
+  ach_login_30: '月度节奏',
+  ach_streak_7: '节奏新星',
+  ach_streak_21: '节奏王者',
+  ach_six_total_90: '知识新芽',
+  ach_six_total_180: '能力大师',
+};
 
-const ORDER: (keyof SixAbilities)[] = ['autonomy', 'questioning', 'judgment', 'creativity', 'perception', 'collaboration'];
+const WEEK_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
 
-function totalNow(abilities: SixAbilities) {
-  return abilities.autonomy + abilities.questioning + abilities.judgment + abilities.creativity + abilities.perception + abilities.collaboration;
+function rankIconId(rankNameKey: string): RankIconId {
+  return (rankNameKey.startsWith('rank_') ? rankNameKey : `rank_${rankNameKey}`) as RankIconId;
 }
 
-function rankToneByIndex(index: number) {
-  const tones = ['#B9B6F4', '#9FC8FF', '#8ED9D2', '#FFD59D', '#E8BEFF', '#BEE38E', '#F7B6D2', '#A9CCFF', '#FFD9A8'];
-  return tones[index] ?? '#B9B6F4';
+function recentTwoWeeks(streak: number) {
+  return Array.from({ length: 14 }).map((_, index) => ({
+    id: index,
+    dayNumber: index + 1,
+    lit: index < Math.min(14, Math.max(0, streak)),
+    focused: index === Math.min(13, Math.max(0, streak - 1)),
+  }));
 }
 
-function resolveNextTarget(rankNameKey: string, starCount: number) {
-  const rank = getRankConfig();
-  const names = rank.RANK_NAMES;
-  const ri = Math.max(0, names.indexOf(rankNameKey));
-  const thisKey = rankThresholdKey(names[ri] ?? 'rank_apprentice');
-  const thisEntry = rank.RANK_THRESHOLDS[thisKey as keyof typeof rank.RANK_THRESHOLDS];
-  const thisStars = thisEntry?.stars ?? [];
-  const maxStars = thisStars.length;
-  let target: number[] | undefined = thisStars[starCount];
+type AchievementCard = {
+  def: AchievementDef;
+  progress: ReturnType<typeof achievementProgress>;
+};
 
-  if (!target && starCount >= maxStars) {
-    const isEndgame = ri === names.length - 1;
-    if (isEndgame && thisStars.length) {
-      const base = thisStars[thisStars.length - 1];
-      const levels = starCount - maxStars + 1;
-      const increment = Math.max(1, rank.ENDGAME_INCREMENT || 0);
-      return base.map((v) => v + increment * levels);
-    }
-    const nextKey = rankThresholdKey(names[ri + 1] ?? '');
-    const nextEntry = rank.RANK_THRESHOLDS[nextKey as keyof typeof rank.RANK_THRESHOLDS];
-    target = nextEntry?.stars?.[0];
-  }
-  return target;
-}
-
-
-
-function nextStarProgress(abilities: SixAbilities, target: number[] | undefined) {
-  const vals = [abilities.autonomy, abilities.questioning, abilities.judgment, abilities.creativity, abilities.perception, abilities.collaboration];
-  if (!target) {
-    const now = totalNow(abilities);
-    const fallbackTarget = now + getRankConfig().ENDGAME_INCREMENT;
-    return { percent: 100, now, target: fallbackTarget };
-  }
-
-  const ratio = vals.reduce((sum, v, i) => sum + Math.min(1, v / Math.max(1, target[i] ?? 1)), 0) / vals.length;
-  return {
-    percent: Math.max(0, Math.min(100, Math.round(ratio * 100))),
-    now: vals.reduce((a, b) => a + b, 0),
-    target: target.reduce((a, b) => a + b, 0),
-  };
-}
-
-function nextGapHint(abilities: SixAbilities, target: number[] | undefined) {
-  if (!target) return null;
-  const vals = [abilities.autonomy, abilities.questioning, abilities.judgment, abilities.creativity, abilities.perception, abilities.collaboration];
-  const gaps = target.map((v, i) => Math.max(0, Number((v - (vals[i] ?? 0)).toFixed(1))));
-  let maxIdx = -1;
-  let maxGap = 0;
-  gaps.forEach((g, i) => {
-    if (g > maxGap) {
-      maxGap = g;
-      maxIdx = i;
-    }
-  });
-  if (maxIdx < 0 || maxGap <= 0) return null;
-  return { abilityKey: ORDER[maxIdx], value: maxGap };
-}
-
-function rankStepIndex(snapshot: RankSnapshot) {
-  return snapshot.rankNameKey + '::' + snapshot.starCount;
-}
-
-function formatGrowthTime(iso: string, locale: string) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '--:--';
-  return new Intl.DateTimeFormat(locale.startsWith('zh') ? 'zh-CN' : 'en-US', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(date);
+function pickAchievementCards(items: AchievementCard[]): AchievementCard[] {
+  const preferredIds = ['ach_region_town_10', 'ach_tasks_20', 'ach_six_total_90', 'ach_login_7'];
+  const byId = new Map(items.map((item) => [item.def.id, item]));
+  const preferred = preferredIds.map((id) => byId.get(id)).filter((item): item is AchievementCard => Boolean(item));
+  return [...preferred, ...items.filter((item) => !preferredIds.includes(item.def.id))].slice(0, 4);
 }
 
 export default function GrowthTab() {
-
-  const { t, i18n } = useTranslation();
   const router = useRouter();
-  const db = useSQLiteContext();
-
-  const abilities = useUserStore((s) => s.abilities);
-
+  const rankConfig = getRankConfig();
+  const rankXpTotal = useUserStore((s) => s.rankXpTotal);
   const streak = useUserStore((s) => s.streak);
   const lifetimeTaskCompletes = useUserStore((s) => s.lifetimeTaskCompletes);
-  const evolutionRankNameKey = useUserStore((s) => s.evolutionRankNameKey);
-  const evolutionStarCount = useUserStore((s) => s.evolutionStarCount);
-  const explorationLicense = useUserStore((s) => s.explorationLicense);
-  const pendingLicensePromotionLevel = useUserStore((s) => s.pendingLicensePromotionLevel);
-  const abilityPlacement = useUserStore((s) => s.abilityPlacement);
-  const firstMainlineGuided = useUserStore((s) => s.firstMainlineGuided);
-  const firstGrowthGuided = useUserStore((s) => s.firstGrowthGuided);
-  const dailyGuidedCompleted = useUserStore((s) => s.dailyGuidedCompleted);
-  const firstRankAnimationSeen = useUserStore((s) => s.firstRankAnimationSeen);
-  const completedStructuredTaskIds = useUserStore((s) => s.completedStructuredTaskIds);
-  const markFirstGrowthGuided = useUserStore((s) => s.markFirstGrowthGuided);
-  const markDailyGuidedCompleted = useUserStore((s) => s.markDailyGuidedCompleted);
-  const markFirstRankAnimationSeen = useUserStore((s) => s.markFirstRankAnimationSeen);
-  const clearPendingLicensePromotion = useUserStore((s) => s.clearPendingLicensePromotion);
-  const syncStructuredTaskRail = useUserStore((s) => s.syncStructuredTaskRail);
   const loginDays = useUserStore((s) => s.loginDays);
   const regionTaskCounts = useUserStore((s) => s.regionTaskCounts);
-  const growthLogs = useUserStore((s) => s.growthLogs);
-  const setEvolutionProgress = useUserStore((s) => s.setEvolutionProgress);
-  const rankConfig = getRankConfig();
-  const licenseConfig = getExplorationLicenseConfig();
+  const snapshot = useMemo(() => resolveRankXpSnapshot(rankXpTotal, rankConfig), [rankConfig, rankXpTotal]);
+  const currentRankIndex = Math.max(0, rankConfig.RANK_NAMES.indexOf(snapshot.rankNameKey));
+  const [selectedRankIndex, setSelectedRankIndex] = useState(currentRankIndex);
 
-  const [feedback, setFeedback] = useState<{ to: RankSnapshot; stepCount: number; rankUp: boolean } | null>(null);
-  const [unclaimedAchievementCount, setUnclaimedAchievementCount] = useState(0);
+  useEffect(() => {
+    setSelectedRankIndex(currentRankIndex);
+  }, [currentRankIndex]);
 
-  const achievedRank = useMemo(() => abilityRankSnapshot(abilities, rankConfig), [abilities, rankConfig]);
-  const evolvedRank = useMemo(() => {
-    const normalized = normalizeRankSnapshot({ rankNameKey: evolutionRankNameKey, starCount: evolutionStarCount }, rankConfig);
-    return compareRankSnapshot(normalized, achievedRank, rankConfig) > 0 ? achievedRank : normalized;
-  }, [achievedRank, evolutionRankNameKey, evolutionStarCount, rankConfig]);
-
-  const evolvableSteps = useMemo(() => {
-    const list: RankSnapshot[] = [];
-    const seen = new Set<string>();
-    let cursor: RankSnapshot | null = evolvedRank;
-    while (cursor) {
-      const next = nextRankSnapshot(cursor, rankConfig);
-      if (!next) break;
-      if (compareRankSnapshot(next, achievedRank, rankConfig) > 0) break;
-      const key = rankStepIndex(next);
-      if (seen.has(key)) break;
-      seen.add(key);
-      list.push(next);
-      cursor = next;
-    }
-    return list;
-  }, [achievedRank, evolvedRank, rankConfig]);
-
-  const rank = evolvedRank;
-  const rankName = t(`rank.${rank.rankNameKey}` as never);
-  const rankIndex = Math.max(0, rankConfig.RANK_NAMES.indexOf(rank.rankNameKey));
-  const rankTone = rankToneByIndex(rankIndex);
-  const isEndgameRank = rankIndex === rankConfig.RANK_NAMES.length - 1;
-  const rankThresholdId = rankThresholdKey(rank.rankNameKey);
-  const rankMaxStars = Math.max(
-    1,
-    rankConfig.RANK_THRESHOLDS[rankThresholdId as keyof typeof rankConfig.RANK_THRESHOLDS]?.stars?.length ?? 5
-  );
-  const starTierLabel = isEndgameRank
-    ? t('growth.star_tier_infinite')
-    : t(`growth.star_tier_${Math.max(1, Math.min(rankMaxStars, rank.starCount || 1))}` as never);
-  const endgameStarsLabel = `⭐x${Math.max(1, rank.starCount)}`;
-
-
-  const nextTarget = useMemo(() => resolveNextTarget(rank.rankNameKey, rank.starCount), [rank.rankNameKey, rank.starCount]);
-  const nextProgress = useMemo(() => nextStarProgress(abilities, nextTarget), [abilities, nextTarget]);
-  const nextGap = useMemo(() => nextGapHint(abilities, nextTarget), [abilities, nextTarget]);
-
-
-
-  const canEvolve = evolvableSteps.length > 0;
-
-  const onTriggerEvolution = useCallback(() => {
-    if (!evolvableSteps.length) return;
-    const target = evolvableSteps[evolvableSteps.length - 1];
-    setEvolutionProgress(target);
-    if (!firstRankAnimationSeen) {
-      markFirstRankAnimationSeen();
-      syncStructuredTaskRail();
-    }
-    setFeedback({
-      to: target,
-      stepCount: evolvableSteps.length,
-      rankUp: target.rankNameKey !== rank.rankNameKey,
-    });
-  }, [
-    evolvableSteps,
-    firstRankAnimationSeen,
-    markFirstRankAnimationSeen,
-    rank.rankNameKey,
-    setEvolutionProgress,
-    syncStructuredTaskRail,
-  ]);
-
-  const growthLogRows = useMemo(
-    () => growthLogs.filter((item) => item.gains?.length).sort((a, b) => +new Date(b.completedAt) - +new Date(a.completedAt)),
-    [growthLogs]
-  );
-
+  const selectedRankKey = rankConfig.RANK_NAMES[selectedRankIndex] ?? snapshot.rankNameKey;
+  const selectedIsCurrent = selectedRankKey === snapshot.rankNameKey;
+  const calendar = useMemo(() => recentTwoWeeks(streak), [streak]);
   const achievementMetrics = useMemo(
     () => ({
       totalTasks: lifetimeTaskCompletes,
       regionTaskCounts,
-      rankStep: rankStepValue(achievedRank, rankConfig),
+      rankStep: rankXpStepValue(snapshot),
       loginDays,
       streakDays: streak,
-      sixAbilitiesTotal: totalNow(abilities),
+      sixAbilitiesTotal: 0,
     }),
-    [abilities, achievedRank, lifetimeTaskCompletes, loginDays, rankConfig, regionTaskCounts, streak]
+    [lifetimeTaskCompletes, loginDays, regionTaskCounts, snapshot, streak]
   );
-
   const achievementCards = useMemo(() => {
-    return ACHIEVEMENT_DEFS.slice(0, 8).map((def) => ({ def, progress: achievementProgress(def, achievementMetrics) }));
+    const items = ACHIEVEMENT_DEFS.map((def) => ({ def, progress: achievementProgress(def, achievementMetrics) })).filter(
+      (item) => !item.progress.unlocked
+    );
+    return pickAchievementCards(items);
   }, [achievementMetrics]);
 
-  const radarMax = useMemo(() => Math.max(10, ...Object.values(abilities), ...(nextTarget ?? [])), [abilities, nextTarget]);
-  const licenseLevels = licenseConfig.LICENSE_LEVELS;
-  const currentLicenseIndex = useMemo(
-    () =>
-      Math.max(
-        0,
-        licenseLevels.findIndex((item) => item.license_level === explorationLicense.level)
-      ),
-    [explorationLicense.level, licenseLevels]
-  );
-  const currentLicense = licenseLevels[currentLicenseIndex] ?? licenseLevels[0];
-  const nextLicense = licenseLevels[currentLicenseIndex + 1] ?? null;
-  const promotedLicense =
-    licenseLevels.find((item) => item.license_level === pendingLicensePromotionLevel) ?? null;
-  const currentRequirement =
-    currentLicense?.promotion_requires?.eligible_probe_completions ?? 0;
-  const nextRequirement =
-    nextLicense?.promotion_requires?.eligible_probe_completions ?? currentRequirement;
-  const licenseProgressWindow = Math.max(1, nextRequirement - currentRequirement);
-  const licenseProgressValue = nextLicense
-    ? Math.min(
-        licenseProgressWindow,
-        Math.max(0, explorationLicense.progress - currentRequirement)
-      )
-    : licenseProgressWindow;
-  const licenseProgressPercent = nextLicense
-    ? Math.round((licenseProgressValue / licenseProgressWindow) * 100)
-    : 100;
-  const showGrowthGuide = firstMainlineGuided && !firstGrowthGuided;
-  const showDailyGuide =
-    firstGrowthGuided &&
-    !dailyGuidedCompleted &&
-    completedStructuredTaskIds.includes('task_daily_farm_leaf_signal_sort') &&
-    completedStructuredTaskIds.includes('task_daily_forest_water_source_check');
-  const growthGuideBody = nextLicense
-    ? t('growth.guide_first_body_with_next', {
-        level: nextLicense.license_level,
-        count: Math.max(0, nextRequirement - explorationLicense.progress),
-      })
-    : t('growth.guide_first_body_done');
-  const licenseBody = nextLicense
-    ? t('growth.license_body_with_next', {
-        current: currentLicense.display_name,
-        count: Math.max(0, nextRequirement - explorationLicense.progress),
-        next: nextLicense.display_name,
-      })
-    : t('growth.license_body_max', { current: currentLicense.display_name });
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      void countUnclaimedAchievements(db).then((count) => {
-        if (active) setUnclaimedAchievementCount(count);
-      });
-      return () => {
-        active = false;
-      };
-    }, [db])
-  );
-
-  useEffect(() => {
-    if (!promotedLicense) return;
-    void playUiEvent('license_upgrade');
-  }, [promotedLicense]);
-
-  useEffect(() => {
-    if (!feedback) return;
-    void playUiEvent('rank_upgrade');
-  }, [feedback]);
+  const moveRank = (delta: number) => {
+    void playUiTap();
+    setSelectedRankIndex((value) => {
+      const next = value + delta;
+      if (next < 0) return rankConfig.RANK_NAMES.length - 1;
+      if (next >= rankConfig.RANK_NAMES.length) return 0;
+      return next;
+    });
+  };
 
   return (
     <TabScreenScaffold>
-      {showGrowthGuide ? (
-        <OckiCard tone="yellow" style={styles.guideCard}>
-          <View style={styles.guideTopRow}>
-            <View style={styles.guideIconWrap}>
-              <Ionicons name="sparkles" size={22} color={OckiTheme.color.outlineStrong} />
-            </View>
-            <View style={styles.guideTextWrap}>
-              <Text style={styles.guideTitle}>{t('growth.guide_first_title')}</Text>
-              <Text style={styles.guideBody}>{growthGuideBody}</Text>
-            </View>
-          </View>
-          <View style={styles.guideButtonRow}>
-            <PrimaryButton title={t('growth.guide_first_cta')} onPress={() => markFirstGrowthGuided()} />
-          </View>
-        </OckiCard>
-      ) : null}
-
-      {showDailyGuide ? (
-        <OckiCard tone="mint" style={styles.guideCard}>
-          <View style={styles.guideTopRow}>
-            <View style={styles.guideIconWrap}>
-              <Ionicons name="compass-outline" size={22} color={OckiTheme.color.outlineStrong} />
-            </View>
-            <View style={styles.guideTextWrap}>
-              <Text style={styles.guideTitle}>{t('growth.guide_daily_title')}</Text>
-              <Text style={styles.guideBody}>{t('growth.guide_daily_body')}</Text>
-            </View>
-          </View>
-          <View style={styles.guideButtonRow}>
-            <PrimaryButton
-              title={firstRankAnimationSeen ? t('growth.guide_daily_cta_done') : t('growth.guide_daily_cta_continue')}
-              onPress={() => {
-                markDailyGuidedCompleted();
-                syncStructuredTaskRail();
-              }}
-            />
-          </View>
-        </OckiCard>
-      ) : null}
-
-      {promotedLicense ? (
-        <MotionAttention active>
-          <OckiCard tone="yellow" style={styles.licensePromotionCard}>
-          <View style={styles.licensePromotionTopRow}>
-            <View style={styles.licensePromotionBadge}>
-              <Ionicons name="ribbon" size={24} color={OckiTheme.color.outlineStrong} />
-            </View>
-            <View style={styles.licensePromotionTextWrap}>
-              <Text style={styles.licensePromotionTitle}>{t('growth.license_upgrade_title')}</Text>
-              <Text style={styles.licensePromotionBody}>
-                {t('growth.license_upgrade_body', {
-                  license: promotedLicense.display_name,
-                })}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.licensePromotionMetaRow}>
-            <View style={styles.licensePromotionPill}>
-              <Text style={styles.licensePromotionPillText}>
-                {t('growth.license_upgrade_current_level', {
-                  level: promotedLicense.license_level,
-                })}
-              </Text>
-            </View>
-            <View style={styles.licensePromotionPill}>
-              <Text style={styles.licensePromotionPillText}>
-                {nextLicense
-                  ? t('growth.license_upgrade_next_level', {
-                      level: nextLicense.license_level,
-                      count: Math.max(0, nextRequirement - explorationLicense.progress),
-                    })
-                  : t('growth.license_upgrade_done')}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.guideButtonRow}>
-            <PrimaryButton title={t('growth.license_upgrade_cta')} onPress={clearPendingLicensePromotion} />
-          </View>
-          </OckiCard>
-        </MotionAttention>
-      ) : null}
-
-
-
-      <OckiCard tone="white" style={styles.heroCard}>
-        <View style={styles.rankTopRow}>
-          <View style={[styles.rankIconWrap, { backgroundColor: rankTone }]}>
-            <Ionicons name="ribbon" size={34} color={OckiTheme.color.outlineStrong} />
-          </View>
-          <View style={styles.rankInfoWrap}>
-            <View style={styles.rankTitleRow}>
-              <Text style={styles.rankTierText}>{starTierLabel}</Text>
-              <Text style={styles.rankNameText}>{rankName}</Text>
-            </View>
-            <View style={styles.rankStarRow}>
-              {isEndgameRank ? (
-                <Text style={styles.endgameStarsText}>{endgameStarsLabel}</Text>
-              ) : (
-                Array.from({ length: rankMaxStars }).map((_, i) => (
-                  <Ionicons key={i} name={i < Math.min(rankMaxStars, rank.starCount) ? 'star' : 'star-outline'} size={20} color={i < Math.min(rankMaxStars, rank.starCount) ? '#FFC83D' : '#BBB7CD'} />
-                ))
-              )}
-            </View>
-
-
-          </View>
-        </View>
-
-        <View style={styles.rankProgressPanel}>
-          <Text style={styles.rankHintText}>{nextGap ? t('growth.rank_gap_hint', { ability: t(`growth.${nextGap.abilityKey}`), value: nextGap.value }) : t('growth.rank_gap_done')}</Text>
-          <View style={styles.heroProgressRow}>
-            <Text style={styles.heroProgressLabel}>{t('growth.star_progress')}</Text>
-            <Text style={styles.heroProgressPct}>{nextProgress.percent}%</Text>
-          </View>
-          <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${nextProgress.percent}%` }]} /></View>
-        </View>
-      </OckiCard>
-
-      <OckiCard tone="mint" style={styles.licenseCard}>
-        <View style={styles.licenseTopRow}>
-          <View style={styles.licenseBadge}>
-            <Text style={styles.licenseBadgeText}>{explorationLicense.level}</Text>
-          </View>
-          <View style={styles.licenseTextWrap}>
-            <Text style={styles.licenseTitle}>{t('growth.license_title')}</Text>
-            <Text style={styles.licenseLevelName}>{currentLicense.display_name}</Text>
-          </View>
-        </View>
-        <Text style={styles.licenseBody}>{licenseBody}</Text>
-        <View style={styles.licenseMetaRow}>
-          <View style={styles.licenseMetaPill}>
-            <Text style={styles.licenseMetaText}>
-              {t('growth.license_meta_current_layer', { value: abilityPlacement.current })}
-            </Text>
-          </View>
-          {abilityPlacement.candidate ? (
-            <View style={styles.licenseMetaPill}>
-              <Text style={styles.licenseMetaText}>
-                {t('growth.license_meta_candidate_layer', {
-                  value: abilityPlacement.candidate,
-                  confidence: Math.round(abilityPlacement.confidence * 100),
-                })}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        <View style={styles.licenseProgressRow}>
-          <Text style={styles.licenseProgressLabel}>
-            {nextLicense
-              ? `${explorationLicense.progress} / ${nextRequirement}`
-              : t('growth.license_progress_done')}
-          </Text>
-          <Text style={styles.licenseProgressPct}>{licenseProgressPercent}%</Text>
-        </View>
-        <View style={styles.licenseTrack}>
-          <View style={[styles.licenseFill, { width: `${licenseProgressPercent}%` }]} />
-        </View>
-        <View style={styles.licenseFooterRow}>
-          <Text style={styles.licenseFooterText}>
-            {t('growth.license_footer')}
-          </Text>
-          <Pressable
-            onPressIn={() => void playUiTap()}
-            onPress={() => router.push('/achievements')}>
-            <Text style={styles.licenseLink}>{t('growth.license_link')}</Text>
+      <View style={styles.screenContent}>
+        <ImageBackground source={GROWTH_IMAGES.rankPanel} resizeMode="stretch" style={[styles.panel, styles.rankPanel]}>
+          <Image source={GROWTH_IMAGES.ribbonRank} style={styles.rankRibbon} resizeMode="contain" />
+          <Pressable style={styles.arrowLeft} onPress={() => moveRank(-1)} onPressIn={() => void playUiTap()}>
+            <Image source={GROWTH_IMAGES.arrowLeft} style={styles.fullImage} resizeMode="contain" />
           </Pressable>
-        </View>
-      </OckiCard>
-
-      {feedback ? (
-        <MotionPop style={styles.evolutionFeedbackWrap} onExitComplete={() => setFeedback(null)}>
-          <OckiCard tone="yellow" style={styles.evolutionFeedbackCard}>
-            <Text style={styles.evolutionFeedbackTitle}>
-              {feedback.rankUp ? t('growth.evolution_feedback_rank', { rank: t(`rank.${feedback.to.rankNameKey}` as never) }) : t('growth.evolution_feedback_star', { count: feedback.stepCount })}
-            </Text>
-            <Text style={styles.evolutionFeedbackBody}>{t('growth.evolution_feedback_body')}</Text>
-          </OckiCard>
-        </MotionPop>
-      ) : null}
-
-      <View style={styles.radarShell}>
-        <Text style={styles.radarTitle}>{t('growth.radar_title')}</Text>
-
-        <SixAbilityRadar
-          abilities={abilities}
-          maxValue={radarMax}
-          labels={{
-            autonomy: t('growth.autonomy'),
-            questioning: t('growth.questioning'),
-            judgment: t('growth.judgment'),
-            creativity: t('growth.creativity'),
-            perception: t('growth.perception'),
-            collaboration: t('growth.collaboration'),
-          }}
-        />
-        <MotionAttention active={canEvolve} amplitude={4} scaleTo={1.015} delayMs={600}>
-          <MotionPressable
-            style={[styles.radarEvolveBtn, canEvolve ? styles.radarEvolveBtnOn : styles.radarEvolveBtnOff]}
-            onPressIn={() => {
-              if (canEvolve) void playUiTap();
-            }}
-            onPress={onTriggerEvolution}
-            disabled={!canEvolve}>
-
-            <Ionicons name="flash" size={24} color={OckiTheme.color.outlineStrong} />
-            <Text style={styles.radarEvolveText}>{canEvolve ? t('growth.evolution_ready_cta') : t('growth.evolution_locked_cta')}</Text>
-            {canEvolve ? <View style={styles.evolveDot} /> : null}
-          </MotionPressable>
-        </MotionAttention>
-
-
-      </View>
-
-      <View style={styles.sectionRow}>
-        <View style={styles.achievementsTitleWrap}>
-          <Text style={styles.sectionTitle}>{t('growth.achievements_title')}</Text>
-          <Text style={styles.achievementsMedal}>🏅</Text>
-        </View>
-        <Pressable onPressIn={() => void playUiTap()} onPress={() => router.push('/achievements')}>
-
-          <Text style={styles.sectionLink}>
-            {unclaimedAchievementCount > 0
-              ? t('growth.achievements_claim', { count: unclaimedAchievementCount })
-              : t('growth.achievements_link')}
+          <Pressable style={styles.arrowRight} onPress={() => moveRank(1)} onPressIn={() => void playUiTap()}>
+            <Image source={GROWTH_IMAGES.arrowRight} style={styles.fullImage} resizeMode="contain" />
+          </Pressable>
+          <Image source={GROWTH_IMAGES.sparkle} style={styles.rankSparkleLeft} resizeMode="contain" />
+          <Image source={GROWTH_IMAGES.sparkle} style={styles.rankSparkleRight} resizeMode="contain" />
+          <SecondBatchIcon id={rankIconId(selectedRankKey)} size={132} style={styles.rankMainIcon} />
+          <Text style={styles.rankName} numberOfLines={1} allowFontScaling={false}>
+            {RANK_LABELS[selectedRankKey] ?? selectedRankKey}
           </Text>
-        </Pressable>
-      </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.achievementRail}>
-        {achievementCards.map(({ def, progress }) => (
-          <View key={def.id} style={[styles.achievementMiniCard, !progress.unlocked && styles.achievementMiniCardLocked]}>
-            <View style={[styles.achievementMiniIconWrap, progress.unlocked && styles.achievementMiniIconWrapOn]}>
-              <Text style={styles.achievementMiniIcon}>{def.icon}</Text>
-            </View>
-            <Text style={styles.achievementMiniName}>{t(def.titleKey as never)}</Text>
-            <Text style={styles.achievementMiniMeta}>{progress.unlocked ? t('achievements.unlocked') : t('achievements.locked')}</Text>
+          <Text style={styles.rankDesc} numberOfLines={2} allowFontScaling={false}>
+            {selectedIsCurrent ? '每一步成长，都是未来的力量！' : '左右切换，预览未来段位。'}
+          </Text>
+          <Text style={styles.rankExp} allowFontScaling={false}>
+            {selectedIsCurrent ? `${snapshot.xpIntoStar} / ${snapshot.xpForStar} EXP` : `第 ${selectedRankIndex + 1} 段`}
+          </Text>
+          <Image source={GROWTH_IMAGES.progressTrack} style={styles.rankProgressTrack} resizeMode="stretch" />
+          <Image
+            source={GROWTH_IMAGES.progressFill}
+            style={[styles.rankProgressFill, { width: Math.max(8, Math.round(136 * (selectedIsCurrent ? snapshot.progressPercent / 100 : 0))) }]}
+            resizeMode="stretch"
+          />
+          <View style={styles.starRow}>
+            {Array.from({ length: snapshot.maxStars }).map((_, index) => (
+              <Image
+                key={index}
+                source={selectedIsCurrent && index < snapshot.starCount ? GROWTH_IMAGES.starFilled : GROWTH_IMAGES.starEmpty}
+                style={styles.rankStar}
+                resizeMode="contain"
+              />
+            ))}
           </View>
-        ))}
-      </ScrollView>
+          <View style={styles.pagerRow}>
+            {[0, 1, 2].map((index) => (
+              <Image key={index} source={index === 0 ? GROWTH_IMAGES.pagerActive : GROWTH_IMAGES.pagerIdle} style={styles.pagerDot} />
+            ))}
+          </View>
+        </ImageBackground>
 
-      <Text style={styles.sectionTitle}>{t('growth.history_title')}</Text>
-      {growthLogRows.length === 0 ? (
-        <Text style={styles.emptyText}>{t('growth.snapshot_empty')}</Text>
-      ) : (
-        <ScrollView
-          nestedScrollEnabled
-          showsVerticalScrollIndicator={false}
-          style={styles.historyScroll}
-          contentContainerStyle={styles.historyScrollContent}>
-          {growthLogRows.map((item, index) => {
-            const topGains = [...item.gains].sort((a, b) => b.gain - a.gain).slice(0, 3);
-            return (
-              <View key={item.id} style={[styles.historyRow, index % 2 ? styles.historyRowTiltB : styles.historyRowTiltA]}>
-                <View style={styles.historyIconWrap}>
-                  <Ionicons name="arrow-up-outline" size={18} color={OckiTheme.color.outlineStrong} />
+        <ImageBackground source={GROWTH_IMAGES.streakPanel} resizeMode="stretch" style={[styles.panel, styles.streakPanel]}>
+          <Image source={GROWTH_IMAGES.ribbonStreak} style={styles.sectionRibbon} resizeMode="contain" />
+          <Image source={GROWTH_IMAGES.flameLarge} style={styles.flameLarge} resizeMode="contain" />
+          <Text style={styles.streakTitle} allowFontScaling={false}>
+            已连胜 {streak} 天
+          </Text>
+          <View style={styles.calendarPanel}>
+            <View style={styles.weekRow}>
+              {WEEK_LABELS.map((label) => (
+                <Text key={label} style={styles.weekLabel} allowFontScaling={false}>
+                  {label}
+                </Text>
+              ))}
+            </View>
+            <View style={styles.calendarGrid}>
+              {calendar.map((day) => (
+                <View key={day.id} style={styles.dayCell}>
+                  {day.focused ? <Image source={GROWTH_IMAGES.dayFocus} style={styles.dayFocus} resizeMode="stretch" /> : null}
+                  <Text style={styles.dayNumber} allowFontScaling={false}>
+                    {day.dayNumber}
+                  </Text>
+                  <Image
+                    source={day.lit ? GROWTH_IMAGES.flameSmallActive : GROWTH_IMAGES.flameSmallIdle}
+                    style={styles.flameSmall}
+                    resizeMode="contain"
+                  />
                 </View>
-                <View style={styles.historyTextWrap}>
-                  <View style={styles.historyTopRow}>
-                    <Text numberOfLines={1} style={styles.historyTitle}>{item.taskTitle}</Text>
-                    <Text style={styles.historyDate}>{formatGrowthTime(item.completedAt, i18n.resolvedLanguage || 'zh-CN')}</Text>
-                  </View>
-                  <View style={styles.historyGainLine}>
-                    {topGains.map((gain) => {
-                      return (
-                        <View key={`${item.id}-${gain.abilityKey}`} style={styles.historyGainPill}>
-                          <Text style={styles.historyGainText}>+{gain.gain.toFixed(1)}</Text>
-                          <View style={styles.historyGainIcon}>
-                            <OckiIcon name={gain.abilityKey as OckiIconName} />
-                          </View>
+              ))}
+            </View>
+          </View>
+          <View style={styles.shieldPanel}>
+            <Image source={GROWTH_IMAGES.shieldActive} style={styles.shieldMain} resizeMode="contain" />
+            <Text style={styles.shieldTitle} allowFontScaling={false}>
+              防护罩
+            </Text>
+            <Text style={styles.shieldCount} allowFontScaling={false}>
+              已使用 1/2
+            </Text>
+            <Image source={GROWTH_IMAGES.shieldIdle} style={styles.shieldSlotA} resizeMode="contain" />
+            <Image source={GROWTH_IMAGES.shieldActive} style={styles.shieldSlotB} resizeMode="contain" />
+            <Pressable
+              style={styles.shieldButton}
+              onPressIn={() => void playUiTap()}
+              onPress={() => router.push('/streak-broken')}>
+              <Image source={GROWTH_IMAGES.shieldButton} style={styles.fullImage} resizeMode="stretch" />
+              <Text style={styles.shieldButtonText} allowFontScaling={false}>
+                充满防护罩
+              </Text>
+              <Image source={GROWTH_IMAGES.gem} style={styles.gemIcon} resizeMode="contain" />
+              <Text style={styles.gemPrice} allowFontScaling={false}>
+                200
+              </Text>
+            </Pressable>
+          </View>
+        </ImageBackground>
 
-
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
-              </View>
-            );
-          })}
-        </ScrollView>
-      )}
-
+        <ImageBackground source={GROWTH_IMAGES.achievementPanel} resizeMode="stretch" style={[styles.panel, styles.achievementPanel]}>
+          <Image source={GROWTH_IMAGES.ribbonAchievement} style={styles.sectionRibbon} resizeMode="contain" />
+          <Pressable style={styles.achievementCta} onPressIn={() => void playUiTap()} onPress={() => router.push('/achievements')}>
+            <Image source={GROWTH_IMAGES.ctaSmall} style={styles.fullImage} resizeMode="stretch" />
+            <Text style={styles.achievementCtaText} allowFontScaling={false}>
+              查看全部
+            </Text>
+          </Pressable>
+          <View style={styles.achievementCards}>
+            {achievementCards.map(({ def, progress }) => (
+              <Pressable
+                key={def.id}
+                style={styles.achievementCard}
+                onPressIn={() => void playUiTap()}
+                onPress={() => router.push('/achievements')}>
+                <Image source={GROWTH_IMAGES.achievementCard} style={styles.achievementCardBg} resizeMode="stretch" />
+                <SecondBatchIcon id={def.iconId as AchievementIconId} size={44} style={styles.achievementIcon} />
+                <Text style={styles.achievementTitle} numberOfLines={1} allowFontScaling={false}>
+                  {ACHIEVEMENT_TITLES[def.id] ?? '成长成就'}
+                </Text>
+                <Image source={GROWTH_IMAGES.progressTrackMini} style={styles.miniTrack} resizeMode="stretch" />
+                <Image
+                  source={GROWTH_IMAGES.progressFillMini}
+                  style={[styles.miniFill, { width: Math.max(5, Math.round(51 * progress.ratio)) }]}
+                  resizeMode="stretch"
+                />
+                <Text style={styles.achievementProgress} allowFontScaling={false}>
+                  {progress.current}/{progress.target}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </ImageBackground>
+      </View>
     </TabScreenScaffold>
   );
 }
 
 const styles = StyleSheet.create({
-  guideCard: {
-    marginBottom: 14,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 24,
-    shadowColor: '#0E1530',
-    shadowOpacity: 0.28,
-    shadowRadius: 0,
-    shadowOffset: { width: 3, height: 5 },
-    elevation: 7,
-  },
-  guideTopRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  guideIconWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: 16,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
+  screenContent: {
     alignItems: 'center',
-    justifyContent: 'center',
-  },
-  guideTextWrap: {
-    flex: 1,
-    gap: 4,
-  },
-  guideTitle: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  guideBody: {
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  guideButtonRow: {
-    marginTop: 12,
-  },
-  heroCard: {
-    marginBottom: 16,
-    marginLeft: 4,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 24,
-    backgroundColor: '#FFE27A',
-    shadowColor: '#0E1530',
-    shadowOpacity: 0.45,
-    shadowRadius: 0,
-    shadowOffset: { width: 4, height: 6 },
-    elevation: 8,
-    transform: [{ rotate: '-0.6deg' }],
-  },
-
-
-  rankTopRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  rankIconWrap: {
-    width: 68,
-    height: 68,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-4deg' }],
-  },
-  rankInfoWrap: { flex: 1 },
-  rankTitleRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' },
-  rankTierText: { fontSize: 24, lineHeight: 26, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  rankNameText: { fontSize: 28, lineHeight: 30, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  rankStarRow: { marginTop: 6, flexDirection: 'row', gap: 4 },
-  endgameStarsText: { fontSize: 22, lineHeight: 24, fontWeight: '900', color: '#6A46FF' },
-
-  rankProgressPanel: {
-    marginTop: 14,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 16,
-    backgroundColor: '#F3EAFF',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
-  rankHintText: { marginBottom: 8, fontSize: 13, fontWeight: '500', color: OckiTheme.color.textSecondary },
-
-  heroProgressRow: { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroProgressLabel: { fontSize: 14, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  heroProgressPct: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: '#4E3BB9',
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 10,
-    backgroundColor: '#E2D5FF',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  progressTrack: {
-    width: '100%',
-    height: 16,
-    marginTop: 8,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    overflow: 'hidden',
-    backgroundColor: '#DDD0FF',
-  },
-  progressFill: { height: '100%', backgroundColor: '#7858FF' },
-  licenseCard: {
-    marginBottom: 16,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 24,
-    backgroundColor: '#D8FFF0',
-    shadowColor: '#16203A',
-    shadowOpacity: 0.28,
-    shadowRadius: 0,
-    shadowOffset: { width: 4, height: 6 },
-    elevation: 7,
-    transform: [{ rotate: '-0.5deg' }],
-  },
-  licensePromotionCard: {
-    marginBottom: 14,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 24,
-    shadowColor: '#0E1530',
-    shadowOpacity: 0.3,
-    shadowRadius: 0,
-    shadowOffset: { width: 3, height: 5 },
-    elevation: 8,
-  },
-  licensePromotionTopRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-  },
-  licensePromotionBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFF6B0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-6deg' }],
-  },
-  licensePromotionTextWrap: {
-    flex: 1,
-    gap: 4,
-  },
-  licensePromotionTitle: {
-    fontSize: 22,
-    lineHeight: 24,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licensePromotionBody: {
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  licensePromotionMetaRow: {
-    marginTop: 12,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  licensePromotionPill: {
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  licensePromotionPillText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licenseTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  licenseBadge: {
-    width: 62,
-    height: 62,
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFF6B0',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-5deg' }],
-  },
-  licenseBadgeText: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licenseTextWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  licenseTitle: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: OckiTheme.color.moodAiAccent,
-  },
-  licenseLevelName: {
-    fontSize: 26,
-    lineHeight: 30,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licenseBody: {
-    marginTop: 12,
-    fontSize: 14,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  licenseMetaRow: {
-    marginTop: 12,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  licenseMetaPill: {
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  licenseMetaText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licenseProgressRow: {
-    marginTop: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  licenseProgressLabel: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licenseProgressPct: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  licenseTrack: {
-    marginTop: 8,
-    width: '100%',
-    height: 16,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-  },
-  licenseFill: {
-    height: '100%',
-    backgroundColor: '#4EC985',
-  },
-  licenseFooterRow: {
-    marginTop: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  licenseFooterText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  licenseLink: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: OckiTheme.color.brandDeep,
-  },
-  evolutionFeedbackWrap: { marginBottom: 12 },
-  evolutionFeedbackCard: {
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 18,
-    shadowColor: '#FFD061',
-    shadowOpacity: 0.7,
-    shadowRadius: 0,
-    shadowOffset: { width: 2, height: 4 },
-    elevation: 7,
-  },
-  evolutionFeedbackTitle: { fontSize: 18, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  evolutionFeedbackBody: { marginTop: 4, fontSize: 12, fontWeight: '700', color: OckiTheme.color.textSecondary },
-
-  radarShell: {
-    marginBottom: 16,
-    marginRight: 5,
-    backgroundColor: '#A6DFFF',
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 26,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 14,
-    shadowColor: '#18213E',
-    shadowOpacity: 0.42,
-    shadowRadius: 0,
-    shadowOffset: { width: 5, height: 7 },
-    elevation: 9,
-    transform: [{ rotate: '0.8deg' }],
-  },
-  radarTitle: { fontSize: 28, lineHeight: 32, fontWeight: '800', color: OckiTheme.color.outlineStrong },
-
-  radarSub: { marginTop: 4, fontSize: 22, lineHeight: 24, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  radarDash: { marginTop: 8, width: 170, height: 1, borderTopWidth: 2, borderTopColor: '#FF9C43', borderStyle: 'dashed' },
-  radarEvolveBtn: {
-    marginTop: 10,
-    minHeight: 68,
-    borderRadius: 18,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: 10,
+    paddingTop: 10,
+    paddingBottom: 24,
+  },
+  panel: {
+    width: 365,
     position: 'relative',
-    shadowColor: '#151A30',
-    shadowOpacity: 0.28,
-    shadowRadius: 0,
-    shadowOffset: { width: 3, height: 5 },
-    elevation: 7,
+    overflow: 'visible',
   },
-  radarEvolveBtnOn: { backgroundColor: '#FFD400' },
-  radarEvolveBtnOff: { backgroundColor: '#D3D7E4', opacity: 1 },
-
-  radarEvolveText: { fontSize: 30, lineHeight: 34, fontWeight: '800', color: OckiTheme.color.outlineStrong },
-
-  evolveDot: {
+  rankPanel: {
+    height: 225,
+  },
+  rankRibbon: {
     position: 'absolute',
-    right: -7,
-    top: -7,
+    left: 9,
+    top: -10,
+    width: 150,
+    height: 40,
+  },
+  sectionRibbon: {
+    position: 'absolute',
+    left: 9,
+    top: 4,
+    width: 150,
+    height: 40,
+  },
+  arrowLeft: {
+    position: 'absolute',
+    left: 16,
+    top: 90,
+    width: 16,
+    height: 26,
+  },
+  arrowRight: {
+    position: 'absolute',
+    right: 17,
+    top: 90,
+    width: 16,
+    height: 26,
+  },
+  fullImage: {
+    width: '100%',
+    height: '100%',
+  },
+  rankSparkleLeft: {
+    position: 'absolute',
+    left: 47,
+    top: 43,
     width: 20,
+    height: 22,
+  },
+  rankSparkleRight: {
+    position: 'absolute',
+    left: 153,
+    top: 47,
+    width: 18,
     height: 20,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FF4D4D',
   },
-
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, transform: [{ rotate: '-0.5deg' }] },
-
-  achievementsTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  achievementsMedal: { fontSize: 20 },
-  sectionTitle: { fontSize: 28, lineHeight: 32, fontWeight: '800', color: OckiTheme.color.outlineStrong },
-
-  sectionSub: { marginTop: 4, fontSize: 13, lineHeight: 19, color: OckiTheme.color.textSecondary, fontWeight: '700' },
-  sectionLink: { fontSize: 18, fontWeight: '700', color: OckiTheme.color.brandDeep },
-
-  achievementRail: { gap: 12, paddingBottom: 6, marginBottom: 16 },
-  achievementMiniCard: {
-    width: 116,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 18,
-    backgroundColor: '#FFFCF3',
-    paddingHorizontal: 8,
-    paddingVertical: 10,
-    alignItems: 'center',
-    shadowColor: '#17213D',
-    shadowOpacity: 0.34,
-    shadowRadius: 0,
-    shadowOffset: { width: 2, height: 4 },
-    elevation: 5,
-    transform: [{ rotate: '-1deg' }],
+  rankMainIcon: {
+    position: 'absolute',
+    left: 60,
+    top: 22,
+    width: 132,
+    height: 152,
   },
-  achievementMiniCardLocked: { opacity: 0.45 },
-  achievementMiniIconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+  rankName: {
+    position: 'absolute',
+    left: 194,
+    top: 44,
+    width: 128,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '900',
+    color: '#4D321C',
+    includeFontPadding: false,
   },
-  achievementMiniIconWrapOn: { backgroundColor: '#FFD84D' },
-  achievementMiniIcon: { fontSize: 22 },
-  achievementMiniName: { marginTop: 8, textAlign: 'center', fontSize: 14, lineHeight: 16, fontWeight: '700', color: OckiTheme.color.outlineStrong },
-
-  achievementMiniMeta: { marginTop: 4, fontSize: 12, fontWeight: '400', color: OckiTheme.color.textSecondary },
-
-
-  historyCardShell: {
-    marginBottom: 12,
-    borderWidth: 4,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 24,
-    backgroundColor: '#FFFFFF',
-    padding: 10,
-    shadowColor: '#16203A',
-    shadowOpacity: 0.35,
-    shadowRadius: 0,
-    shadowOffset: { width: 4, height: 6 },
-    elevation: 7,
-    transform: [{ rotate: '-0.4deg' }],
+  rankDesc: {
+    position: 'absolute',
+    left: 175,
+    top: 90,
+    width: 160,
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: '900',
+    color: '#7A5530',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  historyScroll: {
-    maxHeight: 392,
+  rankExp: {
+    position: 'absolute',
+    left: 178,
+    top: 126,
+    width: 124,
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: '900',
+    color: '#5C432E',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  historyScrollContent: {
-    gap: 10,
-    paddingVertical: 2,
+  rankProgressTrack: {
+    position: 'absolute',
+    left: 173,
+    top: 147,
+    width: 138,
+    height: 19,
   },
-  historyRow: {
+  rankProgressFill: {
+    position: 'absolute',
+    left: 175,
+    top: 149,
+    height: 15,
+  },
+  starRow: {
+    position: 'absolute',
+    left: 180,
+    top: 176,
     flexDirection: 'row',
-    alignItems: 'flex-start',
     gap: 10,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 16,
-    backgroundColor: '#FEFCF5',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    shadowColor: '#1A2442',
-    shadowOpacity: 0.22,
-    shadowRadius: 0,
-    shadowOffset: { width: 2, height: 3 },
-    elevation: 4,
   },
-  historyRowTiltA: { transform: [{ rotate: '-0.6deg' }] },
-  historyRowTiltB: { transform: [{ rotate: '0.5deg' }] },
-  historyIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    backgroundColor: '#ECE9FF',
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
+  rankStar: {
+    width: 21,
+    height: 21,
   },
-  historyTextWrap: { flex: 1, gap: 6 },
-  historyTopRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  historyTitle: { flex: 1, fontSize: 15, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  historyDate: { fontSize: 12, fontWeight: '700', color: OckiTheme.color.textSecondary },
-  historyGainLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  historyGainPill: {
-    flex: 1,
-    minHeight: 34,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFF4BA',
+  pagerRow: {
+    position: 'absolute',
+    left: 163,
+    top: 211,
     flexDirection: 'row',
-    alignItems: 'center',
+    gap: 6,
+  },
+  pagerDot: {
+    width: 9,
+    height: 9,
+  },
+  streakPanel: {
+    height: 245,
+  },
+  flameLarge: {
+    position: 'absolute',
+    left: 50,
+    top: 57,
+    width: 76,
+    height: 93,
+  },
+  streakTitle: {
+    position: 'absolute',
+    left: 27,
+    top: 159,
+    width: 130,
+    fontSize: 23,
+    lineHeight: 29,
+    fontWeight: '900',
+    color: '#5B351F',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  calendarPanel: {
+    position: 'absolute',
+    left: 136,
+    top: 32,
+    width: 210,
+    height: 136,
+    paddingHorizontal: 9,
+    paddingTop: 9,
+  },
+  weekRow: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingHorizontal: 2,
   },
-  historyGainText: { fontSize: 13, fontWeight: '900', color: OckiTheme.color.outlineStrong },
-  historyGainIcon: {
+  weekLabel: {
+    width: 24,
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: '900',
+    color: '#6D4C2E',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  calendarGrid: {
+    marginTop: 4,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  dayCell: {
+    width: 27,
+    height: 48,
     alignItems: 'center',
-    justifyContent: 'center',
+    position: 'relative',
   },
-
-
-  emptyText: { fontSize: 14, color: OckiTheme.color.textSecondary, padding: 10 },
-
+  dayFocus: {
+    position: 'absolute',
+    top: -1,
+    width: 29,
+    height: 45,
+  },
+  dayNumber: {
+    marginTop: 1,
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: '900',
+    color: '#5C432E',
+    includeFontPadding: false,
+  },
+  flameSmall: {
+    marginTop: 3,
+    width: 15,
+    height: 18,
+  },
+  shieldPanel: {
+    position: 'absolute',
+    left: 16,
+    top: 165,
+    width: 331,
+    height: 68,
+  },
+  shieldMain: {
+    position: 'absolute',
+    left: 10,
+    top: 0,
+    width: 43,
+    height: 52,
+  },
+  shieldTitle: {
+    position: 'absolute',
+    left: 60,
+    top: 9,
+    width: 70,
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '900',
+    color: '#4D321C',
+    includeFontPadding: false,
+  },
+  shieldCount: {
+    position: 'absolute',
+    left: 60,
+    top: 33,
+    width: 80,
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '900',
+    color: '#875F35',
+    includeFontPadding: false,
+  },
+  shieldSlotA: {
+    position: 'absolute',
+    left: 132,
+    top: 0,
+    width: 43,
+    height: 52,
+  },
+  shieldSlotB: {
+    position: 'absolute',
+    left: 179,
+    top: 0,
+    width: 43,
+    height: 52,
+  },
+  shieldButton: {
+    position: 'absolute',
+    left: 238,
+    top: 11,
+    width: 80,
+    height: 42,
+  },
+  shieldButtonText: {
+    position: 'absolute',
+    left: 3,
+    top: 1,
+    width: 74,
+    fontSize: 10,
+    lineHeight: 13,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  gemIcon: {
+    position: 'absolute',
+    left: 12,
+    top: 22,
+    width: 13,
+    height: 13,
+  },
+  gemPrice: {
+    position: 'absolute',
+    left: 30,
+    top: 21,
+    width: 35,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '900',
+    color: '#FFF06B',
+    includeFontPadding: false,
+  },
+  achievementPanel: {
+    height: 172,
+    marginBottom: 10,
+  },
+  achievementCta: {
+    position: 'absolute',
+    right: 16,
+    top: 8,
+    width: 70,
+    height: 31,
+  },
+  achievementCtaText: {
+    position: 'absolute',
+    left: 4,
+    top: 7,
+    width: 62,
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  achievementCards: {
+    position: 'absolute',
+    left: 17,
+    top: 46,
+    flexDirection: 'row',
+    gap: 10,
+  },
+  achievementCard: {
+    width: 75,
+    height: 116,
+    position: 'relative',
+    alignItems: 'center',
+  },
+  achievementCardBg: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 75,
+    height: 116,
+  },
+  achievementIcon: {
+    position: 'absolute',
+    top: 12,
+    width: 44,
+    height: 44,
+  },
+  achievementTitle: {
+    position: 'absolute',
+    top: 65,
+    width: 67,
+    fontSize: 10,
+    lineHeight: 13,
+    fontWeight: '900',
+    color: '#5B351F',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  miniTrack: {
+    position: 'absolute',
+    left: 12,
+    top: 91,
+    width: 51,
+    height: 5,
+  },
+  miniFill: {
+    position: 'absolute',
+    left: 12,
+    top: 91,
+    height: 5,
+  },
+  achievementProgress: {
+    position: 'absolute',
+    top: 99,
+    width: 51,
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: '900',
+    color: '#6E4B27',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
 });

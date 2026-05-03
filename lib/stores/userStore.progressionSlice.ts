@@ -10,15 +10,13 @@ import { ConfigManager } from '@/lib/config/configManager';
 import { toCalendarDay } from '@/lib/domain/calendar';
 import { assignTasksForCalendarDay, assignTasksForCalendarDayWithVariant } from '@/lib/domain/dailyAssignment';
 import { advanceExplorationLicenseProgress } from '@/lib/domain/explorationLicense';
-import { mainTaskGems, refreshCost, streakMilestoneGems } from '@/lib/domain/gems';
+import { refreshCost, streakMilestoneGems } from '@/lib/domain/gems';
 import type { SixAbilities } from '@/lib/domain/rank';
 import {
   compareRankSnapshot,
   normalizeRankSnapshot,
   type RankSnapshot,
 } from '@/lib/domain/rankDisplay';
-import { bumpSixAfterTask } from '@/lib/domain/sixAbilitiesProgress';
-import { buildStructuredAbilityRewards } from '@/lib/domain/taskAbilityRewards';
 import {
   applyMissedDaysWithFreezes,
   computeMissedDays,
@@ -26,6 +24,7 @@ import {
   streakRepairPrice,
 } from '@/lib/domain/streak';
 import { listNewlyUnlockedRegions } from '@/lib/domain/regions';
+import { computeTaskRankXp } from '@/lib/domain/rankXp';
 import { appendFollowupQueue, buildTaskRail, deriveDistributionStage } from '@/lib/tasks/distribution';
 import { getStructuredTaskById } from '@/lib/data/tasks/registry';
 import type { GrowthLogGain, TaskCompletionResult, UserProfileState } from '@/lib/stores/userStore.types';
@@ -87,11 +86,18 @@ export const createProgressionSlice: StateCreator<
     if (role === 'main' && b.mainDone) return null;
     if (role === 'sub' && b.subDone) return null;
     const rewards = getRewardsConfig();
-    const gemDelta = role === 'main' ? mainTaskGems(rewards) : rewards.SUB_TASK_GEM_BASE;
+    const gemDelta = 0;
     const streakR = onQualifyingTaskComplete(now, s.lastQualifyingTaskDate, s.streak);
     const milestoneGemDelta = streakMilestoneGems(rewards, s.streak, streakR.streak);
-    const abilities = bumpSixAfterTask(s.abilities, role, rewards);
+    const abilities = s.abilities;
     const lifetimeTaskCompletes = s.lifetimeTaskCompletes + 1;
+    const rankXpGain = computeTaskRankXp({
+      taskVariantType: role === 'main' ? 'mainline' : 'daily',
+      qualityWeight: 1,
+      iterationBonus: 1,
+    });
+    const totalAfter = s.rankXpTotal + rankXpGain;
+    const weekStart = startOfWeek(now);
     const regionTaskCounts = { ...s.regionTaskCounts };
     if (regionId) {
       regionTaskCounts[regionId] = (regionTaskCounts[regionId] ?? 0) + 1;
@@ -118,12 +124,29 @@ export const createProgressionSlice: StateCreator<
       : s.growthLogs;
     set({
       gems: s.gems + gemDelta + milestoneGemDelta,
+      rankXpTotal: totalAfter,
+      weeklyRankXp: s.weeklyRankXpWeekStart === weekStart ? s.weeklyRankXp + rankXpGain : rankXpGain,
+      weeklyRankXpWeekStart: weekStart,
+      weeklyLeaderboard:
+        s.weeklyLeaderboard.weekStart === weekStart
+          ? s.weeklyLeaderboard
+          : { weekStart, status: 'active', claimedWeekStart: s.weeklyLeaderboard.claimedWeekStart },
       streak: streakR.streak,
       lastQualifyingTaskDate: streakR.lastQualifyingTaskDate,
       abilities,
       lifetimeTaskCompletes,
       regionTaskCounts,
       growthLogs: nextGrowthLogs,
+      rankXpLogs: [
+        {
+          id: `rank_xp_${Date.now()}`,
+          taskTitle: taskTitle?.trim() || (role === 'main' ? '主线委托' : '日常委托'),
+          completedAt: now.toISOString(),
+          xp: rankXpGain,
+          totalAfter,
+        },
+        ...s.rankXpLogs,
+      ].slice(0, 200),
       dailyBundle: {
         ...b,
         mainDone: role === 'main' ? true : b.mainDone,
@@ -135,6 +158,7 @@ export const createProgressionSlice: StateCreator<
       streakMilestoneGemDelta: milestoneGemDelta,
       streakAfter: streakR.streak,
       lifetimeTaskCompletes,
+      rankXpGain,
     };
   },
   recordStructuredCommissionCompletion: (
@@ -149,41 +173,24 @@ export const createProgressionSlice: StateCreator<
     const rewards = getRewardsConfig();
     const s = get();
     const role = missionType === 'mainline' ? 'main' : 'sub';
-    const gemDelta = role === 'main' ? mainTaskGems(rewards) : rewards.SUB_TASK_GEM_BASE;
+    const gemDelta = 0;
     const streakR = onQualifyingTaskComplete(now, s.lastQualifyingTaskDate, s.streak);
     const milestoneGemDelta = streakMilestoneGems(rewards, s.streak, streakR.streak);
-    const structuredReward = task
-      ? buildStructuredAbilityRewards(
-          s.abilities,
-          task,
-          qualityWeight ?? 1,
-          iterationBonus ?? 1
-        )
-      : null;
-    const abilities = structuredReward
-      ? structuredReward.nextAbilities
-      : bumpSixAfterTask(s.abilities, role, rewards);
+    const abilities = s.abilities;
     const lifetimeTaskCompletes = s.lifetimeTaskCompletes + 1;
+    const rankXpGain = computeTaskRankXp({
+      taskVariantType: task?.task_variant_type ?? missionType,
+      baseScore: task?.base_score,
+      qualityWeight,
+      iterationBonus,
+    });
+    const totalAfter = s.rankXpTotal + rankXpGain;
+    const weekStart = startOfWeek(now);
     const regionTaskCounts = { ...s.regionTaskCounts };
     if (regionId) {
       regionTaskCounts[regionId] = (regionTaskCounts[regionId] ?? 0) + 1;
     }
-    const gains: GrowthLogGain[] = structuredReward
-      ? (Object.keys(structuredReward.distributedGains) as (keyof SixAbilities)[])
-          .map((abilityKey) => ({
-            abilityKey,
-            gain: structuredReward.distributedGains[abilityKey] ?? 0,
-          }))
-          .filter((item) => item.gain > 0)
-      : (Object.keys(abilities) as (keyof SixAbilities)[])
-          .map((abilityKey) => ({
-            abilityKey,
-            gain: Math.max(
-              0,
-              Number((abilities[abilityKey] - s.abilities[abilityKey]).toFixed(2))
-            ),
-          }))
-          .filter((item) => item.gain > 0);
+    const gains: GrowthLogGain[] = [];
     const nextGrowthLogs = gains.length
       ? [
           {
@@ -197,21 +204,39 @@ export const createProgressionSlice: StateCreator<
       : s.growthLogs;
     set({
       gems: s.gems + gemDelta + milestoneGemDelta,
+      rankXpTotal: totalAfter,
+      weeklyRankXp: s.weeklyRankXpWeekStart === weekStart ? s.weeklyRankXp + rankXpGain : rankXpGain,
+      weeklyRankXpWeekStart: weekStart,
+      weeklyLeaderboard:
+        s.weeklyLeaderboard.weekStart === weekStart
+          ? s.weeklyLeaderboard
+          : { weekStart, status: 'active', claimedWeekStart: s.weeklyLeaderboard.claimedWeekStart },
       streak: streakR.streak,
       lastQualifyingTaskDate: streakR.lastQualifyingTaskDate,
       abilities,
       lifetimeTaskCompletes,
       regionTaskCounts,
       growthLogs: nextGrowthLogs,
+      rankXpLogs: [
+        {
+          id: `rank_xp_${Date.now()}`,
+          taskTitle: taskTitle?.trim() || (role === 'main' ? '主线委托' : '日常委托'),
+          completedAt: now.toISOString(),
+          xp: rankXpGain,
+          totalAfter,
+        },
+        ...s.rankXpLogs,
+      ].slice(0, 200),
     });
     return {
       gemDelta,
       streakMilestoneGemDelta: milestoneGemDelta,
       streakAfter: streakR.streak,
       lifetimeTaskCompletes,
-      abilityGainTotal: structuredReward?.totalGain,
-      abilityGains: structuredReward?.distributedGains,
-      highlightAbilityKeys: structuredReward?.highlightAbilityKeys,
+      rankXpGain,
+      abilityGainTotal: 0,
+      abilityGains: {},
+      highlightAbilityKeys: [],
     };
   },
   syncStreakForCalendarDay: (now = new Date()) => {
@@ -446,3 +471,12 @@ export const createProgressionSlice: StateCreator<
     });
   },
 });
+
+function startOfWeek(now: Date) {
+  const date = new Date(now);
+  const day = date.getDay();
+  const diff = (day + 6) % 7;
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - diff);
+  return toCalendarDay(date);
+}

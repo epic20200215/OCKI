@@ -49,7 +49,15 @@ export type TaskInteractionItem = {
 };
 
 export type TaskInteractionPayload = {
-  mode: 'incoming_call' | 'voice_inbox' | 'photo_board' | 'broadcast';
+  mode:
+    | 'incoming_call'
+    | 'voice_inbox'
+    | 'photo_board'
+    | 'broadcast'
+    | 'postcard'
+    | 'news_brief'
+    | 'polaroid_compare'
+    | 'sealed_letter';
   title?: string;
   body?: string;
   source_label?: string;
@@ -84,6 +92,37 @@ export type RetentionDesign = {
   next_day_hook: boolean;
 };
 
+export type TaskPresentationShell =
+  | 'rpg_dialogue'
+  | 'incoming_call'
+  | 'evidence_board'
+  | 'cleaning_table'
+  | 'label_board'
+  | 'strategy_table'
+  | 'ai_lab'
+  | 'quality_gate'
+  | 'validation_bench'
+  | 'result_scene';
+
+export type TaskPresentationMotionCue =
+  | 'slide_in'
+  | 'pop'
+  | 'scan'
+  | 'stamp'
+  | 'celebrate';
+
+export type TaskStepPresentation = {
+  shell?: TaskPresentationShell;
+  scene_key?: string;
+  focus_npc_id?: string;
+  sfx_cue?: string;
+  motion_cue?: TaskPresentationMotionCue;
+  cta_label?: string;
+  single_screen_hint?: string;
+  toolbench_key?: string;
+  cta_icon_key?: string;
+};
+
 export type TaskStep = {
   step_id?: string;
   step_index: number;
@@ -102,6 +141,7 @@ export type TaskStep = {
   ai_generate_presentation?: AiGeneratePresentation;
   completion_rule?: CompletionRule;
   asset_bundle?: string[];
+  presentation?: TaskStepPresentation;
   next_step_id?: string;
   on_pass_step_id?: string;
   on_fail_step_id?: string;

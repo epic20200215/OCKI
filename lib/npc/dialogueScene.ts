@@ -52,7 +52,7 @@ const DEFAULT_EXPRESSION_BY_PHASE: Record<string, NpcDialogueExpression> = {
 
 const SPECIAL_STEP_EXPRESSIONS: Record<string, NpcDialogueExpression> = {
   'task_main_lost_pet_basic:B01': 'sad',
-  'task_main_lost_pet_basic:B10': 'celebrate',
+  'task_main_lost_pet_basic:B11': 'celebrate',
 };
 
 const greetedTaskAttempts = new Set<string>();

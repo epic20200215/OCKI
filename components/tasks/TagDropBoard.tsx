@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -23,128 +24,179 @@ export function TagDropBoard({
   const idle = options.filter((option) => !selectedIds.includes(option.id));
   const resolvedSelectedTitle = selectedTitle ?? t('taskWidgets.tag_selected_default');
   const resolvedIdleTitle = idleTitle ?? t('taskWidgets.tag_idle_default');
+  const pageSize = idle.length > 2 ? 2 : idle.length;
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(idle.length / Math.max(1, pageSize)));
+  const visibleIdle = useMemo(
+    () => idle.slice(page * pageSize, page * pageSize + pageSize),
+    [idle, page, pageSize]
+  );
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.bucket, styles.bucketSelected]}>
-        <View style={styles.bucketHeader}>
-          <Text style={styles.bucketTitle}>{resolvedSelectedTitle}</Text>
-          <Text style={styles.bucketMeta}>
-            {t('taskWidgets.tag_count', { count: selected.length })}
+      <View style={styles.statusRow}>
+        <View style={styles.statusIcon}>
+          <Ionicons name="albums-outline" size={17} color={OckiTheme.color.outlineStrong} />
+        </View>
+        <View style={styles.statusTextWrap}>
+          <Text style={styles.statusTitle} numberOfLines={1}>
+            {resolvedSelectedTitle}
           </Text>
+          <Text style={styles.statusMeta}>已放入 {selected.length} 条</Text>
         </View>
-        <View style={styles.chipWrap}>
-          {selected.length ? (
-            selected.map((option) => (
-              <Pressable
-                key={option.id}
-                style={[styles.chip, styles.chipSelected]}
-                onPress={() => onToggle(option.id)}>
-                <Text style={styles.chipText}>{option.label}</Text>
-                <Ionicons
-                  name="checkmark-circle"
-                  size={18}
-                  color={OckiTheme.color.outlineStrong}
-                />
-              </Pressable>
-            ))
-          ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>{t('taskWidgets.tag_empty')}</Text>
-            </View>
-          )}
-        </View>
+        {selected.slice(-2).map((option) => (
+          <Pressable key={option.id} style={styles.selectedChip} onPress={() => onToggle(option.id)}>
+            <Text style={styles.selectedChipText} numberOfLines={1}>
+              {option.label}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
-      <View style={styles.bucket}>
-        <View style={styles.bucketHeader}>
-          <Text style={styles.bucketTitle}>{resolvedIdleTitle}</Text>
-          <Text style={styles.bucketMeta}>
-            {t('taskWidgets.tag_count', { count: idle.length })}
+      <Text style={styles.choicePrompt} numberOfLines={1}>
+        {resolvedIdleTitle}
+      </Text>
+      {visibleIdle.map((option, index) => (
+        <Pressable key={option.id} style={styles.choiceBar} onPress={() => onToggle(option.id)}>
+          <View style={styles.choiceIcon}>
+            <Text style={styles.choiceIndex}>{page * Math.max(1, pageSize) + index + 1}</Text>
+          </View>
+          <Text style={styles.choiceText} numberOfLines={2}>
+            {option.label}
           </Text>
+          <Ionicons name="add-circle-outline" size={22} color={OckiTheme.color.outlineStrong} />
+        </Pressable>
+      ))}
+      {pages > 1 ? (
+        <View style={styles.pagerRow}>
+          <Text style={styles.pagerText}>{page + 1}/{pages}</Text>
+          <Pressable style={styles.pagerButton} onPress={() => setPage((value) => (value + 1) % pages)}>
+            <Text style={styles.pagerButtonText}>换一组</Text>
+          </Pressable>
         </View>
-        <View style={styles.chipWrap}>
-          {idle.map((option) => (
-            <Pressable key={option.id} style={styles.chip} onPress={() => onToggle(option.id)}>
-              <Text style={styles.chipText}>{option.label}</Text>
-              <Ionicons name="add-circle-outline" size={18} color={OckiTheme.color.outlineStrong} />
-            </Pressable>
-          ))}
-        </View>
-      </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 12,
+    gap: 7,
   },
-  bucket: {
-    borderRadius: 22,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFDF6',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    gap: 10,
-  },
-  bucketSelected: {
-    backgroundColor: '#FFF1A7',
-  },
-  bucketHeader: {
+  statusRow: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 7,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFF1A7',
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+    overflow: 'hidden',
   },
-  bucketTitle: {
-    fontSize: 16,
+  statusIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusTextWrap: {
+    flex: 1,
+  },
+  statusTitle: {
+    fontSize: 12,
+    lineHeight: 15,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
   },
-  bucketMeta: {
-    fontSize: 12,
+  statusMeta: {
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '800',
     color: OckiTheme.color.textSecondary,
   },
-  chipWrap: {
-    gap: 8,
+  selectedChip: {
+    maxWidth: 58,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 7,
+    paddingVertical: 4,
   },
-  chip: {
-    minHeight: 52,
+  selectedChipText: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  choicePrompt: {
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '900',
+    color: OckiTheme.color.textSecondary,
+  },
+  choiceBar: {
+    minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     borderRadius: 18,
+    borderWidth: 3,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFFDF8',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  choiceIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#EAF5FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  choiceIndex: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  choiceText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  pagerRow: {
+    minHeight: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  pagerText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: OckiTheme.color.textSecondary,
+  },
+  pagerButton: {
+    borderRadius: 999,
     borderWidth: 2,
     borderColor: OckiTheme.color.outlineStrong,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 6,
   },
-  chipSelected: {
-    backgroundColor: '#FFF8D6',
-  },
-  chipText: {
-    flex: 1,
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '800',
+  pagerButtonText: {
+    fontSize: 12,
+    fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
-  },
-  emptyState: {
-    borderRadius: 16,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: OckiTheme.color.outlineStrong,
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    backgroundColor: '#FFF9D9',
-  },
-  emptyText: {
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
   },
 });

@@ -75,6 +75,35 @@ describe('immersive launch task flows', () => {
     }
   });
 
+  it('keeps the first lost-pet mainline as the immersive B01-B11 template', () => {
+    const task = requireTask('task_main_lost_pet_basic');
+    expect(task.steps.map((step) => step.step_id)).toEqual([
+      'B01',
+      'B02',
+      'B03',
+      'B04',
+      'B05',
+      'B06',
+      'B07',
+      'B08',
+      'B09',
+      'B10',
+      'B11',
+    ]);
+
+    expect(requireStep(task, 'B01').presentation?.shell).toBe('incoming_call');
+    expect(requireStep(task, 'B02').presentation?.shell).toBe('evidence_board');
+    expect(requireStep(task, 'B03').presentation?.shell).toBe('cleaning_table');
+    expect(requireStep(task, 'B06').step_type).toBe('ai_generate');
+
+    const qualityStep = requireStep(task, 'B07');
+    expect(qualityStep.step_type).toBe('quality_check');
+    expect(qualityStep.on_pass_step_id).toBe('B09');
+    expect(qualityStep.on_fail_step_id).toBe('B08');
+    expect(requireStep(task, 'B08').next_step_id).toBe('B06');
+    expect(requireStep(task, 'B11').presentation?.shell).toBe('result_scene');
+  });
+
   it('keeps generated step-art specs aligned with real task steps', () => {
     for (const spec of generatedAssetSpecs.taskStepIllustrations) {
       const task = requireTask(spec.taskId);

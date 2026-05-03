@@ -63,3 +63,6 @@ dist-dev/
 build-artifacts/
 brand-concept-temp*.png
 write-test.txt
+
+*storybook.log
+storybook-static

@@ -36,6 +36,11 @@ export const useUserStore = create<UserProfileState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => ({
         gems: s.gems,
+        rankXpTotal: s.rankXpTotal,
+        weeklyRankXp: s.weeklyRankXp,
+        weeklyRankXpWeekStart: s.weeklyRankXpWeekStart,
+        weeklyLeaderboard: s.weeklyLeaderboard,
+        profileCreatedAt: s.profileCreatedAt,
         streak: s.streak,
         lastQualifyingTaskDate: s.lastQualifyingTaskDate,
         onboardingCompleted: s.onboardingCompleted,
@@ -73,6 +78,7 @@ export const useUserStore = create<UserProfileState>()(
         lastLoginCalendarDay: s.lastLoginCalendarDay,
         regionTaskCounts: s.regionTaskCounts,
         growthLogs: s.growthLogs,
+        rankXpLogs: s.rankXpLogs,
         growthEvents: s.growthEvents,
         unlockedTaskPackIds: s.unlockedTaskPackIds,
         followedUserIds: s.followedUserIds,
@@ -84,6 +90,7 @@ export const useUserStore = create<UserProfileState>()(
         return {
           ...current,
           ...p,
+          profileCreatedAt: p?.profileCreatedAt ?? current.profileCreatedAt,
           abilities: { ...DEFAULT_SIX_ABILITIES, ...p?.abilities },
           onboardingInterests: Array.isArray(p?.onboardingInterests) ? p!.onboardingInterests! : [],
           onboardingStep: p?.onboardingStep ?? current.onboardingStep,
@@ -130,6 +137,14 @@ export const useUserStore = create<UserProfileState>()(
           unlockedTaskPackIds: Array.isArray(p?.unlockedTaskPackIds) ? p.unlockedTaskPackIds : current.unlockedTaskPackIds,
           followedUserIds: Array.isArray(p?.followedUserIds) ? p.followedUserIds : current.followedUserIds,
           lifetimeTaskCompletes: p?.lifetimeTaskCompletes ?? current.lifetimeTaskCompletes,
+          rankXpTotal: p?.rankXpTotal ?? current.rankXpTotal,
+          weeklyRankXp: p?.weeklyRankXp ?? current.weeklyRankXp,
+          weeklyRankXpWeekStart: p?.weeklyRankXpWeekStart ?? current.weeklyRankXpWeekStart,
+          weeklyLeaderboard: {
+            ...current.weeklyLeaderboard,
+            ...p?.weeklyLeaderboard,
+          },
+          rankXpLogs: Array.isArray(p?.rankXpLogs) ? p.rankXpLogs : current.rankXpLogs,
           streakFreezeCount: p?.streakFreezeCount ?? current.streakFreezeCount,
           dailyRefreshCount: p?.dailyRefreshCount ?? current.dailyRefreshCount,
         };

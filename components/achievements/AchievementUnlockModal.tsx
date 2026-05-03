@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { OckiTheme } from '@/constants/OckiTheme';
+import { SecondBatchIcon } from '@/components/ui/SecondBatchIcon';
 import { playUiEvent } from '@/lib/audio/uiEvents';
 import { playUiTap } from '@/lib/audio/uiFeedback';
 import { ACHIEVEMENT_DEFS } from '@/lib/achievements/catalog';
@@ -33,7 +34,7 @@ export function AchievementUnlockModal({ visible, achievementId, onClose }: Prop
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <Text style={styles.spark}>✨</Text>
+          {def ? <SecondBatchIcon id={def.iconId} size={52} style={styles.sparkIcon} /> : null}
           <Text style={styles.title}>{t('achievementUnlock.title')}</Text>
           {def ? (
             <>
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
   },
-  spark: { fontSize: 40, marginBottom: 8 },
+  sparkIcon: { marginBottom: 8 },
   title: { fontSize: OckiTheme.fontSize.h2, fontWeight: '800', color: OckiTheme.color.textOnPlayful },
   name: { marginTop: 12, fontSize: OckiTheme.fontSize.h3, fontWeight: '700', color: OckiTheme.color.moodAiAccent },
   desc: { marginTop: 8, fontSize: OckiTheme.fontSize.body, color: OckiTheme.color.textSecondary, textAlign: 'center' },

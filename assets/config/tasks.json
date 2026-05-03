@@ -64,7 +64,7 @@
           "step_index": 1,
           "step_type": "multi_choice",
           "phase": "observe",
-          "title": "看看奥奇镇",
+          "title": "看看奥奇城镇",
           "instruction": "点出最能说明这里是奥奇世界中心城市的两个地方。",
           "options": [
             { "id": "bulletin", "label": "调查公告栏" },
@@ -86,7 +86,7 @@
               "speaker": "npc",
               "npc_id": "npc_milo",
               "expression": "concerned",
-              "text": "奥奇镇最近总有人带着半截线索来求助，我们最缺的不是更会喊的人，是愿意先把事情看清楚的人。"
+              "text": "奥奇城镇最近总有人带着半截线索来求助，我们最缺的不是更会喊的人，是愿意先把事情看清楚的人。"
             },
             {
               "speaker": "npc",
@@ -138,7 +138,7 @@
           ],
           "npc_guidance": [
             "你已经能抓住重要信息了，我想正式邀请你成为新的调查官。",
-            "奥奇镇刚好有一件急事，我们马上去看看。"
+            "奥奇城镇刚好有一件急事，我们马上去看看。"
           ]
         }
       ]
@@ -193,25 +193,33 @@
           "step_index": 0,
           "step_type": "narrative",
           "phase": "trigger",
-          "title": "有人来求助了",
-          "instruction": "丫丫的宠物在奥奇镇走丢了。奥奇会先告诉你我们为什么要先整理线索再行动。",
+          "title": "丫丫的求助电话",
+          "instruction": "先听丫丫说明发生了什么。",
+          "presentation": {
+            "shell": "incoming_call",
+            "scene_key": "town_notice_board",
+            "focus_npc_id": "npc_yaya",
+            "sfx_cue": "incoming_call",
+            "motion_cue": "slide_in",
+            "cta_label": "接下委托",
+            "single_screen_hint": "听清问题"
+          },
           "interaction_payload": {
             "mode": "incoming_call",
             "source_label": "来电求助",
-            "title": "丫丫打来第一通求助电话",
-            "body": "在奥奇镇公告栏附近，丫丫一边找宠物一边打来电话。你会先听见她慌张的描述，再决定该从哪类信息开始收集。",
+            "title": "丫丫打来求助电话",
+            "body": "她在奥奇镇公告栏附近找不到宠物了。",
             "items": [
               {
                 "id": "yaya_call_intro",
                 "kind": "call",
                 "title": "丫丫来电",
-                "body": "电话接通后，背景里还能隐约听见镇上风声和远远的铃铛回响。",
+                "body": "背景里有风声和很轻的铃铛声。",
                 "transcript": [
-                  "奥奇，我家的小宠物突然不见了，我刚刚明明还听见它的铃铛声。",
-                  "它平时很怕生，喜欢往暖和又安静的角落里躲，我现在越找越乱。",
-                  "你们能不能先帮我想想，应该先抓哪几条线索？"
+                  "我的小宠物不见了。",
+                  "它怕吵，喜欢钻进安静又暖的角落。"
                 ],
-                "meta": ["奥奇镇居民", "求助对象：丫丫", "场景：公告栏附近"],
+                "meta": ["奥奇镇", "公告栏附近"],
                 "npc_id": "npc_yaya"
               }
             ]
@@ -222,22 +230,12 @@
               "npc_id": "npc_yaya",
               "expression": "sad",
               "voice_intent": "sad",
-              "text": "我的小宠物不见了……我刚刚还听见它的小铃铛声，现在怎么都找不到。"
+              "text": "我的小宠物不见了。它平时很怕吵，会躲进安静的角落。"
             },
             {
               "speaker": "player",
-              "text": "先别急，我们先把真正有用的线索理出来。"
-            },
-            {
-              "speaker": "npc",
-              "npc_id": "npc_yaya",
-              "expression": "sad",
-              "text": "好，我把最后看见它的地方和我记得的习惯都告诉你。"
+              "text": "先别急，我们先把有用线索找出来。"
             }
-          ],
-          "npc_guidance": [
-            "现在我们开始收集数据。",
-            "线索先理清，才能知道它最可能躲在哪里。"
           ]
         },
         {
@@ -245,142 +243,210 @@
           "step_index": 1,
           "step_type": "multi_choice",
           "phase": "collect",
-          "title": "挑出有效线索",
-          "instruction": "从 8 条记录里选出最像真实线索的 3 条。",
+          "title": "收集可用线索",
+          "instruction": "从照片墙里选出 6 条能帮助寻找的线索。",
+          "presentation": {
+            "shell": "evidence_board",
+            "scene_key": "town_fountain",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "photo_board_open",
+            "motion_cue": "pop",
+            "cta_label": "装进证据篮",
+            "single_screen_hint": "只选可用线索"
+          },
           "interaction_payload": {
             "mode": "photo_board",
-            "source_label": "现场照片板",
-            "title": "把丫丫发来的现场记录摊开",
-            "body": "丫丫把刚拍到的几条记录发了过来。先观察哪些记录真的能帮助找到宠物，哪些只是会干扰判断的旧消息或无关信息。",
+            "source_label": "现场照片墙",
+            "title": "线索贴到调查板上了",
+            "body": "先不要急着找地点，先看哪些信息真的能用。",
             "items": [
               {
                 "id": "b02_photo_paw_print",
                 "kind": "photo",
-                "title": "喷水池边的小爪印",
-                "body": "地面上有一串很新的小爪印，方向正好离开喷水池。",
+                "title": "喷泉边小爪印",
+                "body": "一串新的小爪印离开喷泉。",
                 "meta": ["现场照片", "可能有效"]
-              },
-              {
-                "id": "b02_audio_bell_sound",
-                "kind": "voicemail",
-                "title": "公告栏后的铃铛声",
-                "body": "丫丫录下了一段很短的环境声，公告栏后面传来一声很轻的铃铛。",
-                "meta": ["环境录音", "可能有效"],
-                "npc_id": "npc_yaya"
-              },
-              {
-                "id": "b02_photo_warm_box",
-                "kind": "photo",
-                "title": "广场边的暖纸箱",
-                "body": "纸箱里铺着旧布，位置安静又暖和，像小动物会钻进去的地方。",
-                "meta": ["现场照片", "可能有效"]
-              },
-              {
-                "id": "b02_receipt_ice_cream",
-                "kind": "photo",
-                "title": "草莓冰淇淋小票",
-                "body": "这张小票和宠物习惯没有明显关系，更像是路人留下的无关信息。",
-                "meta": ["无关记录", "需要排除"]
               }
             ]
           },
-          "options": [
-            { "id": "paw_print", "label": "喷水池边有一串小爪印" },
-            { "id": "bell_sound", "label": "公告栏后面传来很轻的铃铛声" },
-            { "id": "warm_box", "label": "广场边的纸箱里很暖和" },
-            { "id": "ice_cream", "label": "有人买了草莓冰淇淋" }
+          "dialogue_turns": [
+            {
+              "speaker": "npc",
+              "npc_id": "npc_ocki",
+              "expression": "concerned",
+              "text": "先收集能用的数据。不是每张卡都适合交给 AI。"
+            }
           ],
-          "completion_rule": { "mode": "select_any", "min": 3 }
+          "options": [
+            { "id": "habit_quiet", "label": "宠物怕吵，喜欢安静角落" },
+            { "id": "habit_narrow", "label": "宠物喜欢钻进窄小地方" },
+            { "id": "last_fountain", "label": "最后一次在中央喷泉边看到" },
+            { "id": "paw_print", "label": "喷泉边有新的小爪印" },
+            { "id": "bell_sound", "label": "公告栏后传来轻轻的铃铛声" },
+            { "id": "warm_box", "label": "面包店旁有暖和木箱" },
+            { "id": "cute", "label": "它看起来特别可爱" },
+            { "id": "rumor_cat", "label": "有人说看见另一只白猫" },
+            { "id": "guess_left_town", "label": "也许已经跑出镇子了" }
+          ],
+          "completion_rule": { "mode": "select_any", "min": 6 }
         },
         {
           "step_id": "B03",
           "step_index": 2,
           "step_type": "multi_choice",
           "phase": "clean",
-          "title": "清掉无效干扰",
-          "instruction": "让我们把最后一批数据清洗干净，找出无效干扰。",
+          "title": "清洗干扰数据",
+          "instruction": "把 3 条不能帮助预测的干扰卡拿走。",
+          "presentation": {
+            "shell": "cleaning_table",
+            "scene_key": "town_notice_board",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "evidence_reveal",
+            "motion_cue": "scan",
+            "cta_label": "完成清洗",
+            "single_screen_hint": "剔除干扰"
+          },
           "dialogue_turns": [
             {
               "speaker": "npc",
-              "npc_id": "npc_yaya",
-              "expression": "concerned",
-              "text": "这条像是我急坏了乱想到的，你帮我先拿开吧，我怕自己越看越乱。"
-            },
-            {
-              "speaker": "npc",
               "npc_id": "npc_ocki",
-              "expression": "default",
-              "text": "先把会带偏判断的旧消息和干扰拿掉，后面 AI 才不是在陪我们碰运气。"
+              "expression": "concerned",
+              "text": "情绪、传闻和猜测会带偏 AI。我们先把它们拿开。"
             }
           ],
           "options": [
             {
-              "id": "festival_poster",
-              "label": "昨天的节日海报还贴在墙上",
+              "id": "cute",
+              "label": "它看起来特别可爱",
               "is_correct": true,
-              "explanation": "节日海报是旧信息，它和宠物现在躲在哪里没有直接关系，应该清掉。"
+              "explanation": "可爱是感受，不能帮助判断藏身地点。"
             },
             {
-              "id": "old_photo",
-              "label": "上周拍的广场照片",
+              "id": "rumor_cat",
+              "label": "有人说看见另一只白猫",
               "is_correct": true,
-              "explanation": "上周的照片不是这次走失时刻的线索，继续保留只会让 AI 学到旧数据。"
+              "explanation": "传闻无法确认，容易让预测跑偏。"
             },
             {
-              "id": "fresh_scratches",
-              "label": "木箱边有新抓痕",
+              "id": "guess_left_town",
+              "label": "也许已经跑出镇子了",
+              "is_correct": true,
+              "explanation": "没有证据的猜测不能直接进入模型。"
+            },
+            {
+              "id": "bell_sound",
+              "label": "公告栏后传来轻轻的铃铛声",
               "is_correct": false,
-              "explanation": "新抓痕说明附近最近真的有小动物活动，这条要留下来。"
+              "explanation": "铃铛声是新线索，应该保留。"
             },
             {
-              "id": "bird_shadow",
-              "label": "路灯下飞过一只鸟的影子",
-              "is_correct": true,
-              "explanation": "飞鸟影子和走失宠物关系太弱，这种随机干扰项要先清掉。"
+              "id": "warm_box",
+              "label": "面包店旁有暖和木箱",
+              "is_correct": false,
+              "explanation": "木箱和宠物习性有关，应该保留。"
             }
           ],
-          "completion_rule": { "mode": "select_any", "min": 2 }
+          "completion_rule": { "mode": "select_any", "min": 3 }
         },
         {
           "step_id": "B04",
           "step_index": 3,
-          "step_type": "single_choice",
-          "phase": "group",
-          "title": "先验证哪一个藏身点",
-          "instruction": "根据线索，你觉得最该先检查哪里？",
+          "step_type": "multi_choice",
+          "phase": "label",
+          "title": "给线索贴标签",
+          "instruction": "选出 4 张能组成预测规则的标签卡。",
+          "presentation": {
+            "shell": "label_board",
+            "scene_key": "town_notice_board",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "evidence_reveal",
+            "motion_cue": "pop",
+            "cta_label": "贴好标签",
+            "single_screen_hint": "习性配地点"
+          },
+          "dialogue_turns": [
+            {
+              "speaker": "npc",
+              "npc_id": "npc_ocki",
+              "expression": "default",
+              "text": "AI 要看懂习性和地点特征，才能帮我们排搜索顺序。"
+            }
+          ],
           "options": [
-            { "id": "notice_board", "label": "公告栏后面" },
-            { "id": "market_stall", "label": "热闹的小吃摊旁" },
-            { "id": "gate_square", "label": "镇口空旷广场" }
-          ]
+            { "id": "pet_habit_quiet", "label": "宠物习性：怕吵" },
+            { "id": "pet_habit_narrow", "label": "宠物习性：爱钻窄处" },
+            { "id": "place_cover", "label": "地点特征：遮挡多" },
+            { "id": "place_near_last_seen", "label": "地点特征：离最后目击点近" },
+            { "id": "place_busy", "label": "地点特征：人很多很吵" }
+          ],
+          "completion_rule": { "mode": "select_any", "min": 4 }
         },
         {
           "step_id": "B05",
           "step_index": 4,
+          "step_type": "single_choice",
+          "phase": "strategy",
+          "title": "选择建模策略",
+          "instruction": "选择最适合训练预测助手的方法。",
+          "presentation": {
+            "shell": "strategy_table",
+            "scene_key": "ai_lab_pet",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "evidence_reveal",
+            "motion_cue": "pop",
+            "cta_label": "采用这个策略",
+            "single_screen_hint": "选一种方法"
+          },
+          "dialogue_turns": [
+            {
+              "speaker": "npc",
+              "npc_id": "npc_ocki",
+              "expression": "concerned",
+              "text": "这次不是直接猜答案，而是训练一个会匹配习性和地点的工具。"
+            }
+          ],
+          "options": [
+            { "id": "match_habit_place", "label": "让 AI 学会宠物习性和地点特征的对应关系" },
+            { "id": "random_compare", "label": "随机比较所有地点" },
+            { "id": "only_last_seen", "label": "只记住最后目击点，不看别的数据" }
+          ]
+        },
+        {
+          "step_id": "B06",
+          "step_index": 5,
           "step_type": "ai_generate",
           "phase": "generate",
-          "title": "生成宠物藏身点预测助手",
-          "instruction": "现在开始生成 AI 工具。它会根据你筛好的线索，先帮我们给躲藏地点排个优先级。",
+          "title": "生成预测助手",
+          "instruction": "用清洗后的线索生成候选地点排序。",
+          "presentation": {
+            "shell": "ai_lab",
+            "scene_key": "ai_lab_pet",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "ai_generate_start",
+            "motion_cue": "scan",
+            "cta_label": "开始生成",
+            "single_screen_hint": "生成工具"
+          },
           "ai_generate_presentation": {
             "tool_name": "宠物藏身点预测助手",
-            "tool_summary": "先把有效线索压成一张小地图，再给公告栏后方、暖箱附近和广场角落排出优先检查顺序。",
-            "output_label": "候选藏身点优先级",
-            "source_step_ids": ["B02", "B03", "B04"],
+            "tool_summary": "根据宠物习性、最后目击点和地点特征，排出最值得先找的 3 个地方。",
+            "output_label": "候选藏身点",
+            "source_step_ids": ["B02", "B03", "B04", "B05"],
             "stages": [
               {
-                "id": "collect",
-                "label": "收束失踪线索",
-                "description": "把脚印、铃铛声和温暖纸箱这些有效记录并到一张线索图里。"
+                "id": "clean",
+                "label": "读取干净线索",
+                "description": "只使用保留下来的有效线索。"
               },
               {
-                "id": "align",
-                "label": "比对宠物习惯",
-                "description": "根据怕生、喜欢暖角落的习惯，先排除热闹区域，再缩小可能范围。"
+                "id": "match",
+                "label": "匹配习性地点",
+                "description": "把怕吵、爱钻窄处和地点特征对齐。"
               },
               {
                 "id": "rank",
-                "label": "生成搜寻顺序",
-                "description": "把最值得先查的地点排成顺序，帮助调查官先去最可能的地方。"
+                "label": "输出搜索顺序",
+                "description": "先找最可能的地方。"
               }
             ]
           },
@@ -389,159 +455,195 @@
               "speaker": "npc",
               "npc_id": "npc_ocki",
               "expression": "default",
-              "text": "先别把它想成会凭空找到宠物，它更像在告诉我们，先往哪边找最有把握。"
-            },
-            {
-              "speaker": "npc",
-              "npc_id": "npc_yaya",
-              "expression": "concerned",
-              "text": "只要它能先帮我们缩小范围，我就不会再只顾着乱跑乱找了。"
+              "text": "它不会凭空知道答案。它会帮我们缩小搜索范围。"
             }
-          ]
-        },
-        {
-          "step_id": "B06",
-          "step_index": 5,
-          "step_type": "quality_check",
-          "phase": "quality_check",
-          "title": "检查预测助手的质量",
-          "instruction": "先检查这套清洗后的数据够不够稳，再决定能不能进入真正的效果验证。",
-          "dialogue_turns": [
-            {
-              "speaker": "npc",
-              "npc_id": "npc_yaya",
-              "expression": "concerned",
-              "voice_intent": "thinking",
-              "text": "我现在最怕的是把乱七八糟的旧消息也一起塞进去了，那样它就会判断错地方。"
-            },
-            {
-              "speaker": "player",
-              "text": "那我们先不急着去找，先确认输入给它的数据是不是够干净。"
-            },
-            {
-              "speaker": "npc",
-              "npc_id": "npc_yaya",
-              "expression": "concerned",
-              "text": "嗯，先把这一步看稳，再决定能不能照着结果去验证。"
-            }
-          ],
-          "quality_source_step_id": "B03",
-          "on_pass_step_id": "B09",
-          "on_fail_step_id": "B07",
-          "npc_guidance": [
-            "生成完 AI 工具后，要先看输入数据是不是够干净。",
-            "只要还有明显干扰项，预测结果就还不值得直接拿去验证。"
           ]
         },
         {
           "step_id": "B07",
           "step_index": 6,
+          "step_type": "quality_check",
+          "phase": "quality_check",
+          "title": "检查工具质量",
+          "instruction": "先确认输入数据够干净，再去现场验证。",
+          "presentation": {
+            "shell": "quality_gate",
+            "scene_key": "ai_lab_pet",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "quality_pass",
+            "motion_cue": "stamp",
+            "cta_label": "查看检测结果",
+            "single_screen_hint": "先检测"
+          },
+          "quality_source_step_id": "B03",
+          "on_pass_step_id": "B09",
+          "on_fail_step_id": "B08",
+          "dialogue_turns": [
+            {
+              "speaker": "npc",
+              "npc_id": "npc_ocki",
+              "expression": "concerned",
+              "text": "生成以后还不能直接相信。先看数据有没有干扰。"
+            }
+          ]
+        },
+        {
+          "step_id": "B08",
+          "step_index": 7,
           "step_type": "multi_choice",
           "phase": "rework_clean",
-          "title": "返工清洗这批线索",
-          "instruction": "把刚才没处理稳的地方再清一遍，确保这次留下的真的是有效数据。",
-          "next_step_id": "B05",
-          "options": [
+          "title": "再清一遍数据",
+          "instruction": "把干扰卡重新清掉，让工具更可靠。",
+          "next_step_id": "B06",
+          "presentation": {
+            "shell": "cleaning_table",
+            "scene_key": "ai_lab_pet",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "quality_retry",
+            "motion_cue": "scan",
+            "cta_label": "重新生成",
+            "single_screen_hint": "不是失败，是修正"
+          },
+          "dialogue_turns": [
             {
-              "id": "festival_poster",
-              "label": "昨天的节日海报还贴在墙上",
-              "is_correct": true,
-              "explanation": "节日海报是旧信息，它和宠物现在躲在哪里没有直接关系，应该清掉。"
-            },
-            {
-              "id": "old_photo",
-              "label": "上周拍的广场照片",
-              "is_correct": true,
-              "explanation": "上周的照片不是这次走失时刻的线索，继续保留只会让 AI 学到旧数据。"
-            },
-            {
-              "id": "fresh_scratches",
-              "label": "木箱边有新抓痕",
-              "is_correct": false,
-              "explanation": "新抓痕说明附近最近真的有小动物活动，这条要留下来。"
-            },
-            {
-              "id": "bird_shadow",
-              "label": "路灯下飞过一只鸟的影子",
-              "is_correct": true,
-              "explanation": "飞鸟影子和走失宠物关系太弱，这种随机干扰项要先清掉。"
+              "speaker": "npc",
+              "npc_id": "npc_ocki",
+              "expression": "default",
+              "text": "没关系，发现问题就是好事。我们再清一遍。"
             }
           ],
-          "completion_rule": { "mode": "select_any", "min": 2 }
+          "options": [
+            {
+              "id": "cute",
+              "label": "它看起来特别可爱",
+              "is_correct": true,
+              "explanation": "这条是感受，不是预测依据。"
+            },
+            {
+              "id": "rumor_cat",
+              "label": "有人说看见另一只白猫",
+              "is_correct": true,
+              "explanation": "这条没有确认，先剔除。"
+            },
+            {
+              "id": "guess_left_town",
+              "label": "也许已经跑出镇子了",
+              "is_correct": true,
+              "explanation": "没有证据的猜测不能进入模型。"
+            },
+            {
+              "id": "bell_sound",
+              "label": "公告栏后传来轻轻的铃铛声",
+              "is_correct": false,
+              "explanation": "这是新线索，要保留。"
+            },
+            {
+              "id": "warm_box",
+              "label": "面包店旁有暖和木箱",
+              "is_correct": false,
+              "explanation": "这和宠物习性有关，要保留。"
+            }
+          ],
+          "completion_rule": { "mode": "select_any", "min": 3 }
         },
         {
           "step_id": "B09",
-          "step_index": 7,
+          "step_index": 8,
           "step_type": "single_choice",
           "phase": "validate",
-          "title": "验证结果",
-          "instruction": "接下来要验证它是不是真的有用。哪条新线索最能说明预测是靠谱的？",
+          "title": "测试预测结果",
+          "instruction": "用新线索验证它是不是真的靠谱。",
+          "presentation": {
+            "shell": "validation_bench",
+            "scene_key": "town_bakery_boxes",
+            "focus_npc_id": "npc_yaya",
+            "sfx_cue": "evidence_reveal",
+            "motion_cue": "slide_in",
+            "cta_label": "选择验证线索",
+            "single_screen_hint": "看新线索"
+          },
           "dialogue_turns": [
             {
               "speaker": "npc",
               "npc_id": "npc_yaya",
               "expression": "concerned",
-              "text": "如果这条新线索也对得上，我们就不是在碰运气了，对不对？"
-            },
-            {
-              "speaker": "npc",
-              "npc_id": "npc_ocki",
-              "expression": "concerned",
-              "voice_intent": "thinking",
-              "text": "对，验证就是看它能不能在新线索面前站得住，不是只会解释刚才那一批数据。"
+              "text": "如果新线索也对得上，我们就不是在碰运气了。"
             }
           ],
           "options": [
             {
-              "id": "matching_bell",
-              "label": "公告栏后再次听见同样的铃声",
+              "id": "box_bell",
+              "label": "面包店木箱后又传来同样的铃铛声",
               "is_correct": true
             },
-            { "id": "crowd_noise", "label": "小吃摊越来越热闹" },
-            { "id": "sunset", "label": "天快黑了" }
+            { "id": "stall_noise", "label": "小吃摊越来越热闹" },
+            { "id": "cloud_shape", "label": "天上的云像小鱼" }
           ]
         },
         {
           "step_id": "B10",
-          "step_index": 8,
+          "step_index": 9,
+          "step_type": "single_choice",
+          "phase": "iterate",
+          "title": "优化最后一轮",
+          "instruction": "选出最该加强的原因，让结果更稳。",
+          "presentation": {
+            "shell": "strategy_table",
+            "scene_key": "ai_lab_pet",
+            "focus_npc_id": "npc_ocki",
+            "sfx_cue": "ai_generate_tick",
+            "motion_cue": "pop",
+            "cta_label": "完成优化",
+            "single_screen_hint": "找误差原因"
+          },
+          "dialogue_turns": [
+            {
+              "speaker": "npc",
+              "npc_id": "npc_ocki",
+              "expression": "concerned",
+              "text": "最后再看一次：如果结果不稳，最可能是哪类信息权重不够？"
+            }
+          ],
+          "options": [
+            { "id": "habit_weight_low", "label": "宠物怕吵、爱躲藏的习性权重太低" },
+            { "id": "ignore_weather", "label": "应该先看天气颜色" },
+            { "id": "only_count_people", "label": "只数哪里人最多" }
+          ]
+        },
+        {
+          "step_id": "B11",
+          "step_index": 10,
           "step_type": "review",
           "phase": "result",
-          "title": "真的找到了",
-          "instruction": "你和奥奇在公告栏后面找到了走失的宠物，并把它安全带回给主人。",
+          "title": "找到宠物并发布结果",
+          "instruction": "你们在面包店木箱后找到了宠物。",
+          "presentation": {
+            "shell": "result_scene",
+            "scene_key": "result_poster",
+            "focus_npc_id": "npc_yaya",
+            "sfx_cue": "task_complete",
+            "motion_cue": "celebrate",
+            "cta_label": "发布成果",
+            "single_screen_hint": "任务闭环"
+          },
           "dialogue_turns": [
             {
               "speaker": "npc",
               "npc_id": "npc_yaya",
               "expression": "celebrate",
               "voice_intent": "celebrate",
-              "text": "找到了！它真的躲在公告栏后面，铃铛声就是从那里传出来的！"
-            },
-            {
-              "speaker": "player",
-              "text": "这次是你先把习性和线索说清楚，我们才能让工具真正帮上忙。"
+              "text": "找到了！它真的躲在面包店木箱后面。"
             },
             {
               "speaker": "npc",
-              "npc_id": "npc_yaya",
+              "npc_id": "npc_ocki",
               "expression": "celebrate",
-              "text": "谢谢你陪我把线索一点点理顺，不然我刚才只会一直乱找。"
+              "text": "你先整理数据，再训练和验证工具，所以它真的帮上忙了。"
             }
           ],
           "npc_guidance": [
-            "这次不是 AI 帮你找到了宠物，是你先把数据理顺，AI 才真的帮上忙。",
-            "接下来我们再看看要怎么把这套方法用得更稳。"
-          ]
-        },
-        {
-          "step_id": "B11",
-          "step_index": 9,
-          "step_type": "iteration_choice",
-          "phase": "iterate",
-          "title": "整理结论再提交",
-          "instruction": "我们来看看要怎么优化它。要再让 AI 帮你整理一次结果，还是直接完成委托？",
-          "options": [
-            { "id": "again", "label": "再试一次 AI" },
-            { "id": "finish", "label": "完成委托" }
+            "成果卡：寻找走失宠物结果卡",
+            "今天的奥奇镇会收到这条好消息。"
           ]
         }
       ]

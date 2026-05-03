@@ -6,23 +6,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AchievementUnlockModal } from '@/components/achievements/AchievementUnlockModal';
-import { TaskStepIllustration } from '@/components/art/TaskStepIllustration';
 import { AiGenerateStage } from '@/components/tasks/AiGenerateStage';
 import { AiQualityProgressBar } from '@/components/tasks/AiQualityProgressBar';
-import { NpcDialoguePanel } from '@/components/tasks/NpcDialoguePanel';
+import { ImmersiveTaskStage } from '@/components/tasks/ImmersiveTaskStage';
 import { SampleCardGrid } from '@/components/tasks/SampleCardGrid';
 import { StrategyChoiceCards } from '@/components/tasks/StrategyChoiceCards';
 import { TagDropBoard } from '@/components/tasks/TagDropBoard';
 import { TaskCompletionPager } from '@/components/tasks/TaskCompletionPager';
 import { TaskEvidenceInbox } from '@/components/tasks/TaskEvidenceInbox';
-import { TaskTopBar } from '@/components/tasks/TaskTopBar';
 import { ValidationBench } from '@/components/tasks/ValidationBench';
 import { OckiCard } from '@/components/ui/OckiCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
 import { evaluateStep, AI_FALLBACK_QUALITY } from '@/lib/api/aiClient';
 import { logEvent } from '@/lib/analytics/telemetry';
-import { eventFromInteractionMode, playUiEvent } from '@/lib/audio/uiEvents';
+import { eventFromInteractionMode, playUiEvent, type UiAudioEvent } from '@/lib/audio/uiEvents';
 
 import { OckiTheme } from '@/constants/OckiTheme';
 import { finalizeDemoTaskAttempt } from '@/lib/course/finalizeDemoTaskAttempt';
@@ -62,6 +60,7 @@ type ResultSummary = {
   bonusGems: number;
   quality: number;
   taskTitle: string;
+  rankXpGain: number;
   abilityGainTotal: number;
   abilityHighlights: { abilityKey: string; gain: number }[];
   worldFeedbackAction:
@@ -96,13 +95,6 @@ function freshAttempt(taskId: string): AttemptState {
     iterationCount: 0,
     ethicsPhaseDone: false,
   };
-}
-
-function cardTone(grade: string): 'yellow' | 'mint' | 'lavender' | 'warm' {
-  if (grade === 'A') return 'yellow';
-  if (grade === 'B') return 'mint';
-  if (grade === 'C') return 'lavender';
-  return 'warm';
 }
 
 function stepStorageKey(step: TaskStep | undefined) {
@@ -246,7 +238,8 @@ export default function DemoTaskScreen() {
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const playedInteractionStepIdsRef = useRef<Set<string>>(new Set());
   const playedQualityStepIdsRef = useRef<Set<string>>(new Set());
-  const showAiDevMode = !process.env.EXPO_PUBLIC_AI_PROXY_URL;
+  const playedPresentationStepIdsRef = useRef<Set<string>>(new Set());
+  const showAiDevMode = false;
 
   const resolveAgeBand = useCallback((tier: string | null): AgeBand => {
     if (tier === '13-15') return '13-15';
@@ -370,6 +363,7 @@ export default function DemoTaskScreen() {
         bonusGems: summaryResult.bonusGems,
         quality: summaryResult.quality,
         taskTitle: summaryResult.taskTitle,
+        rankXpGain: summaryResult.rankXpGain,
         abilityGainTotal: summaryResult.abilityGainTotal,
         abilityHighlights: summaryResult.abilityHighlights,
         worldFeedbackAction: summaryResult.worldFeedbackAction,
@@ -440,16 +434,23 @@ export default function DemoTaskScreen() {
   const step = useMemo(() => getCurrentStep(task, attempt), [attempt, task]);
   const qualityCheck = useMemo(() => {
     if (!step || step.step_type !== 'quality_check' || !step.quality_source_step_id) return null;
-    const sourceStep = stepById[step.quality_source_step_id];
+    const reworkStep = orderedSteps.find(
+      (candidate) =>
+        candidate.phase === 'rework_clean' &&
+        candidate.step_id &&
+        attempt.inputs[candidate.step_id]
+    );
+    const sourceStepId = reworkStep?.step_id ?? step.quality_source_step_id;
+    const sourceStep = stepById[sourceStepId];
     if (!sourceStep?.options) return null;
-    const selectedIds = resolveSelectedOptionIds(attempt.inputs[step.quality_source_step_id]);
+    const selectedIds = resolveSelectedOptionIds(attempt.inputs[sourceStepId]);
     const errorCount = countSelectionErrors(sourceStep.options, selectedIds);
     const result = resolveQualityCheck(errorCount);
     return {
       ...result,
       reworkHint: buildReworkHint(sourceStep.options, selectedIds),
     };
-  }, [attempt.inputs, step, stepById]);
+  }, [attempt.inputs, orderedSteps, step, stepById]);
   const stepPosition = step
     ? orderedSteps.findIndex((item) => item.step_index === step.step_index) + 1
     : 0;
@@ -457,6 +458,7 @@ export default function DemoTaskScreen() {
     const key = step?.phase ? (`taskResult.phase_${step.phase}` as const) : 'taskResult.phase_task';
     return t(key as never);
   }, [step?.phase, t]);
+  const primaryCtaLabel = step?.presentation?.cta_label ?? t('taskResult.next');
   const npcDialogueScene = useMemo(() => {
     const lines = [
       ...(step?.npc_guidance ?? []),
@@ -504,6 +506,15 @@ export default function DemoTaskScreen() {
     if (playedInteractionStepIdsRef.current.has(stepKey)) return;
     playedInteractionStepIdsRef.current.add(stepKey);
     void playUiEvent(eventFromInteractionMode(step.interaction_payload.mode));
+  }, [step]);
+
+  useEffect(() => {
+    if (!step?.presentation?.sfx_cue) return;
+    if (step.interaction_payload || step.step_type === 'ai_generate' || step.step_type === 'quality_check') return;
+    const stepKey = step.step_id ?? `step_${step.step_index}`;
+    if (playedPresentationStepIdsRef.current.has(stepKey)) return;
+    playedPresentationStepIdsRef.current.add(stepKey);
+    void playUiEvent(step.presentation.sfx_cue as UiAudioEvent);
   }, [step]);
 
   useEffect(() => {
@@ -771,7 +782,7 @@ export default function DemoTaskScreen() {
   return (
     <>
       <Stack.Screen options={{ title: summary ? t('taskResult.title') : task.title }} />
-      <ScreenScaffold scroll>
+      <ScreenScaffold scroll={!!summary}>
         {summary ? (
           <>
             <TaskCompletionPager
@@ -782,6 +793,7 @@ export default function DemoTaskScreen() {
                 quality: summary.quality,
                 gems: summary.gems,
                 bonusGems: summary.bonusGems,
+                rankXpGain: summary.rankXpGain,
                 abilityGainTotal: summary.abilityGainTotal,
                 abilityHighlights: summary.abilityHighlights,
               }}
@@ -796,49 +808,32 @@ export default function DemoTaskScreen() {
               onFinish={collectAndLeave}
             />
           </>
-        ) : (
-          <>
-            <OckiCard tone="warm" style={styles.heroCard}>
-              <TaskTopBar
-                progressText={t('taskResult.step_progress', { current: stepPosition, total: orderedSteps.length })}
-                phaseText={phaseLabel}
-              />
-              <View style={styles.heroContent}>
-                <View style={styles.heroTextWrap}>
-                  <Text style={styles.taskTitle}>{task.title}</Text>
-                  <Text style={styles.taskInstruction}>{step?.instruction ?? t('taskResult.empty')}</Text>
-                </View>
-              </View>
-              {step ? (
-                <TaskStepIllustration
-                  taskId={task.task_id}
-                  step={step}
-                  regionId={task.region_id}
-                  npcId={primaryNpcId}
-                />
-              ) : null}
-              {showAiDevMode ? (
+        ) : step ? (
+          <ImmersiveTaskStage
+            taskId={task.task_id}
+            taskTitle={task.title}
+            regionId={task.region_id}
+            step={step}
+            primaryNpcId={primaryNpcId}
+            progressText={t('taskResult.step_progress', { current: stepPosition, total: orderedSteps.length })}
+            progressFraction={stepPosition / Math.max(1, orderedSteps.length)}
+            phaseText={phaseLabel}
+            dialogueScene={npcDialogueScene}
+            onExit={() => router.replace('/(db)/(tabs)' as never)}
+            devBanner={
+              showAiDevMode ? (
                 <View style={styles.devBanner}>
                   <Ionicons name="cloud-offline-outline" size={16} color={OckiTheme.color.outlineStrong} />
                   <Text style={styles.devBannerText}>{t('taskResult.ai_dev_banner')}</Text>
                 </View>
-              ) : null}
-            </OckiCard>
-
-            {!step ? (
-              <OckiCard tone="white" style={styles.interactionCard}>
-                <Text style={styles.sectionBody}>{t('taskResult.empty')}</Text>
-              </OckiCard>
-            ) : (
-              <>
-                <NpcDialoguePanel scene={npcDialogueScene} />
-                <OckiCard tone="white" style={styles.interactionCard}>
-                  {step.interaction_payload ? (
+              ) : null
+            }>
+                  {step.interaction_payload && (step.step_type === 'narrative' || step.step_type === 'review') ? (
                     <TaskEvidenceInbox payload={step.interaction_payload} triggerKey={stepPosition} />
                   ) : null}
 
                   {step.step_type === 'narrative' || step.step_type === 'review' ? (
-                    <PrimaryButton title={t('taskResult.next')} onPress={() => void goNext(attempt)} />
+                    <PrimaryButton title={primaryCtaLabel} onPress={() => void goNext(attempt)} />
                   ) : null}
 
                   {step.step_type === 'text_input' ? (
@@ -852,7 +847,7 @@ export default function DemoTaskScreen() {
                         multiline
                       />
                       <PrimaryButton
-                        title={t('taskResult.next')}
+                        title={primaryCtaLabel}
                         onPress={() =>
                           void goNext(
                             {
@@ -895,7 +890,10 @@ export default function DemoTaskScreen() {
                       ) : null}
                       {step.step_type === 'single_choice' &&
                       step.phase !== 'validate' &&
-                      (step.phase === 'strategy' || step.phase === 'trust' || step.phase === 'decide') ? (
+                      (step.phase === 'strategy' ||
+                        step.phase === 'trust' ||
+                        step.phase === 'decide' ||
+                        step.phase === 'iterate') ? (
                         <StrategyChoiceCards options={step.options} onSelect={(id) => void commitSingleSelection(id)} />
                       ) : null}
                       {step.step_type === 'multi_choice' &&
@@ -925,6 +923,7 @@ export default function DemoTaskScreen() {
                             (step.phase === 'strategy' ||
                               step.phase === 'trust' ||
                               step.phase === 'decide' ||
+                              step.phase === 'iterate' ||
                               step.phase === 'validate')
                           )) ? (
                         <SampleCardGrid
@@ -938,12 +937,13 @@ export default function DemoTaskScreen() {
                         (step.phase === 'strategy' ||
                           step.phase === 'trust' ||
                           step.phase === 'decide' ||
+                          step.phase === 'iterate' ||
                           step.phase === 'validate')) ? (
                         <PrimaryButton
                           title={
                             step.step_type === 'multi_choice'
-                              ? t('taskWidgets.confirm_clues')
-                              : t('taskResult.next')
+                              ? (step.presentation?.cta_label ?? t('taskWidgets.confirm_clues'))
+                              : primaryCtaLabel
                           }
                           onPress={() => void commitStepSelection()}
                           disabled={!canProceedForStep(step)}
@@ -1024,10 +1024,11 @@ export default function DemoTaskScreen() {
                       />
                     </View>
                   ) : null}
-                </OckiCard>
-              </>
-            )}
-          </>
+          </ImmersiveTaskStage>
+        ) : (
+          <OckiCard tone="white" style={styles.interactionCard}>
+            <Text style={styles.sectionBody}>{t('taskResult.empty')}</Text>
+          </OckiCard>
         )}
       </ScreenScaffold>
       <AchievementUnlockModal visible={!!unlockModalId} achievementId={unlockModalId} onClose={() => setUnlockModalId(null)} />

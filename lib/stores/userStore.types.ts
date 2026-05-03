@@ -40,6 +40,7 @@ export type TaskCompletionResult = {
   streakMilestoneGemDelta: number;
   streakAfter: number;
   lifetimeTaskCompletes: number;
+  rankXpGain: number;
   abilityGainTotal?: number;
   abilityGains?: Partial<Record<keyof SixAbilities, number>>;
   highlightAbilityKeys?: (keyof SixAbilities)[];
@@ -79,8 +80,27 @@ export type GrowthEventEntry =
       licenseLevel: ExplorationLicenseState['level'];
     };
 
+export type RankXpLogEntry = {
+  id: string;
+  taskTitle: string;
+  completedAt: string;
+  xp: number;
+  totalAfter: number;
+};
+
+export type WeeklyLeaderboardState = {
+  weekStart: string | null;
+  status: 'active' | 'pending_claim' | 'pending_continue';
+  claimedWeekStart: string | null;
+};
+
 export type UserProfileState = {
   gems: number;
+  rankXpTotal: number;
+  weeklyRankXp: number;
+  weeklyRankXpWeekStart: string | null;
+  weeklyLeaderboard: WeeklyLeaderboardState;
+  profileCreatedAt: string;
   streak: number;
   lastQualifyingTaskDate: string | null;
   onboardingCompleted: boolean;
@@ -119,6 +139,7 @@ export type UserProfileState = {
   lastLoginCalendarDay: string | null;
   regionTaskCounts: Record<string, number>;
   growthLogs: GrowthLogEntry[];
+  rankXpLogs: RankXpLogEntry[];
   growthEvents: GrowthEventEntry[];
   unlockedTaskPackIds: string[];
   followedUserIds: string[];
@@ -126,6 +147,9 @@ export type UserProfileState = {
   reminderHourLocal: number;
   setReminderPrefs: (enabled: boolean, hourLocal: number) => void;
   addGems: (n: number) => void;
+  addRankXp: (n: number, taskTitle?: string, now?: Date) => number;
+  activateCurrentLeaderboardWeek: (now?: Date) => void;
+  settleWeeklyLeaderboard: (status: WeeklyLeaderboardState['status']) => void;
   spendGems: (n: number) => boolean;
   unlockTaskPackWithGems: (packId: string, cost: number) => 'ok' | 'already' | 'no_gems';
   toggleFollowedUser: (userId: string) => void;
@@ -178,6 +202,15 @@ export type UserProfileState = {
 export function createInitialUserProfileState() {
   return {
     gems: 0,
+    rankXpTotal: 0,
+    weeklyRankXp: 0,
+    weeklyRankXpWeekStart: null,
+    weeklyLeaderboard: {
+      weekStart: null,
+      status: 'active',
+      claimedWeekStart: null,
+    },
+    profileCreatedAt: new Date().toISOString(),
     streak: 0,
     lastQualifyingTaskDate: null,
     onboardingCompleted: false,
@@ -223,6 +256,7 @@ export function createInitialUserProfileState() {
     lastLoginCalendarDay: null,
     regionTaskCounts: {},
     growthLogs: [],
+    rankXpLogs: [],
     growthEvents: [],
     unlockedTaskPackIds: [],
     followedUserIds: [],
@@ -231,6 +265,11 @@ export function createInitialUserProfileState() {
   } satisfies Pick<
     UserProfileState,
     | 'gems'
+    | 'rankXpTotal'
+    | 'weeklyRankXp'
+    | 'weeklyRankXpWeekStart'
+    | 'weeklyLeaderboard'
+    | 'profileCreatedAt'
     | 'streak'
     | 'lastQualifyingTaskDate'
     | 'onboardingCompleted'
@@ -269,6 +308,7 @@ export function createInitialUserProfileState() {
     | 'lastLoginCalendarDay'
     | 'regionTaskCounts'
     | 'growthLogs'
+    | 'rankXpLogs'
     | 'growthEvents'
     | 'unlockedTaskPackIds'
     | 'followedUserIds'

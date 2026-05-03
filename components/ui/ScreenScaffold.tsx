@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MotionReveal } from '@/components/ui/OckiMotion';
 import { EditableView } from '@/components/ui/editor/Editable';
-import { UiEditorCreatedLayer } from '@/components/ui/editor/UiEditorCreatedLayer';
 import { OckiTheme } from '@/constants/OckiTheme';
 
 type Props = {
@@ -109,7 +108,6 @@ export function ScreenScaffold({ children, scroll, topSlot, scrollViewProps, ent
               ))}
             </View>
           </ScrollView>
-          <UiEditorCreatedLayer />
         </View>
       </SafeAreaView>
     );
@@ -119,8 +117,14 @@ export function ScreenScaffold({ children, scroll, topSlot, scrollViewProps, ent
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.inner}>
         <PaperGridBackground />
+        {topSlot ? (
+          <TopEntrance triggerKey={triggerKey} enabled={entranceAnimation}>
+            <EditableView editorKey="scaffold.v2.top-slot.static" style={styles.topSlot}>
+              {topSlot}
+            </EditableView>
+          </TopEntrance>
+        ) : null}
         <View style={styles.staticChildren}>{children}</View>
-        <UiEditorCreatedLayer />
       </View>
     </SafeAreaView>
   );
@@ -140,6 +144,7 @@ const styles = StyleSheet.create({
   },
   topSlot: {
     paddingHorizontal: OckiTheme.spacing.screenHorizontal,
+    paddingTop: 12,
     paddingBottom: 6,
     backgroundColor: 'transparent',
   },

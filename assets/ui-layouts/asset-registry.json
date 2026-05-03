@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "key": "home.home-background",
+      "label": "Home background",
+      "category": "home/background",
+      "sourcePath": "assets/images/home/home-background.png",
+      "width": 1179,
+      "height": 2556,
+      "stretchable": false,
+      "recommendedUse": "Full-screen background image"
+    },
+    {
+      "key": "home.mission-paper-stack",
+      "label": "Mission paper stack",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-paper-stack.png",
+      "width": 1179,
+      "height": 1944,
+      "stretchable": false,
+      "recommendedUse": "Main mission card frame"
+    },
+    {
+      "key": "home.mission-ribbon-main",
+      "label": "Mission ribbon",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-ribbon-main.png",
+      "width": 450,
+      "height": 135,
+      "stretchable": true,
+      "recommendedUse": "Mission type label frame"
+    },
+    {
+      "key": "home.mission-scene-photo",
+      "label": "Mission scene photo",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-scene-photo.png",
+      "width": 510,
+      "height": 516,
+      "stretchable": false,
+      "recommendedUse": "Mission scene preview"
+    },
+    {
+      "key": "home.mission-publisher-card",
+      "label": "Publisher card",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-publisher-card.png",
+      "width": 336,
+      "height": 165,
+      "stretchable": true,
+      "recommendedUse": "Publisher name and role frame"
+    },
+    {
+      "key": "home.mission-region-tag",
+      "label": "Region tag",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-region-tag.png",
+      "width": 429,
+      "height": 126,
+      "stretchable": true,
+      "recommendedUse": "Region label frame"
+    },
+    {
+      "key": "home.mission-reward-panel",
+      "label": "Reward panel",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-reward-panel.png",
+      "width": 789,
+      "height": 192,
+      "stretchable": true,
+      "recommendedUse": "Reward and countdown frame"
+    },
+    {
+      "key": "home.mission-start-button",
+      "label": "Start button",
+      "category": "home/action",
+      "sourcePath": "assets/images/home/mission-start-button.png",
+      "width": 735,
+      "height": 216,
+      "stretchable": true,
+      "recommendedUse": "Primary mission CTA background"
+    },
+    {
+      "key": "home.mission-title-underline",
+      "label": "Title underline",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-title-underline.png",
+      "width": 780,
+      "height": 30,
+      "stretchable": true,
+      "recommendedUse": "Mission title underline"
+    },
+    {
+      "key": "home.reward-clock",
+      "label": "Reward clock",
+      "category": "home/icon",
+      "sourcePath": "assets/images/home/reward-clock.png",
+      "width": 117,
+      "height": 117,
+      "stretchable": false,
+      "recommendedUse": "Countdown icon"
+    },
+    {
+      "key": "home.reward-shield",
+      "label": "Reward shield",
+      "category": "home/icon",
+      "sourcePath": "assets/images/home/reward-shield.png",
+      "width": 138,
+      "height": 138,
+      "stretchable": false,
+      "recommendedUse": "XP reward icon"
+    },
+    {
+      "key": "home.top-bar-frame",
+      "label": "Top bar frame",
+      "category": "home/status",
+      "sourcePath": "assets/images/home/top-bar-frame.png",
+      "width": 1098,
+      "height": 216,
+      "stretchable": true,
+      "recommendedUse": "Top status bar frame"
+    },
+    {
+      "key": "home.tabbar-bg",
+      "label": "Tab bar background",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tabbar-bg.png",
+      "width": 1047,
+      "height": 267,
+      "stretchable": true,
+      "recommendedUse": "Bottom tab bar frame"
+    },
+    {
+      "key": "home.tab-active-bg",
+      "label": "Active tab background",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tab-active-bg.png",
+      "width": 240,
+      "height": 264,
+      "stretchable": false,
+      "recommendedUse": "Selected tab highlight"
+    },
+    {
+      "key": "home.deco-balloons",
+      "label": "Balloons",
+      "category": "home/decor",
+      "sourcePath": "assets/images/home/deco-balloons.png",
+      "width": 204,
+      "height": 264,
+      "stretchable": false,
+      "recommendedUse": "Background decoration"
+    },
+    {
+      "key": "home.deco-signpost",
+      "label": "Signpost",
+      "category": "home/decor",
+      "sourcePath": "assets/images/home/deco-signpost.png",
+      "width": 234,
+      "height": 360,
+      "stretchable": false,
+      "recommendedUse": "Foreground decoration"
+    },
+    {
+      "key": "home.deco-grass",
+      "label": "Grass",
+      "category": "home/decor",
+      "sourcePath": "assets/images/home/deco-grass.png",
+      "width": 375,
+      "height": 375,
+      "stretchable": false,
+      "recommendedUse": "Foreground decoration"
+    },
+    {
+      "key": "home.mission-paper-front",
+      "label": "Mission paper front",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-paper-front.png",
+      "width": 960,
+      "height": 1803,
+      "stretchable": false,
+      "recommendedUse": "Main writable mission paper face"
+    },
+    {
+      "key": "home.mission-avatar-ring",
+      "label": "Mission avatar ring",
+      "category": "home/card",
+      "sourcePath": "assets/images/home/mission-avatar-ring.png",
+      "width": 333,
+      "height": 333,
+      "stretchable": false,
+      "recommendedUse": "Publisher avatar decorative ring"
+    },
+    {
+      "key": "home.decor-paperclip",
+      "label": "Paperclip",
+      "category": "home/decor",
+      "sourcePath": "assets/images/home/decor-paperclip.png",
+      "width": 129,
+      "height": 231,
+      "stretchable": false,
+      "recommendedUse": "Mission card foreground paperclip"
+    },
+    {
+      "key": "home.decor-small-star",
+      "label": "Small star",
+      "category": "home/decor",
+      "sourcePath": "assets/images/home/decor-small-star.png",
+      "width": 72,
+      "height": 81,
+      "stretchable": false,
+      "recommendedUse": "Mission card side star"
+    },
+    {
+      "key": "home.icon-energy",
+      "label": "Energy icon",
+      "category": "home/icon",
+      "sourcePath": "assets/images/home/icon-energy.png",
+      "width": 90,
+      "height": 90,
+      "stretchable": false,
+      "recommendedUse": "Energy resource icon"
+    },
+    {
+      "key": "home.icon-flame",
+      "label": "Flame icon",
+      "category": "home/icon",
+      "sourcePath": "assets/images/home/icon-flame.png",
+      "width": 77,
+      "height": 103,
+      "stretchable": false,
+      "recommendedUse": "Streak resource icon"
+    },
+    {
+      "key": "home.icon-gem",
+      "label": "Gem icon",
+      "category": "home/icon",
+      "sourcePath": "assets/images/home/icon-gem.png",
+      "width": 99,
+      "height": 99,
+      "stretchable": false,
+      "recommendedUse": "Gem resource icon"
+    },
+    {
+      "key": "home.icon-plus",
+      "label": "Plus icon",
+      "category": "home/icon",
+      "sourcePath": "assets/images/home/icon-plus.png",
+      "width": 72,
+      "height": 72,
+      "stretchable": false,
+      "recommendedUse": "Resource add button icon"
+    },
+    {
+      "key": "player.ocki-male",
+      "label": "Player OCKI male avatar",
+      "category": "player/avatar",
+      "sourcePath": "assets/images/ocki-male.png",
+      "width": 256,
+      "height": 256,
+      "stretchable": false,
+      "recommendedUse": "Topbar player avatar, source must stay player OCKI not NPC"
+    },
+    {
+      "key": "player.ocki-female",
+      "label": "Player OCKI female avatar",
+      "category": "player/avatar",
+      "sourcePath": "assets/images/ocki-female.png",
+      "width": 256,
+      "height": 256,
+      "stretchable": false,
+      "recommendedUse": "Topbar player avatar alternative, source must stay player OCKI not NPC"
+    },
+    {
+      "key": "home.tab-home",
+      "label": "Home tab icon",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tab-home.png",
+      "width": 150,
+      "height": 162,
+      "stretchable": false,
+      "recommendedUse": "Bottom navigation home icon"
+    },
+    {
+      "key": "home.tab-growth",
+      "label": "Growth tab icon",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tab-growth.png",
+      "width": 150,
+      "height": 150,
+      "stretchable": false,
+      "recommendedUse": "Bottom navigation growth icon"
+    },
+    {
+      "key": "home.tab-activity",
+      "label": "Activity tab icon",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tab-activity.png",
+      "width": 150,
+      "height": 162,
+      "stretchable": false,
+      "recommendedUse": "Bottom navigation activity icon"
+    },
+    {
+      "key": "home.tab-square",
+      "label": "Square tab icon",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tab-square.png",
+      "width": 150,
+      "height": 159,
+      "stretchable": false,
+      "recommendedUse": "Bottom navigation square icon"
+    },
+    {
+      "key": "home.tab-creation",
+      "label": "Creation tab icon",
+      "category": "home/navigation",
+      "sourcePath": "assets/images/home/tab-creation.png",
+      "width": 150,
+      "height": 162,
+      "stretchable": false,
+      "recommendedUse": "Bottom navigation creation icon"
+    },
+    {
+      "key": "npc.yaya",
+      "label": "NPC Yaya",
+      "category": "npc",
+      "sourcePath": "assets/images/generated/common/npcs/npc_yaya.png",
+      "width": 1024,
+      "height": 1024,
+      "stretchable": false,
+      "recommendedUse": "NPC portrait or avatar placeholder"
+    },
+    {
+      "key": "npc.ahe",
+      "label": "NPC Ahe",
+      "category": "npc",
+      "sourcePath": "assets/images/generated/common/npcs/npc_ahe.png",
+      "width": 1024,
+      "height": 1024,
+      "stretchable": false,
+      "recommendedUse": "NPC portrait or avatar placeholder"
+    }
+  ]
+}

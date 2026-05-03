@@ -2,10 +2,8 @@ import type { AbilityLayer, AgeBand, TaskDefinition, UiDifficultyBadge } from '@
 import {
   getAbilityLayerConfig,
   getFixedFirstBatchConfig,
-  getRegionsConfig,
 } from '@/lib/config/appConfig';
 import { getStructuredTaskById, STRUCTURED_TASKS } from '@/lib/data/tasks/registry';
-import { isRegionUnlocked } from '@/lib/domain/regions';
 
 export type DistributionStage =
   | 'onboarding_intro'
@@ -118,9 +116,7 @@ function abilityLayerMatches(task: TaskDefinition, abilityLayer?: AbilityLayer |
 }
 
 function regionUnlockedForTask(task: TaskDefinition, lifetimeCompletedTasks = 0) {
-  const region = getRegionsConfig().REGIONS.find((item) => item.region_id === task.region_id);
-  if (!region) return true;
-  return isRegionUnlocked(region, lifetimeCompletedTasks);
+  return true;
 }
 
 function stablePoolCandidates(snapshot: DistributionSnapshot): TaskDefinition[] {

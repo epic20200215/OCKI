@@ -6,16 +6,14 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { OckiAvatar } from '@/components/art/OckiMascot';
-import { OckiCard } from '@/components/ui/OckiCard';
+import { SecondBatchIcon, type SquareMessageIconId } from '@/components/ui/SecondBatchIcon';
 import { TabScreenScaffold } from '@/components/ui/TabScreenScaffold';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
-import { getRegionsConfig } from '@/lib/config/appConfig';
 import { listAchievements, type AchievementRow } from '@/lib/db/achievementRepository';
 import { listLatestNewsFeedItems, type NewsFeedItem } from '@/lib/db/newsFeedRepository';
 import { listRecentResultCards, type ResultCardRow } from '@/lib/db/resultCardRepository';
 import { displayRankLabel, rankScore } from '@/lib/rank/rankPresentation';
-import { buildSquareLeaderboard } from '@/lib/square/leaderboard';
 import {
   SQUARE_MESSAGE_PAYLOADS,
   SQUARE_MESSAGE_TEMPLATES,
@@ -74,12 +72,12 @@ type SquareFeedRow = {
   user: SquareMockUser;
   content: string;
   rankDistance: number;
-  iconEmoji: string;
+  iconId: SquareMessageIconId;
   actionLabel?: string;
   actionTarget?:
     | { kind: 'result'; cardId: string }
     | { kind: 'achievement'; achievementId: string }
-    | { kind: 'route'; pathname: '/communications' | '/world-map' | '/today-briefing' | '/growth' };
+    | { kind: 'route'; pathname: '/world-map' | '/today-briefing' | '/growth' };
 };
 
 function pickRecommendedUsers(
@@ -116,7 +114,7 @@ function toLocalSquareRows(rows: LocalSquareFeedRow[], selfUser: SquareMockUser)
     user: selfUser,
     content: row.body,
     rankDistance: -1,
-    iconEmoji: row.iconEmoji,
+    iconId: row.iconId,
     actionLabel: row.actionLabel,
     actionTarget:
       row.source === 'self_result'
@@ -135,7 +133,6 @@ export default function SquareTab() {
   const evolutionStarCount = useUserStore((state) => state.evolutionStarCount);
   const growthEvents = useUserStore((state) => state.growthEvents);
   const followedIds = useUserStore((state) => state.followedUserIds);
-  const lifetimeTaskCompletes = useUserStore((state) => state.lifetimeTaskCompletes);
   const toggleFollowedUser = useUserStore((state) => state.toggleFollowedUser);
 
   const [refreshTick, setRefreshTick] = useState(0);
@@ -162,18 +159,6 @@ export default function SquareTab() {
       starCount: evolutionStarCount,
     }),
     [evolutionRankNameKey, evolutionStarCount, t]
-  );
-
-  const leaderboard = useMemo(
-    () =>
-      buildSquareLeaderboard({
-        selfUser,
-        mockUsers: SQUARE_MOCK_USERS,
-        followedIds,
-        lifetimeTaskCompletes,
-        regions: getRegionsConfig().REGIONS,
-      }),
-    [followedIds, lifetimeTaskCompletes, selfUser]
   );
 
   useFocusEffect(
@@ -244,7 +229,7 @@ export default function SquareTab() {
         user,
         content: renderTemplate(templateText, payload, rankText),
         rankDistance: Math.abs(rankScore(user.rankNameKey, user.starCount) - myScore),
-        iconEmoji: template.iconEmoji,
+        iconId: template.iconId,
       });
     }
 
@@ -302,8 +287,6 @@ export default function SquareTab() {
     [router]
   );
 
-  const selfVisibleInLeaderboard = leaderboard.rows.some((row) => row.isSelf);
-
   return (
     <TabScreenScaffold>
       <View style={styles.sectionHeaderRow}>
@@ -351,106 +334,9 @@ export default function SquareTab() {
       </ScrollView>
 
       <View style={styles.feedTitleRow}>
-        <Text style={[styles.sectionTitle, styles.messageSectionTitle]}>{t('square.leaderboard_title')}</Text>
-        <Pressable
-          style={styles.linkPill}
-          onPressIn={() => void playUiTap()}
-          onPress={() => router.push('/world-map' as never)}>
-          <Ionicons name="map-outline" size={14} color={OckiTheme.color.outlineStrong} />
-          <Text style={styles.linkPillText}>{t('square.leaderboard_map')}</Text>
-        </Pressable>
-      </View>
-
-      <OckiCard tone="white" style={styles.leaderboardCard}>
-        <View style={styles.leaderboardHeroRow}>
-          <View style={styles.leaderboardHeroText}>
-            <Text style={styles.leaderboardBadge}>{t('square.leaderboard_badge')}</Text>
-            <Text style={styles.leaderboardRegion}>{leaderboard.activeRegionName}</Text>
-            <Text style={styles.leaderboardHint}>
-              {leaderboard.nextRegionName
-                ? t('square.leaderboard_hint_next', {
-                    unlocked: leaderboard.unlockedRegionCount,
-                    total: leaderboard.totalRegionCount,
-                    region: leaderboard.nextRegionName,
-                  })
-                : t('square.leaderboard_hint_done', {
-                    unlocked: leaderboard.unlockedRegionCount,
-                    total: leaderboard.totalRegionCount,
-                  })}
-            </Text>
-          </View>
-          <View style={styles.leaderboardStatPill}>
-            <Text style={styles.leaderboardStatValue}>#{leaderboard.selfRow.position}</Text>
-            <Text style={styles.leaderboardStatLabel}>{t('square.leaderboard_my_rank')}</Text>
-          </View>
-        </View>
-
-        <View style={styles.leaderboardList}>
-          {leaderboard.rows.map((row) => (
-            <View
-              key={row.userId}
-              style={[styles.leaderboardRow, row.isSelf && styles.leaderboardRowSelf]}>
-              <View style={styles.leaderboardLeft}>
-                <View
-                  style={[
-                    styles.leaderboardPlace,
-                    row.position <= 3 && styles.leaderboardPlaceTop,
-                  ]}>
-                  <Text style={styles.leaderboardPlaceText}>{row.position}</Text>
-                </View>
-                <View style={styles.leaderboardAvatar}>
-                  <OckiAvatar size={40} variant={avatarVariantFromId(row.userId)} />
-                </View>
-                <View style={styles.leaderboardTextWrap}>
-                  <View style={styles.leaderboardNameRow}>
-                    <Text numberOfLines={1} style={styles.leaderboardName}>
-                      {row.nickname}
-                    </Text>
-                    {row.isSelf ? (
-                      <View style={[styles.rowFlag, styles.rowFlagSelf]}>
-                        <Text style={styles.rowFlagText}>{t('square.leaderboard_flag_self')}</Text>
-                      </View>
-                    ) : null}
-                    {!row.isSelf && row.isFollowed ? (
-                      <View style={[styles.rowFlag, styles.rowFlagFollowed]}>
-                        <Text style={styles.rowFlagText}>{t('square.leaderboard_flag_following')}</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text style={styles.leaderboardRank}>
-                    {displayRankLabel(row.rankNameKey, row.starCount, i18n.resolvedLanguage || 'zh', t)}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.leaderboardScoreWrap}>
-                <Text style={styles.leaderboardScore}>{row.score}</Text>
-                <Text style={styles.leaderboardScoreLabel}>{t('square.leaderboard_score')}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {!selfVisibleInLeaderboard ? (
-          <View style={styles.selfSummaryCard}>
-            <Text style={styles.selfSummaryTitle}>
-              {t('square.leaderboard_summary_title', { position: leaderboard.selfRow.position })}
-            </Text>
-            <Text style={styles.selfSummaryBody}>
-              {leaderboard.gapToNext === null
-                ? t('square.leaderboard_summary_done')
-                : t('square.leaderboard_summary_gap', { score: leaderboard.gapToNext })}
-            </Text>
-          </View>
-        ) : null}
-      </OckiCard>
-
-      <View style={styles.feedTitleRow}>
         <Text style={[styles.sectionTitle, styles.messageSectionTitle]}>
           {t('square.message_center_title')}
         </Text>
-        <View style={styles.feedHintPill}>
-          <Text style={styles.feedHintText}>{t('square.feed_hint')}</Text>
-        </View>
       </View>
 
       <View style={styles.messageList}>
@@ -483,7 +369,7 @@ export default function SquareTab() {
                   </Text>
                 </View>
                 <View style={styles.messageIconWrap}>
-                  <Text style={styles.messageIconEmoji}>{row.iconEmoji}</Text>
+                  <SecondBatchIcon id={row.iconId} size={28} />
                 </View>
               </View>
 
@@ -558,6 +444,8 @@ const styles = StyleSheet.create({
   },
   friendRail: {
     gap: 12,
+    paddingLeft: 12,
+    paddingRight: 6,
     paddingBottom: 10,
     marginBottom: 16,
   },
@@ -638,207 +526,6 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 12,
   },
-  linkPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 999,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  linkPillText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  leaderboardCard: {
-    marginBottom: 18,
-    gap: 14,
-  },
-  leaderboardHeroRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  leaderboardHeroText: {
-    flex: 1,
-  },
-  leaderboardBadge: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: '#4F63D7',
-  },
-  leaderboardRegion: {
-    marginTop: 4,
-    fontSize: 28,
-    lineHeight: 32,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  leaderboardHint: {
-    marginTop: 4,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  leaderboardStatPill: {
-    minWidth: 92,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 18,
-    backgroundColor: '#FFF6CF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
-  leaderboardStatValue: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  leaderboardStatLabel: {
-    marginTop: 2,
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  leaderboardList: {
-    gap: 10,
-  },
-  leaderboardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
-  leaderboardRowSelf: {
-    backgroundColor: '#FFF7D9',
-  },
-  leaderboardLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  leaderboardPlace: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#EFF1FA',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  leaderboardPlaceTop: {
-    backgroundColor: '#FFE68B',
-  },
-  leaderboardPlaceText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  leaderboardAvatar: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  leaderboardTextWrap: {
-    flex: 1,
-  },
-  leaderboardNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  leaderboardName: {
-    flexShrink: 1,
-    fontSize: 16,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  rowFlag: {
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  rowFlagSelf: {
-    backgroundColor: '#FFE68B',
-  },
-  rowFlagFollowed: {
-    backgroundColor: '#D8F4FF',
-  },
-  rowFlagText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  leaderboardRank: {
-    marginTop: 4,
-    fontSize: 12,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  leaderboardScoreWrap: {
-    alignItems: 'flex-end',
-  },
-  leaderboardScore: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#3556FF',
-  },
-  leaderboardScoreLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: OckiTheme.color.textSecondary,
-  },
-  selfSummaryCard: {
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 18,
-    backgroundColor: '#F5EDFF',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 4,
-  },
-  selfSummaryTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  selfSummaryBody: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  feedHintPill: {
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    borderRadius: 999,
-    backgroundColor: '#FFF7D9',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  feedHintText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
   messageSectionTitle: {
     marginBottom: 0,
   },
@@ -899,9 +586,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFF4BE',
-  },
-  messageIconEmoji: {
-    fontSize: 22,
   },
   messageContent: {
     marginTop: 10,

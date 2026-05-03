@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 export const migrations: Record<number, (db: SQLiteDatabase) => Promise<void>> = {
   1: async (db) => {
@@ -154,6 +154,11 @@ export const migrations: Record<number, (db: SQLiteDatabase) => Promise<void>> =
     `).catch(() => {});
     await db.execAsync(`
       ALTER TABLE result_cards ADD COLUMN world_feedback_target TEXT;
+    `).catch(() => {});
+  },
+  4: async (db) => {
+    await db.execAsync(`
+      ALTER TABLE result_cards ADD COLUMN rank_xp_gain INTEGER NOT NULL DEFAULT 0;
     `).catch(() => {});
   },
 };

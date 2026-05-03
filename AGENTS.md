@@ -1,160 +1,382 @@
-# OCKI Agent 开发纲领
+# OCKI Agent Development Guide
 
-本文件是 OCKI 后续迭代时给 AI agent、自动化脚本和人工协作者使用的项目级工作约束。它不是产品策划案的替代品；任何涉及产品体验、任务内容、首日链路、成长体系或素材管线的改动，都必须先回到权威文档核对。
+This file is the project-level operating guide for AI agents, automation scripts, and human collaborators working in `ocki-mobile`.
+It is not a replacement for product planning documents. Before changing product experience, task content, growth rules, economy, assets, or UI structure, check the authoritative documents listed below.
 
-## 1. 项目定位
+## 1. Product Positioning
 
-OCKI 是面向 6-15 岁儿童的 AI 素质教育移动应用。核心体验不是刷题，也不是普通儿童社区，而是让用户在一个连续的世界里完成“定义问题 -> 收集数据 -> 清洗/标注数据 -> 生成 AI 工具或模型 -> 验证与迭代 -> 形成成果”的任务闭环。
+OCKI is an AI literacy education mobile app for children aged 6-15.
+The core user experience is not a quiz app, a generic learning dashboard, or a normal child community. It is a game-like world where children complete commissions from NPCs and learn the AI workflow through action:
 
-首个 MVP 的判断标准优先级如下：
+`define goal -> collect data -> clean/label data -> generate AI tool/model -> verify quality -> iterate -> publish result`
 
-1. 用户是否相信自己进入了一个有居民、有委托、有反馈的 OCKI 世界。
-2. 任务流程是否让用户理解“AI 是如何被数据和目标驱动的”。
-3. 首日固定链路是否稳定、清晰、低摩擦。
-4. 成长、通讯、速递和世界反馈是否能承接任务结果。
-5. 功能模块数量是否足够。
-6. 用户的沉浸式体验是否足够好。
+Current product priority:
 
-如果功能完整度和沉浸式学习体验发生冲突，优先保住沉浸式学习体验。
+1. Immersive commission/task experience.
+2. Clear single-screen interaction for children.
+3. Game-like motivation using streaks, rank XP, achievements, weekly leaderboard, and light social feedback.
+4. Consistent bright cartoon hand-drawn UI style.
+5. Stable first mainline task sample: `task_main_lost_pet_basic`.
 
-## 2. 权威文档与优先级
+If feature completeness conflicts with immersive learning experience, preserve immersion first.
 
-做任何中大型改动前，先阅读并引用以下文档中的相关章节：
+## 2. Authoritative Documents
 
-1. `F:\cursor\OCKI\项目开发文档\OCKI-完整产品设计策划案-开发级V2.md`
-2. `F:\cursor\OCKI\项目开发文档\OCKI-首批固定委托任务开发文档-开发级V2.md`
+Use these documents as the current source of truth:
 
-优先级规则：
+1. `F:\cursor\OCKI\项目开发文档\OCKI-产品核心体验重构方案-段位XP与游戏化首页.md`
+2. `F:\cursor\OCKI\项目开发文档\首页UI风格定稿图.png`
+3. `F:\cursor\OCKI\项目开发文档\OCKI-完整产品设计策划案-开发级V2.md`
+4. `F:\cursor\OCKI\项目开发文档\OCKI-首批固定委托任务开发文档-开发级V2.md`
+5. `F:\cursor\OCKI\项目开发文档\开发准则与文档权威.md`
 
-1. 产品设计策划案决定产品原则、系统边界、首日链路、成长体系、经济规则和 V1 范围。
-2. 首批固定委托任务文档决定首批任务的剧情、步骤、教学目标、输入输出和沉浸细节。
-3. 执行清单决定实现阶段、验收门禁和工程落地顺序。
-4. 代码实现若与文档冲突，不能直接假设代码正确；先判断是实现遗漏、文档过期，还是临时开发妥协。
+Priority rules:
 
-不要因为局部代码看起来“更简单”而改掉文档定义的产品意图。
+1. The reconstruction plan and finalized home UI image define the current UI/product direction.
+2. The full product plan defines long-term product logic, world rules, economy boundaries, and learning intent.
+3. The first fixed task document defines task story, steps, teaching goals, and content details.
+4. Code can lag behind documents. Do not assume existing implementation is correct when it conflicts with current product rules.
 
-## 3. 不可破坏的体验规则
+## 3. Current Navigation Model
 
-### 首日固定链路
+Bottom tabs are fixed to five modules:
 
-V1 首日链路必须保持固定，不允许用兴趣选择或动态推荐替代：
+`首页` / `成长` / `活动` / `广场` / `创作`
 
-1. 启动页。
-2. 年龄段选择。
-3. `onboarding_intro_new_investigator` 新调查官委任。
-4. C 级探索许可证展示。
-5. 本地通知授权或跳过。
-6. 首页固定任务链路。
-7. 首个主线 `task_main_lost_pet_basic`。
-8. 成长页首次升星引导。
-9. 两个固定首批日常。
-10. 第二次升星弱引导与第一次升段动画。
-11. 进入稳定分发。
+Rules:
 
-硬规则：
+1. Remove or hide old `任务` and `通讯` module entrances.
+2. NPC feedback must be delivered through homepage messages, task dialogue, settlement NPC letters, or mail-like overlays, not a standalone communications tab.
+3. The tab bar must remain spacious and readable. Do not add extra bottom tab entries.
+4. `广场` keeps its core function, but visual style should gradually align with the new hand-drawn game UI.
+5. `创作` is currently a placeholder for future UGC task creation. Do not build a full AI task editor/generator unless explicitly requested.
 
-1. 不恢复旧的兴趣选择分流。
-2. 不把 Onboarding 欢迎交流计入连胜任务。
-3. 不让用户首日直接跳到高难度或 L3。
-4. 不让首日多个任务连续落在同一主题簇。
+## 4. Home Page Rules
 
-### 任务沉浸闭环
+The home page is the product's task entry point. It must not become a dashboard.
 
-主线任务必须体现 AI 开发流程，不能只是调用一个现成 AI 结果。最少要能看出：
+Home page rules:
 
-1. 任务目标来自世界内 NPC 的真实问题。
-2. 数据来源、有效/无效数据、干扰项和边界被解释清楚。
-3. 用户参与清洗、选择、标注或判断，而不是只点下一步。
-4. AI 生成步骤说明输入数据如何影响输出。
-5. 质量检查或验证步骤能指出结果是否可靠。
-6. 任务完成后有结果卡、NPC 反馈、通讯或今日速递承接。
+1. Show one large mission card per screen.
+2. The user switches mission cards by vertical swipe.
+3. Card switching must feel like turning a commission paper/page, not instant replacement.
+4. Refresh/load up to 3 mission cards at a time.
+5. Prefer one mainline task plus daily/activity tasks.
+6. Do not show old home modules such as news blocks, quick entries, task lists, or activity strips.
+7. The mission card should fit within one mobile screen as much as possible.
 
-日常任务可以更轻，但必须满足至少一个条件：
+Top bar fixed order:
 
-1. 与 AI 理解、数据处理、模型使用有关。
-2. 明确作为后续主线或剧情承接的铺垫。
+1. Avatar.
+2. Streak with flame icon.
+3. Gem currency.
+4. Energy.
 
-禁止新增与 AI 学习和世界叙事都无关的纯生活琐事任务。
+Top bar rules:
 
-### AI 失败处理
+1. Do not show rank information in the home top bar.
+2. The top bar should be flat and stable, not skewed.
+3. Resource pills may keep a green plus entry.
+4. Energy should show current/max when space allows.
 
-正式体验中不能用固定假结果糊弄生成类任务。若 AI 服务不可用，优先策略是：
+Mission card required fields:
 
-1. 明确告知暂时无法生成。
-2. 提供重试。
-3. 多次失败后允许稍后继续。
-4. 若保留离线兜底，必须通过配置开关区分开发/演示/正式发布场景，并在 UI 上避免误导用户以为它是真实 AI 生成。
+1. Task type: `主线任务` / `日常任务` / `活动任务`.
+2. Publisher NPC avatar from `assets/images/generated/common/npcs`.
+3. Publisher info in two fixed rows: `发布人 <name>` and `职务 <role>`.
+4. Region/scene.
+5. Task title.
+6. Objective text that explains how to complete the task.
+7. Countdown.
+8. Reward as `EXP`.
+9. Energy cost.
+10. Primary CTA.
 
-### 成长与奖励
+Mission card rules:
 
-成长反馈要服务学习体验，不要变成单纯数值刺激：
+1. Role defaults to `居民` if no specific role is configured.
+2. Mainline tasks cost 20 energy.
+3. Daily and activity tasks cost 10 energy.
+4. Reward label must use `EXP`, not long text such as `段位经验`.
+5. Tapping the reward area may show a short tip explaining that EXP upgrades stars and ranks.
+6. Task-specific symbols in reusable UI must be configurable. Do not hard-code paw prints, water drops, or similar task symbols inside generic components.
+7. The first mainline objective should read like: `制作宠物定位AI模型，找到走失的宠物！`
 
-1. 六大能力奖励必须来自任务步骤和教学目标。
-2. 主线奖励可高于日常，但不能靠重复刷低级任务无限升级许可证。
-3. 探索许可证与段位、星级、能力层是不同系统，不要混用概念。
-4. 成就解锁后应保持“待领取”状态，由用户主动领取。
+## 5. Growth Rules
 
-## 4. 工程边界
+The growth page only contains:
 
-### V1 不做或谨慎做
+1. Rank.
+2. Streak.
+3. Achievements.
 
-默认不要引入以下能力，除非文档更新或用户明确要求：
+Rank rules:
 
-1. 登录/注册账号体系。
-2. 服务端远程推送。
-3. 真实多人社交。
-4. UGC 发布审核闭环。
-5. 复杂支付/订阅。
-6. 大规模重构任务引擎或 store 结构。
+1. Task rewards are rank XP, not six abilities.
+2. XP fills the current star.
+3. Full star XP upgrades the star.
+4. Full stars upgrade the rank.
+5. Six abilities are hidden from UI and do not participate in rank/star progression in the current reconstruction.
+6. Current rank icon must be prominent.
+7. Other rank icons must be viewable by horizontal swipe or an equivalent direct interaction. Do not present all ranks as a cramped linear row.
 
-### 代码改动原则
+Streak rules:
 
-1. 先读相关文档和现有测试，再改代码。
-2. 优先修明确 bug、规格错配和体验链路断点。
-3. 不为了“代码更干净”重写正常工作的功能。
-4. 不改动与当前任务无关的大范围文件。
-5. 不手动编辑自动生成注册表，除非对应脚本明确要求。
-6. 保留现有 React Native / Expo Router / Zustand / SQLite 架构。
-7. 修改任务数据时必须同步更新 schema、shape 或 immersive flow 测试。
-8. 修改素材规格时必须同步运行或更新素材注册表脚本。
+1. Use a flame icon.
+2. Show current streak count.
+3. Show a two-week calendar-style streak view.
+4. Avoid punitive copy. If streak is broken, use restorative language.
 
-### 常见目录
+Achievement rules:
 
-1. `app/`: Expo Router 页面和路由分组。
-2. `components/`: 通用 UI、任务组件、视觉组件。
-3. `lib/data/tasks/`: 结构化任务数据、任务注册和任务测试。
-4. `lib/tasks/`: 任务分发、任务包和任务流逻辑。
-5. `lib/course/`: 任务执行、质量判断和结果生成。
-6. `lib/stores/`: 本地用户状态、成长状态、体力等 Zustand store。
-7. `lib/assets/`: 生成素材注册表和运行时素材映射。
-8. `assets/generated-asset-specs.json`: 生成素材需求规格。
-9. `scripts/`: 素材生成、素材注册、发布验证脚本。
+1. Growth home shows only a subset of active/in-progress achievements.
+2. Achievement cards show icon plus progress under the icon.
+3. Clicking achievements enters the achievement exhibition page.
+4. The exhibition page shows all achievements and may use tips/popovers for explanations.
+5. Do not crowd the growth page with full achievement descriptions.
 
-## 5. 素材管线规则
+## 6. Activity Rules
 
-OCKI 的沉浸感高度依赖 NPC、任务封面、步骤图、对话头像和音效。素材相关改动必须遵守：
+Activity page priority is the weekly leaderboard.
 
-1. 运行时不能依赖占位图作为发布资产。
-2. `assets/generated-asset-specs.json` 中的 `taskId` 和 `stepId` 必须真实存在于任务注册表。
-3. 新增或移动生成素材后，运行 `npm run assets:sync-registry` 或对应同步脚本。
-4. 发布前必须运行 `npm run validate:assets`。
-5. `lib/assets/generatedArtRegistry.ts` 是同步产物，不要把错误素材 ID 硬塞进去。
-6. NPC 对话头像至少要覆盖 `default`、`concerned`、`celebrate` 等被代码引用的情绪。
+Weekly leaderboard rules:
 
-如果素材门禁失败，先判断是缺图、路径错、规格错，还是注册表未同步。不要通过删除校验项来绕过发布门禁。
+1. Each weekly leaderboard has 10 users: current user plus 9 preset users.
+2. Preset users must appear as normal players. Do not label them as fake users, system partners, training users, or town companions in UI.
+3. Ranking is based on weekly rank XP.
+4. Top 3 receive gem rewards.
+5. Preset users may use designed daily XP curves so an active real user can reach top 3.
+6. The list should not become a long scroll. Use podium for top 3 and compact list/paging for ranks 4-10.
 
-## 6. 本地命令与验收门禁
+Week transition rules:
 
-常用命令：
+1. A completed previous week does not auto-activate the new week.
+2. If the user has a reward, they must tap `领取奖励`.
+3. If the user has no reward, they must tap `继续参加`.
+4. Only after this action should the previous week close and the new week activate.
+
+## 7. Immersive Task System
+
+The task system is the core selling point. Implement task experiences like RPG story missions, not forms or chat logs.
+
+Current sample task:
+
+`task_main_lost_pet_basic`
+
+Required B01-B11 flow:
+
+1. B01 Yaya help call.
+2. B02 Collect valid clues.
+3. B03 Clean interference data.
+4. B04 Label pet habits and places.
+5. B05 Choose modeling strategy.
+6. B06 Generate the pet hiding-place prediction assistant.
+7. B07 Quality check.
+8. B08 If not excellent, rework cleaning and flow back.
+9. B09 Test location validation.
+10. B10 Error attribution and optimization.
+11. B11 Find the pet, publish result, enter settlement.
+
+Task stage rules:
+
+1. Keep the existing task engine, progress snapshots, and completion feedback system.
+2. Do not create a second task flow engine.
+3. Use a full-screen scene stage.
+4. Show scene background, current NPC half-body/portrait, RPG dialogue box, current toolbench, progress, phase, and exit.
+5. Top area only shows progress, phase name, and exit.
+6. Current dialogue should emphasize one turn. Do not stack full dialogue history on one screen.
+7. Each screen should explain one goal, one action, and one feedback.
+8. One dialogue turn should be no more than 2 sentences.
+9. Primary CTA should stay easy to find, preferably at the bottom.
+10. Card-heavy steps must use paging or small group switching instead of long vertical stacking.
+11. Failure/rework copy must not feel punitive. Use language such as `再清一遍，让工具更可靠`.
+
+Toolbench examples:
+
+1. Clue photo wall.
+2. Evidence basket.
+3. Cleaning table.
+4. Label board.
+5. Strategy table.
+6. AI training cabin.
+7. Quality detector.
+8. Validation table.
+9. Result publishing page.
+
+`TaskStep.presentation` may include:
+
+1. `shell`
+2. `scene_key`
+3. `focus_npc_id`
+4. `sfx_cue`
+5. `motion_cue`
+6. `cta_label`
+7. `single_screen_hint`
+8. `toolbench_key`
+9. `cta_icon_key`
+
+## 8. Settlement Rules
+
+Task settlement should focus on learning outcome and rank growth.
+
+Settlement must show:
+
+1. Task five-star rating.
+2. Rank XP gain.
+3. Star/rank progress.
+4. Result card.
+5. Knowledge cards.
+6. NPC letter/reply.
+
+Settlement must not emphasize:
+
+1. Six ability rewards.
+2. Today briefing.
+3. Gem rewards for normal task completion.
+
+If there is too much information, split settlement into multiple screens:
+
+1. Rating.
+2. Rank XP/star progress.
+3. Result card.
+4. Knowledge card.
+5. NPC reply.
+
+## 9. World Map Rules
+
+All regions are unlocked by default.
+
+World map can be used for:
+
+1. Showing where tasks happen.
+2. Mission card scene context.
+3. Task category entry.
+4. Story atmosphere.
+
+World map must not block access through region unlock rules in the current reconstruction.
+
+## 10. UI Style Rules
+
+The finalized style reference is:
+
+`F:\cursor\OCKI\项目开发文档\首页UI风格定稿图.png`
+
+Global UI direction:
+
+1. Bright cartoon hand-drawn game UI.
+2. Paper texture, stitched lines, stickers, tape, thick outline, toy-like depth.
+3. Clear and readable for 8-12 core users while not feeling too babyish for 13-15 users.
+4. Do not use dark, realistic, sci-fi, corporate SaaS, or low-age picture-book-only style.
+5. Backgrounds may be gently blurred to emphasize the task card/stage.
+6. Grass, signs, balloons, town elements, and other cute scene details may be used when they do not block readability.
+7. Avoid clutter. One screen should not release too much information.
+
+Single-screen rules:
+
+1. Each screen should show one main action.
+2. Instructions must be short enough for a child to scan.
+3. Prefer 3-6 visible options.
+4. For 8-10 data sources, use paging/group switching.
+5. Text must not overflow buttons or cards.
+6. UI elements must not overlap incoherently on mobile viewports.
+7. Test with real mobile resolutions using the GM tool/device presets when available.
+
+Development UI rule:
+
+1. GM/UI editor tools may be enabled in development for device resolution testing.
+2. GM/debug/editor UI must not be treated as product UI.
+3. User-facing product screens must not show development notes such as `TODO`, `debug`, `mock`, `demo`, field names, or implementation explanations.
+
+## 11. Art Asset Rules
+
+Check existing assets first:
+
+1. `assets/images`
+2. `assets/images/generated`
+3. `assets/images/generated/common/npcs`
+4. `assets/images/generated/task-exclusive`
+5. `assets/images/second-batch`
+6. `assets/.generated-cache/review`
+
+Asset usage rules:
+
+1. Use existing assets if they match the finalized style.
+2. Crop or adapt assets when style is suitable but composition needs adjustment.
+3. Do not force mismatched assets into the new style.
+4. If an asset is missing, use a temporary placeholder only when needed and record the requirement.
+5. New art requirements go into `docs/generated-art-requirements-v3.md`.
+6. Runtime mission publisher avatars should use `assets/images/generated/common/npcs`.
+7. Rank icons should use the second-batch rank icon assets when available.
+
+If generated assets are added, keep generated asset registry and validation scripts in sync.
+
+## 12. Code Rules
+
+General rules:
+
+1. Read relevant files and docs before editing.
+2. Prefer existing architecture and local helpers.
+3. Keep Expo Router, React Native, Zustand, and SQLite structure unless a task explicitly requires a deeper refactor.
+4. Do not rewrite unrelated working code for style reasons.
+5. Do not revert user changes or unrelated dirty worktree changes.
+6. Do not use destructive git commands unless explicitly requested.
+7. Use `apply_patch` for manual edits.
+8. Use `rg` or `rg --files` for search.
+9. Keep edits scoped to the current request.
+10. Avoid introducing new abstractions unless they remove real complexity or match existing project patterns.
+
+Task/data rules:
+
+1. If task data changes, update schema and task tests when needed.
+2. Do not bypass task schema validation.
+3. Do not hard-code task-specific behavior in generic components.
+4. Use task config/presentation fields for scene, NPC, CTA label, icons, motion, and sound cues.
+5. Preserve progress snapshot/resume behavior.
+6. B07 cannot jump to B09/B10/B11 if quality is not excellent.
+7. B08 rework must be able to flow back to B06/B07.
+
+State/economy rules:
+
+1. Normal task reward is rank XP.
+2. Mainline task energy cost is 20.
+3. Daily/activity task energy cost is 10.
+4. Gems are mainly emphasized for weekly leaderboard, creation likes, and special activity rewards.
+5. Six abilities may remain in old data for compatibility, but should not be shown as current reward/progression UI.
+
+UI implementation rules:
+
+1. Use stable dimensions for fixed-format elements such as cards, boards, toolbars, counters, and icon buttons.
+2. Do not rely on long scrolling for core child task interactions.
+3. Use paging, horizontal groups, or staged screens for dense content.
+4. Keep primary actions easy to find.
+5. Verify on mobile-sized web/device presets after significant UI changes.
+
+## 13. Common Paths
+
+1. `app/`: Expo Router pages and route groups.
+2. `components/`: shared UI, task widgets, art components.
+3. `components/tasks/`: immersive task stage and task toolbenches.
+4. `components/ui/`: reusable UI primitives, top bar, tab bar, scaffold, icons.
+5. `lib/data/tasks/`: structured task data, registry, and task tests.
+6. `lib/course/`: task execution, completion, result generation.
+7. `lib/tasks/`: task distribution and runtime task logic.
+8. `lib/stores/`: Zustand stores for user, growth, energy, etc.
+9. `lib/assets/`: generated art registry and runtime asset mapping.
+10. `assets/config/`: product configs and task JSON.
+11. `assets/schemas/`: validation schemas.
+12. `docs/`: generated art and development docs.
+13. `scripts/`: asset generation, registry, validation, release tooling.
+
+## 14. Validation Commands
+
+For most code changes:
 
 ```powershell
 npm.cmd run typecheck
-npm.cmd test
-npm.cmd run validate:assets
-npm.cmd run verify:release
+npm.cmd run lint
 ```
 
-任务数据相关改动至少运行：
+For task data/schema/flow changes:
 
 ```powershell
 npm.cmd test -- lib/data/tasks/immersiveFlows.test.ts
@@ -162,50 +384,61 @@ npm.cmd test -- lib/data/tasks/taskShape.test.ts
 npm.cmd test -- lib/data/tasks/taskSchemaAjv.test.ts
 ```
 
-发布前至少满足：
+For release or asset-heavy changes:
 
-1. `npm.cmd run typecheck` 通过。
-2. `npm.cmd test` 通过。
-3. `npm.cmd run validate:assets` 通过，或明确记录仍处于素材补齐阶段且不可发布。
-4. `npm.cmd run verify:release` 通过。
+```powershell
+npm.cmd run validate:assets
+npm.cmd run verify:release
+```
 
-若测试因 Windows 沙箱或 esbuild spawn 权限失败，不要直接忽略；在允许的情况下用同一命令重新运行验证。
+If Vitest fails on Windows with `spawn EPERM` from esbuild, rerun the same command with the required permission path rather than ignoring the test.
 
-## 7. 文案、编码与国际化
+## 15. Manual Acceptance Checklist
 
-1. 源码文件必须保持 UTF-8。
-2. PowerShell `Get-Content` 可能显示中文或 emoji 乱码，不等于文件损坏。怀疑编码问题时，用 Python `-X utf8` 或编辑器确认真实内容。
-3. 新增用户可见文案应接入 i18n，不要大量硬编码在页面中。
-4. 文案要符合儿童 AI 素质教育语气：清楚、温和、有世界观，不要成人化、训诫化或过度技术黑话。
-5. 任务标题要通俗、有故事感，避免直接使用内部模块名。
+Home:
 
-## 8. 设计判断标准
+1. Only one large mission card is visible.
+2. Vertical swipe changes mission card.
+3. Page-flip/commission-paper transition is visible.
+4. Top bar order is avatar, flame streak, gems, energy.
+5. Bottom tabs are only home, growth, activity, square, creation.
+6. Mission card includes task type, publisher avatar, two-row publisher info, region, title, objective, countdown, EXP, energy cost, CTA.
 
-评估一个改动是否适合 OCKI，不只看功能是否能跑，还要问：
+Growth:
 
-1. 用户是否知道自己在帮谁、解决什么问题。
-2. 每一步是否能说明当前处在 AI 流程的哪个阶段。
-3. 用户的选择是否会影响结果或反馈。
-4. 任务完成后世界是否给出回应。
-5. 成长反馈是否解释了能力提升，而不是只给数字。
-6. 失败、重试、离开和回到任务时是否仍然连贯。
+1. Only rank, streak, and achievements are shown.
+2. Rank icon is prominent.
+3. Other ranks are accessible by swipe/click.
+4. Streak uses flame and two-week calendar.
+5. Achievements show icon plus progress.
 
-如果答案是否定的，优先补任务流程、反馈和承接，不要先加新模块。
+Activity:
 
-## 9. 协作安全规则
+1. Weekly leaderboard is the priority.
+2. Preset users appear as players.
+3. Week transition requires `领取奖励` or `继续参加`.
 
-1. 仓库可能存在用户未提交改动。不要 reset、checkout 或覆盖不相关文件。
-2. 修改前先查看目标文件当前内容，不要基于记忆改。
-3. 对不确定的产品冲突，先给出判断依据；只有明确 bug 才直接修。
-4. 不要删除旧页面或旧配置，除非确认没有路由、测试、用户状态迁移依赖。
-5. 对首日链路、任务分发、成长奖励、素材门禁的改动必须在最终说明中列出验证结果。
+Task:
 
-## 10. 当前重点风险
+1. `task_main_lost_pet_basic` B01-B11 can be completed.
+2. Each step has one goal and one core action.
+3. Dialogue does not stack full history.
+4. Mobile first screen is not crowded or overlapping.
+5. B07/B08 quality loop works.
+6. Exiting and returning restores current step.
 
-截至本文件创建时，后续迭代应优先关注：
+Settlement:
 
-1. 补齐发布门禁要求的核心 NPC 立绘与对话头像。
-2. 补齐主线任务关键 AI 生成/质量检查步骤插图。
-3. 发布前明确 AI 离线兜底在正式包中的策略。
-4. 持续检查任务规格、素材规格和运行时注册表是否一致。
-5. 若目标从内部 MVP 转为公开 V1.0，需要继续对齐任务数量、任务包数量和完整 release gate。
+1. Shows five-star rating.
+2. Shows rank XP/star progress.
+3. Shows result card, knowledge card, and NPC reply.
+4. Does not show six ability reward or today briefing.
+
+## 16. Collaboration Rules
+
+1. The worktree may contain user or generated changes. Do not revert them unless explicitly asked.
+2. If uncommitted changes conflict with the current reconstruction plan, follow the reconstruction plan and work with the existing changes.
+3. Be explicit about what was tested and what was not tested.
+4. Do not claim an experience is complete without checking it in browser/device preview when practical.
+5. If a product conflict is unclear, cite the relevant rule or document and make a conservative decision.
+

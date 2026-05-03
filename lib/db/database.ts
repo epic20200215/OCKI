@@ -7,14 +7,24 @@ import { seedNpcFeedIfEmpty } from '@/lib/db/seedContent';
 const VERSION_KEY = 'DB_SCHEMA_VERSION';
 const INIT_TIMEOUT_MS = 25_000;
 
+function getVersionKey(db: SQLiteDatabase) {
+  return `${VERSION_KEY}:${db.databasePath}`;
+}
+
 export async function initDatabase(db: SQLiteDatabase): Promise<void> {
   const work = async () => {
-    const raw = await AsyncStorage.getItem(VERSION_KEY);
+    const versionKey = getVersionKey(db);
+    const raw = await AsyncStorage.getItem(versionKey);
+    const shouldReadLegacyVersion = db.databasePath === 'ocki.db' || db.databasePath.endsWith('/ocki.db');
+    const legacyRaw = shouldReadLegacyVersion ? await AsyncStorage.getItem(VERSION_KEY) : null;
     const parsed = raw != null ? parseInt(raw, 10) : 0;
+    const legacyParsed = legacyRaw != null ? parseInt(legacyRaw, 10) : 0;
     const stored = Number.isNaN(parsed) ? 0 : parsed;
-    await runMigrations(db, stored);
+    const legacyStored = Number.isNaN(legacyParsed) ? 0 : legacyParsed;
+    const storedVersion = stored > 0 ? stored : legacyStored;
+    await runMigrations(db, storedVersion);
     await seedNpcFeedIfEmpty(db);
-    await AsyncStorage.setItem(VERSION_KEY, String(CURRENT_SCHEMA_VERSION));
+    await AsyncStorage.setItem(versionKey, String(CURRENT_SCHEMA_VERSION));
   };
 
   await Promise.race([

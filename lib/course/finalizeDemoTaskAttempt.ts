@@ -14,7 +14,7 @@ import { insertResultCard } from '@/lib/db/resultCardRepository';
 import { completeAttempt } from '@/lib/db/taskAttemptRepository';
 import { toCalendarDay } from '@/lib/domain/calendar';
 import { listNewlyUnlockedRegions } from '@/lib/domain/regions';
-import { abilityRankSnapshot, rankStepValue } from '@/lib/domain/rankDisplay';
+import { rankXpStepValue, resolveRankXpSnapshot } from '@/lib/domain/rankXp';
 import { gradeFromQuality, resolveAttemptQuality } from '@/lib/domain/resultGrade';
 import type { UserProfileState } from '@/lib/stores/userStore.types';
 
@@ -27,6 +27,7 @@ export type FinalizeDemoTaskSummary = {
   quality: number;
   taskTitle: string;
   firstAchievementId: string | null;
+  rankXpGain: number;
   abilityGainTotal: number;
   abilityHighlights: { abilityKey: keyof UserProfileState['abilities']; gain: number }[];
   worldFeedbackAction:
@@ -53,35 +54,35 @@ const STRUCTURED_FEEDBACK: Record<
   }
 > = {
   task_main_lost_pet_basic: {
-    newsTitle: '今日速递：奥奇镇的小伙伴回家了',
-    newsBody: '你帮奥奇镇找回了走失宠物，公告栏附近的求助终于可以撤下来了。',
+    newsTitle: '今日新闻：奥奇城镇的小伙伴回家了',
+    newsBody: '你帮奥奇城镇找回了走失宠物，公告栏附近的求助终于可以撤下来了。',
     npcId: 'npc_yaya',
     npcName: '丫丫',
     message: '真的找到了！谢谢你先把线索理清，不然我们根本不会先去公告栏后面找。',
   },
   task_daily_farm_leaf_signal_sort: {
-    newsTitle: '今日速递：果园样本整理完成',
+    newsTitle: '今日新闻：果园样本整理完成',
     newsBody: '麦穗农场已经把第一批可用叶片样本分出来了，后续训练很快就能开始。',
     npcId: 'npc_ahe',
     npcName: '阿禾',
     message: '你上次帮我留下的那批清晰样本，这次真的能拿去训练果园小医生了。',
   },
   task_daily_forest_water_source_check: {
-    newsTitle: '今日速递：森林先锁定了采样点',
+    newsTitle: '今日新闻：森林先锁定了采样点',
     newsBody: '回声森林已经沿着你锁定的河段开始采样，后续检查会更快推进。',
     npcId: 'npc_guoguo',
     npcName: '果果',
     message: '我们已经照着你选的位置去采样了，终于不用在整条溪流里乱找啦。',
   },
   task_main_orchard_ai_doctor: {
-    newsTitle: '今日速递：果园小医生开始值班',
+    newsTitle: '今日新闻：果园小医生开始值班',
     newsBody: '训练完成后的识别助手已经能帮农场先做第一轮分类了。',
     npcId: 'npc_ahe',
     npcName: '阿禾',
     message: '今天真的靠它先分出了两批样本，果园终于没那么乱了。',
   },
   task_main_forest_water_ai_check: {
-    newsTitle: '今日速递：溪流体检结果出炉',
+    newsTitle: '今日新闻：溪流体检结果出炉',
     newsBody: '新的初步检查助手已经能把更可疑的水样先标出来，森林巡查轻松多了。',
     npcId: 'npc_guoguo',
     npcName: '果果',
@@ -135,11 +136,11 @@ export async function finalizeDemoTaskAttempt({
 
   const latest = getUserState();
   const previousCompletedTaskCount = Math.max(0, completion.lifetimeTaskCompletes - 1);
-  const achievedRank = abilityRankSnapshot(latest.abilities, rank);
+  const achievedRank = resolveRankXpSnapshot(latest.rankXpTotal, rank);
   const newly = await syncAchievementUnlocksByMetrics(db, {
     totalTasks: completion.lifetimeTaskCompletes,
     regionTaskCounts: latest.regionTaskCounts,
-    rankStep: rankStepValue(achievedRank, rank),
+    rankStep: rankXpStepValue(achievedRank),
     loginDays: latest.loginDays,
     streakDays: completion.streakAfter,
     sixAbilitiesTotal:
@@ -187,7 +188,7 @@ export async function finalizeDemoTaskAttempt({
       news_id: `news_highlight_${task.task_id}_${Date.now()}`,
       category: 'player_highlight',
       title: `今日高光：你完成了「${task.title}」`,
-      body: `本次委托评级 ${grade}，火花 ${quality.toFixed(2)}，累计获得 ${completion.gemDelta + completion.streakMilestoneGemDelta} 晶币。`,
+      body: `本次委托评级 ${grade}，火花 ${quality.toFixed(2)}。成果卡和六力成长已经记录下来。`,
       task_id: task.task_id,
       region_id: task.region_id,
       created_at: new Date().toISOString(),
@@ -268,7 +269,7 @@ export async function finalizeDemoTaskAttempt({
       await insertNewsFeedItem(db, {
         news_id: `news_region_unlock_${region.region_id}_${Date.now()}`,
         category: 'region_unlock',
-        title: `今日速递：${region.short_name ?? region.name} 已开放`,
+        title: `今日新闻：${region.short_name ?? region.name} 已开放`,
         body: `${region.name} 现在已经开放了。新的委托和地图动线会逐步接入这里。`,
         region_id: region.region_id,
         created_at: createdAt,
@@ -310,6 +311,7 @@ export async function finalizeDemoTaskAttempt({
       gems: completion.gemDelta + completion.streakMilestoneGemDelta,
       bonus_gems: completion.streakMilestoneGemDelta,
       ability_gain_total: completion.abilityGainTotal ?? 0,
+      rank_xp_gain: completion.rankXpGain,
       ability_highlights_json: JSON.stringify(
         (completion.highlightAbilityKeys ?? [])
           .map((abilityKey) => ({
@@ -338,6 +340,7 @@ export async function finalizeDemoTaskAttempt({
     quality: Math.round(quality * 100) / 100,
     taskTitle: task.title,
     firstAchievementId: newly[0]?.id ?? null,
+    rankXpGain: completion.rankXpGain,
     abilityGainTotal: completion.abilityGainTotal ?? 0,
     abilityHighlights: (completion.highlightAbilityKeys ?? [])
       .map((abilityKey) => ({

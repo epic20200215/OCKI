@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { openDatabaseAsync } from 'expo-sqlite';
 
+import { getOckiDatabaseName } from '@/lib/db/databaseName';
 import { seedNpcFeedIfEmpty } from '@/lib/db/seedContent';
 
-const DB_NAME = 'ocki.db';
 const RESET_TABLES = [
   'task_attempts',
   'task_rail_slots',
@@ -30,7 +30,7 @@ const STORAGE_KEYS = [
 ] as const;
 
 export async function resetLocalAppData(): Promise<void> {
-  const db = await openDatabaseAsync(DB_NAME);
+  const db = await openDatabaseAsync(getOckiDatabaseName());
   const resetSql = [
     ...RESET_TABLES.map((table) => `DELETE FROM ${table};`),
     `DELETE FROM sqlite_sequence WHERE name = 'streak_repairs';`,

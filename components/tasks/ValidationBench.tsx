@@ -15,31 +15,35 @@ export function ValidationBench({
   const { t } = useTranslation();
   return (
     <View style={styles.wrap}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t('taskWidgets.validation_title')}</Text>
-        <Text style={styles.headerBody}>{t('taskWidgets.validation_body')}</Text>
+      <View style={styles.briefRow}>
+        <Ionicons name="scan-outline" size={17} color={OckiTheme.color.outlineStrong} />
+        <Text style={styles.briefText} numberOfLines={2}>
+          {t('taskWidgets.validation_body')}
+        </Text>
       </View>
-      {options.map((option, index) => (
+      {options.slice(0, 3).map((option, index) => (
         <Pressable
           key={option.id}
-          style={[styles.card, index === 0 ? styles.cardWarm : styles.cardBlue]}
+          style={[styles.choiceBar, index === 0 && styles.choiceBarPriority]}
           onPress={() => onSelect(option.id)}>
-          <View style={styles.cardTopRow}>
-            <View style={styles.iconWrap}>
-              <Ionicons
-                name={index === 0 ? 'search-outline' : 'flask-outline'}
-                size={18}
-                color={OckiTheme.color.outlineStrong}
-              />
-            </View>
+          <View style={[styles.choiceIcon, index === 0 && styles.choiceIconPriority]}>
+            <Ionicons
+              name={index === 0 ? 'search-outline' : 'flask-outline'}
+              size={17}
+              color={OckiTheme.color.outlineStrong}
+            />
+          </View>
+          <View style={styles.choiceTextWrap}>
             <Text style={styles.kicker}>
               {index === 0
                 ? t('taskWidgets.validation_priority')
                 : t('taskWidgets.validation_candidate')}
             </Text>
+            <Text style={styles.title} numberOfLines={2}>
+              {option.label}
+            </Text>
           </View>
-          <Text style={styles.title}>{option.label}</Text>
-          <Text style={styles.cta}>{t('taskWidgets.validation_cta')}</Text>
+          <Ionicons name="chevron-forward" size={22} color={OckiTheme.color.outlineStrong} />
         </Pressable>
       ))}
     </View>
@@ -48,71 +52,69 @@ export function ValidationBench({
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 10,
-  },
-  header: {
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#F2EEFF',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 4,
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  headerBody: {
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  card: {
-    borderRadius: 24,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
     gap: 8,
   },
-  cardWarm: {
-    backgroundColor: '#FFF0AE',
-  },
-  cardBlue: {
-    backgroundColor: '#CFEFFF',
-  },
-  cardTopRow: {
+  briefRow: {
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  iconWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 2,
     borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F2EEFF',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  briefText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  choiceBar: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 18,
+    borderWidth: 3,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFFDF8',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  choiceBarPriority: {
+    backgroundColor: '#FFF1A7',
+  },
+  choiceIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#EAF5FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  choiceIconPriority: {
+    backgroundColor: '#8EDFA8',
+  },
+  choiceTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
   kicker: {
-    fontSize: 12,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '900',
     color: OckiTheme.color.moodAiAccent,
   },
   title: {
-    fontSize: 17,
-    lineHeight: 23,
+    fontSize: 14,
+    lineHeight: 18,
     fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  cta: {
-    fontSize: 13,
-    fontWeight: '800',
     color: OckiTheme.color.outlineStrong,
   },
 });

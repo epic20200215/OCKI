@@ -3,6 +3,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StyleSheet, View } from 'react-native';
 
 import { initDatabase } from '@/lib/db/database';
+import { getOckiDatabaseName } from '@/lib/db/databaseName';
 
 const BG = '#652fe7';
 
@@ -15,7 +16,7 @@ export default function DbLayout() {
   return (
     <View style={styles.root}>
       <SQLiteProvider
-        databaseName="ocki.db"
+        databaseName={getOckiDatabaseName()}
         onInit={initDatabase}
         useSuspense={false}
         onError={(e) => {

@@ -1,24 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSQLiteContext } from 'expo-sqlite';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { OckiCard } from '@/components/ui/OckiCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
+import { SubPageHeader } from '@/components/ui/SubPageHeader';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiEvent } from '@/lib/audio/uiEvents';
-import { playUiTap } from '@/lib/audio/uiFeedback';
 import { ConfigManager } from '@/lib/config/configManager';
 import {
   listLatestNewsFeedItems,
   type NewsFeedItem,
 } from '@/lib/db/newsFeedRepository';
-import { buildWorldMapRows } from '@/lib/world/worldMapRows';
-
 import { useUserStore } from '@/lib/stores/userStore';
+import { buildWorldMapRows } from '@/lib/world/worldMapRows';
 
 export default function WorldMapScreen() {
   const router = useRouter();
@@ -72,42 +71,9 @@ export default function WorldMapScreen() {
     [latestNews, lifetimeTaskCompletes, newlyUnlockedRegionIds, regions, taskRailSlots]
   );
 
-  const unlockedCount = rows.filter((item) => item.unlocked).length;
-  const activeTaskCount = rows.reduce((sum, item) => sum + item.activeTaskCount, 0);
-  const freshUnlockCount = rows.filter((item) => item.isFreshUnlock).length;
-
   return (
     <ScreenScaffold scroll>
-      <View style={styles.headerRow}>
-        <Pressable
-          style={styles.backBtn}
-          onPressIn={() => void playUiTap()}
-          onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={20} color={OckiTheme.color.outlineStrong} />
-          <Text style={styles.backText}>{t('worldMap.back')}</Text>
-        </Pressable>
-      </View>
-
-      <OckiCard tone="yellow" style={styles.heroCard}>
-        <Text style={styles.heroBadge}>{t('worldMap.hero_badge')}</Text>
-        <Text style={styles.title}>{t('worldMap.title')}</Text>
-        <Text style={styles.hint}>{t('worldMap.hero_body')}</Text>
-        <View style={styles.heroPillRow}>
-          <View style={styles.heroPill}>
-            <Text style={styles.heroPillText}>{t('worldMap.hero_unlocked', { count: unlockedCount })}</Text>
-          </View>
-          <View style={styles.heroPill}>
-            <Text style={styles.heroPillText}>{t('worldMap.hero_tasks', { count: activeTaskCount })}</Text>
-          </View>
-          <View style={styles.heroPill}>
-            <Text style={styles.heroPillText}>
-              {freshUnlockCount > 0
-                ? t('worldMap.hero_fresh', { count: freshUnlockCount })
-                : t('worldMap.hero_stable')}
-            </Text>
-          </View>
-        </View>
-      </OckiCard>
+      <SubPageHeader reserveTitleSpace />
 
       <View style={styles.stack}>
         {rows.map((item, index) => {
@@ -137,9 +103,9 @@ export default function WorldMapScreen() {
                   count: item.activeTaskCount,
                   title: item.spotlightTaskTitle,
                 })
-              : item.latestNewsBody ?? t('worldMap.body_unlocked_fallback')
+              : t('worldMap.body_unlocked_fallback')
             : item.isCurrentUnlock
-              ? t('worldMap.body_unlocking', { required: item.required })
+              ? null
               : t('worldMap.body_locked', { required: item.required });
 
           return (
@@ -188,7 +154,9 @@ export default function WorldMapScreen() {
               <View style={styles.metaRow}>
                 <View style={styles.metaPill}>
                   <Ionicons name="navigate-outline" size={12} color={OckiTheme.color.outlineStrong} />
-                  <Text style={styles.metaPillText}>{t('worldMap.hero_tasks', { count: item.activeTaskCount })}</Text>
+                  <Text style={styles.metaPillText}>
+                    {t('worldMap.hero_tasks', { count: item.activeTaskCount })}
+                  </Text>
                 </View>
                 {item.latestNewsTitle ? (
                   <View style={styles.metaPill}>
@@ -219,7 +187,7 @@ export default function WorldMapScreen() {
                 </>
               ) : null}
 
-              <Text style={styles.unlockText}>{body}</Text>
+              {body ? <Text style={styles.unlockText}>{body}</Text> : null}
 
               {action && item.action ? (
                 <PrimaryButton
@@ -227,6 +195,8 @@ export default function WorldMapScreen() {
                   onPress={action}
                   tone={item.unlocked ? 'primary' : 'outline'}
                 />
+              ) : item.unlocked ? (
+                <PrimaryButton title="无委托任务" disabled tone="outline" />
               ) : null}
             </OckiCard>
           );
@@ -237,65 +207,6 @@ export default function WorldMapScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerRow: {
-    marginBottom: 8,
-  },
-  backBtn: {
-    alignSelf: 'flex-start',
-    minHeight: 42,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  backText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  heroCard: {
-    marginBottom: 14,
-    gap: 10,
-  },
-  heroBadge: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: OckiTheme.color.moodAiAccent,
-  },
-  title: {
-    fontSize: 34,
-    lineHeight: 38,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  hint: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: OckiTheme.color.textSecondary,
-    fontWeight: '700',
-  },
-  heroPillRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  heroPill: {
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  heroPillText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
   stack: {
     gap: 12,
     paddingBottom: 12,

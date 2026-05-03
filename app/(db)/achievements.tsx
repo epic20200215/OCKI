@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { OckiCard } from '@/components/ui/OckiCard';
 import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
+import { SecondBatchIcon } from '@/components/ui/SecondBatchIcon';
 import { SubPageHeader } from '@/components/ui/SubPageHeader';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
@@ -94,7 +95,7 @@ export default function AchievementsScreen() {
                 <>
                   <View style={styles.cardTopRow}>
                     <View style={styles.cardIconWrap}>
-                      <Text style={styles.cardIconEmoji}>{achievement.icon}</Text>
+                      <SecondBatchIcon id={achievement.iconId} size={28} />
                     </View>
                     <View style={styles.cardMeta}>
                       <Text style={styles.cardTitle}>{t(achievement.titleKey as never)}</Text>
@@ -232,7 +233,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardIconEmoji: { fontSize: 20 },
   cardMeta: {
     flex: 1,
   },

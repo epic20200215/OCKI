@@ -6,7 +6,6 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CompletedTaskCard } from '@/components/tasks/CompletedTaskCard';
 import { TaskPackCard } from '@/components/tasks/TaskPackCard';
-import { OckiCard } from '@/components/ui/OckiCard';
 import { OckiInlineStateCard } from '@/components/ui/OckiInlineStateCard';
 import { TabScreenScaffold } from '@/components/ui/TabScreenScaffold';
 

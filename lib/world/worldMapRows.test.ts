@@ -8,8 +8,8 @@ describe('buildWorldMapRows', () => {
       regions: [
         {
           region_id: 'region_town_ocki',
-          name: '好奇镇',
-          short_name: '好奇镇',
+          name: '奥奇城镇',
+          short_name: '奥奇城镇',
           unlock_completed_tasks: 0,
           default_open: true,
           order: 1,
@@ -51,7 +51,7 @@ describe('buildWorldMapRows', () => {
 
     expect(rows[0]).toMatchObject({
       regionId: 'region_town_ocki',
-      regionName: '好奇镇',
+      regionName: '奥奇城镇',
       unlocked: true,
       isFreshUnlock: true,
       activeTaskCount: 1,
@@ -66,8 +66,9 @@ describe('buildWorldMapRows', () => {
       unlocked: false,
       isCurrentUnlock: true,
       action: {
-        kind: 'route',
-        pathname: '/tasks',
+        kind: 'task',
+        taskId: 'task_main_lost_pet_basic',
+        role: 'main',
       },
     });
   });

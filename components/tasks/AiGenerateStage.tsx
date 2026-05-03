@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { SceneAttention, ScenePanelEntrance, SceneStackItemEntrance } from '@/components/tasks/TaskSceneMotion';
-import { OckiTheme, sketchCardShadow } from '@/constants/OckiTheme';
+import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiEvent } from '@/lib/audio/uiEvents';
 import type { AiGeneratePresentation } from '@/lib/course/types';
 
@@ -82,116 +82,88 @@ export function AiGenerateStage({
   }, [resultBody]);
 
   const previewText = resultBody?.trim()
-    ? resultBody.trim().slice(0, 84)
+    ? resultBody.trim().slice(0, 72)
     : t('taskWidgets.ai_output_fallback');
+  const visibleSourceChips = sourceChips.slice(0, 2);
+  const activeStage = stages[activeStageIndex] ?? stages[0];
 
   return (
     <ScenePanelEntrance triggerKey={triggerKey}>
       <View style={styles.wrap}>
-      <SceneStackItemEntrance triggerKey={triggerKey}>
-        <View style={styles.header}>
-        <View style={styles.headerBadge}>
-          <Ionicons name="sparkles-outline" size={16} color={OckiTheme.color.outlineStrong} />
-          <Text style={styles.headerBadgeText}>{t('taskWidgets.ai_workbench_badge')}</Text>
-        </View>
-        <Text style={styles.title}>{presentation?.tool_name ?? t('taskWidgets.ai_workbench_title')}</Text>
-        <Text style={styles.body}>
-          {presentation?.tool_summary ?? t('taskWidgets.ai_workbench_body')}
-        </Text>
-        </View>
-      </SceneStackItemEntrance>
-
-      <View style={styles.workbench}>
-        <SceneStackItemEntrance delayMs={70} triggerKey={triggerKey}>
-          <View style={styles.flowColumn}>
-          <Text style={styles.columnLabel}>{t('taskWidgets.ai_input_title')}</Text>
-          <View style={styles.inputTray}>
-            {sourceChips.length ? (
-              sourceChips.map((chip) => (
+        <SceneStackItemEntrance triggerKey={triggerKey}>
+          <View style={styles.sourceTray}>
+            <Ionicons name="albums-outline" size={17} color={OckiTheme.color.outlineStrong} />
+            <Text style={styles.sourceTitle}>已放入</Text>
+            {visibleSourceChips.length ? (
+              visibleSourceChips.map((chip) => (
                 <View key={chip.id} style={styles.inputChip}>
-                  <Ionicons name="albums-outline" size={14} color={OckiTheme.color.outlineStrong} />
-                  <Text style={styles.inputChipText}>{chip.label}</Text>
+                  <Text style={styles.inputChipText} numberOfLines={1}>
+                    {chip.label}
+                  </Text>
                 </View>
               ))
             ) : (
               <Text style={styles.emptyHint}>{t('taskWidgets.ai_input_empty')}</Text>
             )}
-          </View>
+            {sourceChips.length > visibleSourceChips.length ? (
+              <Text style={styles.moreInputText}>+{sourceChips.length - visibleSourceChips.length}</Text>
+            ) : null}
           </View>
         </SceneStackItemEntrance>
 
-        <SceneStackItemEntrance delayMs={130} triggerKey={triggerKey}>
-          <View style={styles.coreColumn}>
-          <Text style={styles.columnLabel}>{t('taskWidgets.ai_core_title')}</Text>
-          <SceneAttention active={pending}>
-            <View style={styles.coreOrb}>
-              <View style={[styles.corePulse, pending ? styles.corePulseActive : null]} />
-              <Ionicons
-                name={pending ? 'git-network-outline' : resultBody ? 'checkmark-done-outline' : 'build-outline'}
-                size={28}
-                color={OckiTheme.color.outlineStrong}
-              />
-            </View>
-          </SceneAttention>
-          <View style={styles.stageRail}>
-            {stages.map((stage, index) => {
-              const state = resultBody
-                ? index < stages.length
-                : pending
-                  ? index < activeStageIndex
-                    ? 'done'
-                    : index === activeStageIndex
-                      ? 'active'
-                      : 'idle'
-                  : 'idle';
-              return (
-                <SceneStackItemEntrance
-                  key={stage.id}
-                  delayMs={170 + Math.min(index * 55, 160)}
-                  triggerKey={triggerKey}>
-                  <View style={styles.stageRow}>
+        <SceneStackItemEntrance delayMs={80} triggerKey={triggerKey}>
+          <View style={styles.corePanel}>
+            <SceneAttention active={pending}>
+              <View style={[styles.coreIcon, resultBody && styles.coreIconDone]}>
+                <Ionicons
+                  name={pending ? 'git-network-outline' : resultBody ? 'checkmark-done-outline' : 'build-outline'}
+                  size={24}
+                  color={OckiTheme.color.outlineStrong}
+                />
+              </View>
+            </SceneAttention>
+            <View style={styles.coreTextWrap}>
+              <Text style={styles.coreTitle} numberOfLines={1}>
+                {presentation?.tool_name ?? t('taskWidgets.ai_workbench_title')}
+              </Text>
+              <Text style={styles.coreBody} numberOfLines={1}>
+                {resultBody ? t('taskWidgets.ai_output_label') : pending ? activeStage?.label : presentation?.tool_summary ?? t('taskWidgets.ai_workbench_body')}
+              </Text>
+              <View style={styles.stageDots}>
+                {stages.map((stage, index) => (
                   <View
+                    key={stage.id}
                     style={[
                       styles.stageDot,
-                      state === 'done' ? styles.stageDotDone : null,
-                      state === 'active' ? styles.stageDotActive : null,
+                      (resultBody || (pending && index <= activeStageIndex)) && styles.stageDotOn,
                     ]}
                   />
-                  <View style={styles.stageTextWrap}>
-                    <Text style={styles.stageLabel}>{stage.label}</Text>
-                    {stage.description ? <Text style={styles.stageDetail}>{stage.description}</Text> : null}
-                  </View>
-                </View>
-                </SceneStackItemEntrance>
-              );
-            })}
-          </View>
+                ))}
+              </View>
+            </View>
           </View>
         </SceneStackItemEntrance>
 
-        <SceneStackItemEntrance delayMs={220} triggerKey={resultBody ? triggerKey + 999 : triggerKey}>
-          <View style={styles.flowColumn}>
-          <Text style={styles.columnLabel}>{t('taskWidgets.ai_output_title')}</Text>
-          <View style={styles.outputCard}>
-            <Text style={styles.outputLabel}>
-              {presentation?.output_label ?? t('taskWidgets.ai_output_label')}
+        {resultBody ? (
+          <SceneStackItemEntrance delayMs={120} triggerKey={triggerKey + 999}>
+            <View style={styles.outputCard}>
+              <Text style={styles.outputBody} numberOfLines={2}>
+                {previewText}
+              </Text>
+            </View>
+          </SceneStackItemEntrance>
+        ) : null}
+
+        <SceneStackItemEntrance delayMs={160} triggerKey={triggerKey}>
+          <Pressable
+            style={[styles.cta, pending ? styles.ctaMuted : resultBody ? styles.ctaReady : null]}
+            disabled={pending}
+            onPress={resultBody ? onContinue : onGenerate}>
+            <Text style={styles.ctaText}>
+              {resultBody ? t('taskWidgets.ai_continue_to_quality') : t('taskWidgets.ai_start_generation')}
             </Text>
-            <Text style={styles.outputBody}>{previewText}</Text>
-          </View>
-          </View>
+          </Pressable>
         </SceneStackItemEntrance>
-      </View>
-
-      <SceneStackItemEntrance delayMs={260} triggerKey={triggerKey}>
-        <Pressable
-          style={[styles.cta, pending ? styles.ctaMuted : resultBody ? styles.ctaReady : null]}
-          disabled={pending}
-          onPress={resultBody ? onContinue : onGenerate}>
-          <Text style={styles.ctaText}>
-            {resultBody ? t('taskWidgets.ai_continue_to_quality') : t('taskWidgets.ai_start_generation')}
-          </Text>
-        </Pressable>
-      </SceneStackItemEntrance>
       </View>
     </ScenePanelEntrance>
   );
@@ -199,175 +171,122 @@ export function AiGenerateStage({
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 14,
-  },
-  header: {
     gap: 8,
   },
-  headerBadge: {
-    alignSelf: 'flex-start',
+  sourceTray: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 7,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFF1A7',
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+    overflow: 'hidden',
+  },
+  sourceTitle: {
+    fontSize: 12,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  inputChip: {
+    maxWidth: 84,
     borderRadius: 999,
     borderWidth: 2,
     borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#F8F1FF',
-  },
-  headerBadgeText: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  title: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  body: {
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '700',
-    color: OckiTheme.color.textSecondary,
-  },
-  workbench: {
-    borderRadius: 28,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#EEF3FF',
-    padding: 14,
-    gap: 14,
-    ...sketchCardShadow,
-  },
-  flowColumn: {
-    gap: 8,
-  },
-  columnLabel: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: OckiTheme.color.moodAiAccent,
-  },
-  inputTray: {
-    minHeight: 86,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
     backgroundColor: '#FFFFFF',
-    padding: 10,
-    gap: 8,
-  },
-  inputChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFF7D6',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
   inputChipText: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: OckiTheme.color.outlineStrong,
+  },
+  emptyHint: {
     flex: 1,
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '800',
-    color: OckiTheme.color.outlineStrong,
-  },
-  emptyHint: {
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '700',
     color: OckiTheme.color.textSecondary,
   },
-  coreColumn: {
-    gap: 10,
+  moreInputText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '900',
+    color: OckiTheme.color.textSecondary,
   },
-  coreOrb: {
-    alignSelf: 'center',
-    width: 92,
-    height: 92,
-    borderRadius: 46,
+  corePanel: {
+    minHeight: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#EEF3FF',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  coreIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 3,
     borderColor: OckiTheme.color.outlineStrong,
     backgroundColor: '#D9E8FF',
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  corePulse: {
-    position: 'absolute',
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#FFFFFF',
-    opacity: 0.3,
+  coreIconDone: {
+    backgroundColor: '#8EDFA8',
   },
-  corePulseActive: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    opacity: 0.7,
-  },
-  stageRail: {
-    gap: 8,
-  },
-  stageRow: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'flex-start',
-  },
-  stageDot: {
-    marginTop: 4,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
-  },
-  stageDotDone: {
-    backgroundColor: OckiTheme.color.positive,
-  },
-  stageDotActive: {
-    backgroundColor: OckiTheme.color.surfaceYellow,
-  },
-  stageTextWrap: {
+  coreTextWrap: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
-  stageLabel: {
-    fontSize: 13,
+  coreTitle: {
+    fontSize: 15,
+    lineHeight: 18,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
   },
-  stageDetail: {
-    fontSize: 11,
-    lineHeight: 16,
-    fontWeight: '700',
+  coreBody: {
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '800',
     color: OckiTheme.color.textSecondary,
   },
+  stageDots: {
+    flexDirection: 'row',
+    gap: 5,
+  },
+  stageDot: {
+    width: 18,
+    height: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: OckiTheme.color.outlineStrong,
+    backgroundColor: '#FFFFFF',
+  },
+  stageDotOn: {
+    backgroundColor: '#FFC222',
+  },
   outputCard: {
-    minHeight: 96,
-    borderRadius: 20,
+    minHeight: 50,
+    borderRadius: 16,
     borderWidth: 2,
     borderColor: OckiTheme.color.outlineStrong,
     backgroundColor: '#FFFDF8',
-    padding: 12,
-    gap: 6,
-  },
-  outputLabel: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: OckiTheme.color.moodAiAccent,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   outputBody: {
     fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '800',
+    lineHeight: 18,
+    fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
   },
   cta: {

@@ -1,3 +1,5 @@
+import type { SquareMessageIconId } from '@/components/ui/SecondBatchIcon';
+
 export type SquareMockUser = {
   id: string;
   nickname: string;
@@ -9,7 +11,7 @@ export type SquareMockUser = {
 
 export type SquareMessageTemplate = {
   id: string;
-  iconEmoji: string;
+  iconId: SquareMessageIconId;
   zh: string;
   en: string;
 };
@@ -33,15 +35,15 @@ export const SQUARE_MOCK_USERS: SquareMockUser[] = [
   { id: 'u_rocket_mint', nickname: 'Rocket_Mint', avatarEmoji: '🚀', avatarColor: '#C4E9FF', rankNameKey: 'rank_navigator', starCount: 1 },
   { id: 'u_cloud_spark', nickname: 'Cloud_Spark', avatarEmoji: '☁️', avatarColor: '#D8DCFF', rankNameKey: 'rank_analyst', starCount: 4 },
   { id: 'u_shell_guard', nickname: 'Shell_Guard', avatarEmoji: '🐚', avatarColor: '#FFE0C5', rankNameKey: 'rank_inventor', starCount: 2 },
-  { id: 'u_mayor_kid', nickname: '小市长_必', avatarEmoji: '🧑‍✈️', avatarColor: '#C8F19D', rankNameKey: 'rank_investigator', starCount: 4 },
+  { id: 'u_mayor_kid', nickname: '小市长_必达', avatarEmoji: '🧑‍✈️', avatarColor: '#C8F19D', rankNameKey: 'rank_investigator', starCount: 4 },
   { id: 'u_octi_fan', nickname: 'Octi_Fan', avatarEmoji: '🐙', avatarColor: '#A8E9D6', rankNameKey: 'rank_apprentice', starCount: 2 },
 ];
 
 export const SQUARE_MESSAGE_TEMPLATES: SquareMessageTemplate[] = [
-  { id: 'rank_up', iconEmoji: '🏆', zh: '完成段位进化，晋升到 {rank}！', en: 'Rank evolved to {rank}!' },
-  { id: 'star_up', iconEmoji: '⭐', zh: '星级进化 +{star}，节奏稳住了！', en: 'Star level +{star}.' },
-  { id: 'achievement', iconEmoji: '🏅', zh: '解锁成就「{achievement}」！', en: 'Unlocked achievement: {achievement}.' },
-  { id: 'event_done', iconEmoji: '🎯', zh: '完成活动「{event}」，拿下关键进度。', en: 'Finished event: {event}.' },
+  { id: 'rank_up', iconId: 'square_rank_up', zh: '完成段位进化，晋升到 {rank}！', en: 'Rank evolved to {rank}!' },
+  { id: 'star_up', iconId: 'square_star_up', zh: '星级进化 +{star}，节奏稳住了！', en: 'Star level +{star}.' },
+  { id: 'achievement', iconId: 'square_achievement', zh: '解锁成就「{achievement}」！', en: 'Unlocked achievement: {achievement}.' },
+  { id: 'event_done', iconId: 'square_event_done', zh: '完成活动「{event}」，拿下关键进度。', en: 'Finished event: {event}.' },
 ];
 
 export const SQUARE_MOCK_MESSAGES: SquareMockMessage[] = [
@@ -61,7 +63,7 @@ export const SQUARE_MESSAGE_PAYLOADS: Record<string, Record<string, string | num
   m_1: { star: 2 },
   m_2: { rank: '分析师' },
   m_3: { achievement: '节奏王者' },
-  m_4: { event: '周末探险' },
+  m_4: { event: '周末探索' },
   m_5: { star: 1 },
   m_6: { rank: '架构师' },
   m_7: { achievement: '海岸追风者' },

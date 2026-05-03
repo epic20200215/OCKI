@@ -41,7 +41,7 @@ const CATEGORY_META: Record<NewsFeedCategory, NewsCategoryMeta> = {
 };
 
 const FALLBACK_META: NewsCategoryMeta = {
-  badge: '今日速递',
+  badge: '今日新闻',
   icon: 'newspaper-outline',
   tone: 'white',
   actionLabel: '查看详情',

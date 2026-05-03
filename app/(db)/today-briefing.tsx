@@ -32,7 +32,7 @@ export default function TodayBriefingScreen() {
   const [items, setItems] = useState<NewsFeedItem[]>([]);
 
   const refresh = useCallback(async () => {
-    const rows = await listLatestNewsFeedItems(db, 24);
+    const rows = await listLatestNewsFeedItems(db, 10);
     setItems(rows);
     const unreadRows = rows.filter((item) => !item.read_at);
     if (unreadRows.length > 0) {
@@ -64,7 +64,7 @@ export default function TodayBriefingScreen() {
         return;
       }
       if (item.category === 'task_feedback') {
-        router.push('/communications' as never);
+        router.push('/(db)/(tabs)' as never);
         return;
       }
       if (item.category === 'achievement_unlock') {
@@ -81,7 +81,7 @@ export default function TodayBriefingScreen() {
           return;
         }
       }
-      router.push('/tasks' as never);
+      router.push('/(db)/(tabs)' as never);
     },
     [db, router]
   );

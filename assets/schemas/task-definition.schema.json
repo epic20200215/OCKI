@@ -172,7 +172,16 @@
           "properties": {
             "mode": {
               "type": "string",
-              "enum": ["incoming_call", "voice_inbox", "photo_board", "broadcast"]
+              "enum": [
+                "incoming_call",
+                "voice_inbox",
+                "photo_board",
+                "broadcast",
+                "postcard",
+                "news_brief",
+                "polaroid_compare",
+                "sealed_letter"
+              ]
             },
             "title": { "type": "string" },
             "body": { "type": "string" },
@@ -250,6 +259,38 @@
         "asset_bundle": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "presentation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shell": {
+              "type": "string",
+              "enum": [
+                "rpg_dialogue",
+                "incoming_call",
+                "evidence_board",
+                "cleaning_table",
+                "label_board",
+                "strategy_table",
+                "ai_lab",
+                "quality_gate",
+                "validation_bench",
+                "result_scene"
+              ]
+            },
+            "scene_key": { "type": "string", "minLength": 1 },
+            "focus_npc_id": { "type": "string", "minLength": 1 },
+            "sfx_cue": { "type": "string", "minLength": 1 },
+            "motion_cue": {
+              "type": "string",
+              "enum": ["slide_in", "pop", "scan", "stamp", "celebrate"]
+            },
+            "cta_label": { "type": "string", "minLength": 1 },
+            "single_screen_hint": { "type": "string", "minLength": 1 },
+            "toolbench_key": { "type": "string", "minLength": 1 },
+            "cta_icon_key": { "type": "string", "minLength": 1 }
+          }
         },
         "next_step_id": { "type": "string", "minLength": 1 },
         "on_pass_step_id": { "type": "string", "minLength": 1 },

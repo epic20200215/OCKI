@@ -133,7 +133,7 @@ export default function NpcThreadScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenScaffold scroll={false}>
-        <SubPageHeader title={title} backTo="/communications" />
+        <SubPageHeader title={title} backTo="/(db)/(tabs)" />
 
         <OckiCard tone={bulletinThread ? 'yellow' : 'warm'} style={styles.headerCard}>
           <View style={styles.headerTopRow}>

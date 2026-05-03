@@ -4,7 +4,7 @@
       "topic_id": "topic_town_new_investigator_intro",
       "parent_topic_id": "parent_topic_town_investigator_path",
       "topic_name": "新调查官的委任",
-      "real_world_problem": "帮助新用户建立身份感并理解奥奇镇的世界入口",
+      "real_world_problem": "帮助新用户建立身份感并理解奥奇城镇的世界入口",
       "ai_core_mechanism": "轻量能力调研与信息判断",
       "recommended_regions": ["region_town_ocki"],
       "recommended_npc_types": ["guide", "town_manager"],

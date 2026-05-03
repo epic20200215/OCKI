@@ -4,6 +4,10 @@ export const GENERATED_NPC_PROFILES = {
   'npc_ahe': {"displayName":"阿禾","role":"farm_keeper","region":"farm","generatedArtId":"npc-npc_ahe"},
   'npc_guoguo': {"displayName":"果果","role":"forest_scout","region":"forest","generatedArtId":"npc-npc_guoguo"},
   'npc_milo': {"displayName":"米洛","role":"town_administrator","region":"town","generatedArtId":"npc-npc_milo"},
+  'npc_ocki': {"displayName":"奥奇","role":"guide","region":"town","generatedArtId":"npc-npc_ocki"},
+  'npc_tuantuan': {"displayName":"团团","role":"visitor_receptionist","region":"town","generatedArtId":"npc-npc_tuantuan"},
+  'npc_maimai': {"displayName":"麦麦","role":"record_keeper","region":"farm","generatedArtId":"npc-npc_maimai"},
+  'npc_mumu': {"displayName":"木木","role":"echo_guardian","region":"forest","generatedArtId":"npc-npc_mumu"},
 } as const;
 
 export type GeneratedNpcId = keyof typeof GENERATED_NPC_PROFILES;

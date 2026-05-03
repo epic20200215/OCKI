@@ -158,7 +158,7 @@ export default function TaskPackDetailScreen() {
             body={t('taskPack.missing_body')}>
             <PrimaryButton
               title={t('taskPack.back')}
-              onPress={() => router.replace('/tasks' as never)}
+              onPress={() => router.replace('/(db)/(tabs)' as never)}
             />
           </OckiInlineStateCard>
         </ScreenScaffold>
@@ -170,7 +170,7 @@ export default function TaskPackDetailScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenScaffold scroll>
-        <SubPageHeader title={t(pack.titleKey as never)} backTo="/tasks" />
+        <SubPageHeader title={t(pack.titleKey as never)} backTo="/(db)/(tabs)" />
 
         <OckiCard tone={pack.tone} style={styles.heroCard}>
           <Text style={styles.heroBadge}>{t(pack.tagKey as never)}</Text>
