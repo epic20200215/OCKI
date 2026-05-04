@@ -13,19 +13,19 @@ type BoardUser = {
 };
 
 const BG = require('../../../assets/images/home/home-background.png');
-const HEADER = require('../../../assets/images/activity/activity-header-banner.png');
+const HEADER = require('../../../assets/images/activity/activity-header-banner-v2.png');
 const WEEK_TAB = require('../../../assets/images/activity/activity-tab-week-active.png');
 const MONTH_TAB = require('../../../assets/images/activity/activity-tab-month-idle.png');
-const PANEL = require('../../../assets/images/activity/leaderboard-panel.png');
-const PODIUM_GOLD = require('../../../assets/images/activity/podium-card-gold.png');
-const PODIUM_BLUE = require('../../../assets/images/activity/podium-card-blue.png');
-const PODIUM_ORANGE = require('../../../assets/images/activity/podium-card-orange.png');
-const BADGE_1 = require('../../../assets/images/activity/rank-badge-1.png');
-const BADGE_2 = require('../../../assets/images/activity/rank-badge-2.png');
-const BADGE_3 = require('../../../assets/images/activity/rank-badge-3.png');
-const ROW_HIGHLIGHT = require('../../../assets/images/activity/leaderboard-row-highlight.png');
-const SUMMARY_PANEL = require('../../../assets/images/activity/summary-panel.png');
-const REWARD_RIBBON = require('../../../assets/images/activity/reward-ribbon.png');
+const PANEL = require('../../../assets/images/activity/leaderboard-panel-v2.png');
+const PODIUM_GOLD = require('../../../assets/images/activity/podium-card-gold-v2.png');
+const PODIUM_BLUE = require('../../../assets/images/activity/podium-card-blue-v2.png');
+const PODIUM_ORANGE = require('../../../assets/images/activity/podium-card-orange-v2.png');
+const BADGE_1 = require('../../../assets/images/activity/rank-badge-1-v2.png');
+const BADGE_2 = require('../../../assets/images/activity/rank-badge-2-v2.png');
+const BADGE_3 = require('../../../assets/images/activity/rank-badge-3-v2.png');
+const ROW_HIGHLIGHT = require('../../../assets/images/activity/leaderboard-row-highlight-v2.png');
+const SUMMARY_PANEL = require('../../../assets/images/activity/summary-panel-v2.png');
+const REWARD_RIBBON = require('../../../assets/images/activity/reward-ribbon-v2.png');
 const GEM_ICON = require('../../../assets/images/home/icon-gem.png');
 const PLAYER_AVATAR = require('../../../assets/images/ocki-male.png');
 
@@ -95,10 +95,14 @@ function PodiumCard({
   tint: string;
 }) {
   return (
-    <ImageBackground source={source} resizeMode="stretch" style={[styles.podiumCard, tall && styles.podiumCardTall]}>
+    <ImageBackground
+      source={source}
+      resizeMode="contain"
+      style={[styles.podiumCard, tall && styles.podiumCardTall]}
+      accessibilityLabel={`第 ${rank} 名`}
+    >
       <Image source={badge} style={styles.rankBadge} resizeMode="contain" />
-      <Text style={styles.rankBadgeText}>{rank}</Text>
-      <Avatar size={tall ? 66 : 58} tint={tint} />
+      <Avatar size={tall ? 56 : 50} tint={tint} />
       <Text style={styles.podiumName} numberOfLines={1}>{row.name}</Text>
       <Text style={styles.podiumXp}><Text style={styles.podiumXpNumber}>{row.xp}</Text> 积分</Text>
       <View style={styles.rewardRibbon}>
@@ -171,7 +175,7 @@ export default function ActivityTab() {
       </View>
 
       <View style={[styles.content, compact && styles.contentCompact]}>
-        <Image source={HEADER} style={[styles.header, compact && styles.headerCompact]} resizeMode="stretch" />
+        <Image source={HEADER} style={[styles.header, compact && styles.headerCompact]} resizeMode="contain" />
 
         <View style={[styles.tabs, compact && styles.tabsCompact]}>
           <ImageBackground source={WEEK_TAB} resizeMode="stretch" style={styles.activityTab}>
@@ -270,32 +274,35 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 430,
     paddingHorizontal: 8,
-    paddingTop: 4,
+    paddingTop: 0,
     paddingBottom: 4,
   },
   contentCompact: {
     paddingTop: 0,
   },
   header: {
-    width: '96%',
-    height: 104,
-    marginTop: -2,
+    width: '100%',
+    height: 110,
+    marginTop: -4,
     zIndex: 3,
   },
   headerCompact: {
-    height: 92,
+    height: 104,
   },
   tabs: {
-    width: '89%',
-    height: 50,
+    width: '88%',
+    height: 48,
     flexDirection: 'row',
-    marginTop: -7,
+    marginTop: -18,
     zIndex: 4,
   },
   tabsCompact: {
     height: 44,
-    marginTop: -9,
+    marginTop: -18,
   },
   activityTab: {
     flex: 1,
@@ -336,18 +343,18 @@ const styles = StyleSheet.create({
   },
   panel: {
     flex: 1,
-    width: '94%',
-    marginTop: -8,
-    paddingHorizontal: 13,
-    paddingTop: 20,
-    paddingBottom: 13,
+    width: '92%',
+    marginTop: -7,
+    paddingHorizontal: 20,
+    paddingTop: 28,
+    paddingBottom: 16,
   },
   panelCompact: {
-    paddingTop: 16,
-    paddingBottom: 10,
+    paddingTop: 24,
+    paddingBottom: 13,
   },
   panelHeader: {
-    minHeight: 96,
+    height: 88,
     flexDirection: 'row',
     gap: 6,
   },
@@ -357,8 +364,8 @@ const styles = StyleSheet.create({
   },
   panelTitle: {
     color: '#2B1D15',
-    fontSize: 27,
-    lineHeight: 34,
+    fontSize: 25,
+    lineHeight: 31,
     fontWeight: '900',
   },
   panelTitleHot: {
@@ -401,16 +408,16 @@ const styles = StyleSheet.create({
     color: '#3D8B22',
   },
   panelSubtitle: {
-    marginTop: 9,
+    marginTop: 7,
     color: '#2C231F',
-    fontSize: 15,
-    lineHeight: 19,
+    fontSize: 14,
+    lineHeight: 17,
     fontWeight: '900',
   },
   countdownBox: {
-    marginTop: 12,
-    width: 132,
-    height: 39,
+    marginTop: 11,
+    width: 126,
+    height: 36,
     borderRadius: 13,
     borderWidth: 2,
     borderColor: '#D39A5A',
@@ -422,7 +429,7 @@ const styles = StyleSheet.create({
   },
   countdownText: {
     color: '#6B351B',
-    fontSize: 11,
+    fontSize: 10,
     lineHeight: 15,
     fontWeight: '900',
   },
@@ -451,36 +458,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'center',
-    gap: 6,
-    marginTop: 0,
+    gap: 0,
+    marginTop: 5,
   },
   podiumCompact: {
-    height: 174,
+    height: 184,
   },
   podiumCard: {
-    width: '30%',
-    height: 166,
+    width: '31%',
+    height: 174,
     alignItems: 'center',
-    paddingTop: 25,
+    paddingTop: 54,
   },
   podiumCardTall: {
-    height: 190,
+    height: 198,
     width: '32%',
-    paddingTop: 28,
+    paddingTop: 63,
   },
   rankBadge: {
     position: 'absolute',
-    top: -18,
-    width: 45,
-    height: 45,
-  },
-  rankBadgeText: {
-    position: 'absolute',
-    top: -6,
-    color: '#3B241A',
-    fontSize: 21,
-    lineHeight: 25,
-    fontWeight: '900',
+    top: 8,
+    width: 42,
+    height: 40,
   },
   avatarFrame: {
     borderWidth: 2,
@@ -494,10 +493,10 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   podiumName: {
-    marginTop: 6,
+    marginTop: 4,
     color: '#4A2F20',
-    fontSize: 13,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: '900',
   },
   podiumXp: {
@@ -508,13 +507,13 @@ const styles = StyleSheet.create({
   },
   podiumXpNumber: {
     color: '#D85A2B',
-    fontSize: 18,
+    fontSize: 17,
   },
   rewardRibbon: {
     position: 'absolute',
-    bottom: 10,
-    width: 78,
-    height: 27,
+    bottom: 15,
+    width: 76,
+    height: 25,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -537,14 +536,14 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   listPanel: {
-    flex: 1,
-    marginTop: 4,
+    height: 233,
+    marginTop: 2,
     borderRadius: 18,
     borderWidth: 2,
     borderColor: '#E2B46F',
     backgroundColor: '#FFF9EC',
     paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingVertical: 5,
     gap: 1,
   },
   rowWrap: {
@@ -591,7 +590,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   summaryPanel: {
-    height: 66,
+    height: 64,
     marginTop: 6,
     flexDirection: 'row',
     alignItems: 'center',
