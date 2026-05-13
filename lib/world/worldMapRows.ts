@@ -14,7 +14,7 @@ export type WorldMapRegionAction =
   | {
       kind: 'route';
       label: string;
-      pathname: '/today-briefing';
+      pathname: '/world-map';
     }
   | null;
 
@@ -71,7 +71,7 @@ export function buildWorldMapRows({
       action = {
         kind: 'route',
         label: '查看反馈',
-        pathname: '/today-briefing',
+        pathname: '/world-map',
       };
     }
 

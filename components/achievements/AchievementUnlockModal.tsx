@@ -9,6 +9,7 @@ import { playUiEvent } from '@/lib/audio/uiEvents';
 import { playUiTap } from '@/lib/audio/uiFeedback';
 import { ACHIEVEMENT_DEFS } from '@/lib/achievements/catalog';
 import { markAchievementModalSeen } from '@/lib/db/achievementRepository';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 
 type Props = {
@@ -68,8 +69,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sparkIcon: { marginBottom: 8 },
-  title: { fontSize: OckiTheme.fontSize.h2, fontWeight: '800', color: OckiTheme.color.textOnPlayful },
-  name: { marginTop: 12, fontSize: OckiTheme.fontSize.h3, fontWeight: '700', color: OckiTheme.color.moodAiAccent },
+  title: {
+    ...OckiFontStyles.fontStory,
+    fontSize: OckiTheme.fontSize.h2,
+    fontWeight: '800',
+    color: OckiTheme.color.textOnPlayful,
+  },
+  name: {
+    ...OckiFontStyles.fontTitle,
+    marginTop: 12,
+    fontSize: OckiTheme.fontSize.h3,
+    fontWeight: '700',
+    color: OckiTheme.color.moodAiAccent,
+  },
   desc: { marginTop: 8, fontSize: OckiTheme.fontSize.body, color: OckiTheme.color.textSecondary, textAlign: 'center' },
   btn: {
     marginTop: 20,
@@ -81,5 +93,10 @@ const styles = StyleSheet.create({
     minHeight: OckiTheme.touchTarget.minHeight,
     justifyContent: 'center',
   },
-  btnText: { color: '#fff', fontWeight: '700', fontSize: OckiTheme.fontSize.body },
+  btnText: {
+    ...OckiFontStyles.fontCartoon,
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: OckiTheme.fontSize.body,
+  },
 });

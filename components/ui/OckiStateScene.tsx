@@ -7,6 +7,7 @@ import { OckiCard } from '@/components/ui/OckiCard';
 import { ScreenScaffold } from '@/components/ui/ScreenScaffold';
 import { SubPageHeader } from '@/components/ui/SubPageHeader';
 import { OckiTheme } from '@/constants/OckiTheme';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 type Tone = 'white' | 'warm' | 'lavender' | 'mint' | 'blue' | 'yellow' | 'muted';
 
@@ -103,6 +104,7 @@ const styles = StyleSheet.create({
     height: 108,
   },
   badge: {
+    ...OckiFontStyles.fontCartoon,
     alignSelf: 'center',
     borderRadius: 999,
     paddingHorizontal: 12,
@@ -116,6 +118,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
+    ...OckiFontStyles.fontStory,
     fontSize: 30,
     lineHeight: 36,
     fontWeight: '900',

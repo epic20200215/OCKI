@@ -23,7 +23,8 @@ const BACKGROUND_SOURCE = path.join(SOURCE_ROOT, "source", "background.png");
 /**
  * `mode` rules:
  * - exact: resize directly to width/height.
- * - stretch-min: keep exact width/height minima, and never shrink below the current output asset.
+ * - contain-fixed: keep the exported canvas width/height fixed, but scale the artwork
+ *   proportionally inside that canvas to avoid distortion.
  * - contain-box: trim transparent edge first, then scale by aspect-fit inside the render box,
  *   with a small oversize ratio for crispness.
  */
@@ -43,7 +44,7 @@ const ASSET_JOBS = [
     outputName: "mission-scene-photo.png",
     width: 510,
     height: 516,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -52,7 +53,7 @@ const ASSET_JOBS = [
     outputName: "mission-reward-panel.png",
     width: 789,
     height: 192,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -61,7 +62,7 @@ const ASSET_JOBS = [
     outputName: "reward-shield.png",
     width: 138,
     height: 138,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -70,7 +71,7 @@ const ASSET_JOBS = [
     outputName: "reward-clock.png",
     width: 117,
     height: 117,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -79,7 +80,7 @@ const ASSET_JOBS = [
     outputName: "mission-start-button.png",
     width: 735,
     height: 216,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -88,7 +89,7 @@ const ASSET_JOBS = [
     outputName: "mission-title-underline.png",
     width: 780,
     height: 30,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -97,7 +98,7 @@ const ASSET_JOBS = [
     outputName: "mission-paper-stack.png",
     width: 1179,
     height: 1944,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -106,7 +107,7 @@ const ASSET_JOBS = [
     outputName: "mission-paper-front.png",
     width: 960,
     height: 1803,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -115,7 +116,7 @@ const ASSET_JOBS = [
     outputName: "mission-ribbon-main.png",
     width: 450,
     height: 135,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -124,7 +125,7 @@ const ASSET_JOBS = [
     outputName: "decor-paperclip.png",
     width: 129,
     height: 231,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -133,7 +134,7 @@ const ASSET_JOBS = [
     outputName: "decor-small-star.png",
     width: 72,
     height: 81,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -142,7 +143,7 @@ const ASSET_JOBS = [
     outputName: "mission-avatar-ring.png",
     width: 333,
     height: 333,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -151,7 +152,7 @@ const ASSET_JOBS = [
     outputName: "mission-publisher-card.png",
     width: 336,
     height: 165,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -160,7 +161,7 @@ const ASSET_JOBS = [
     outputName: "mission-region-tag.png",
     width: 429,
     height: 126,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -169,7 +170,7 @@ const ASSET_JOBS = [
     outputName: "top-bar-frame.png",
     width: 1098,
     height: 216,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -218,7 +219,7 @@ const ASSET_JOBS = [
     outputName: "tab-active-bg.png",
     width: 240,
     height: 264,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -227,7 +228,7 @@ const ASSET_JOBS = [
     outputName: "tabbar-bg.png",
     width: 1047,
     height: 267,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -236,7 +237,7 @@ const ASSET_JOBS = [
     outputName: "tab-activity.png",
     width: 150,
     height: 162,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -245,7 +246,7 @@ const ASSET_JOBS = [
     outputName: "tab-home.png",
     width: 150,
     height: 162,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -254,7 +255,7 @@ const ASSET_JOBS = [
     outputName: "tab-growth.png",
     width: 150,
     height: 150,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -263,7 +264,7 @@ const ASSET_JOBS = [
     outputName: "tab-creation.png",
     width: 150,
     height: 162,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -272,7 +273,7 @@ const ASSET_JOBS = [
     outputName: "tab-square.png",
     width: 150,
     height: 159,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -281,7 +282,7 @@ const ASSET_JOBS = [
     outputName: "deco-balloons.png",
     width: 204,
     height: 264,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -290,7 +291,7 @@ const ASSET_JOBS = [
     outputName: "deco-signpost.png",
     width: 234,
     height: 360,
-    mode: "exact",
+    mode: "contain-fixed",
   },
   {
     type: "slice",
@@ -299,7 +300,7 @@ const ASSET_JOBS = [
     outputName: "deco-grass.png",
     width: 375,
     height: 375,
-    mode: "exact",
+    mode: "contain-fixed",
   },
 ];
 
@@ -316,7 +317,7 @@ function rounded(value) {
 }
 
 async function createPreparedSource(sourcePath, mode) {
-  if (mode !== "contain-box") {
+  if (mode !== "contain-box" && mode !== "contain-fixed") {
     const meta = await sharp(sourcePath).metadata();
     return { input: sourcePath, meta };
   }
@@ -381,6 +382,23 @@ function resolveContainBoxSize(sourceMeta, job) {
   };
 }
 
+function resolveContainFixedSize(sourceMeta, targetWidth, targetHeight) {
+  const sourceAspect = sourceMeta.width / sourceMeta.height;
+  const targetAspect = targetWidth / targetHeight;
+
+  if (sourceAspect > targetAspect) {
+    return {
+      width: targetWidth,
+      height: rounded(targetWidth / sourceAspect),
+    };
+  }
+
+  return {
+    width: rounded(targetHeight * sourceAspect),
+    height: targetHeight,
+  };
+}
+
 async function resizeJob(job) {
   const sourcePath =
     job.type === "source" ? job.sourcePath : path.join(job.sourceRoot, job.sourceName);
@@ -390,20 +408,33 @@ async function resizeJob(job) {
   const sourceMeta = prepared.meta;
   const currentMeta = await readMetadata(outputPath);
 
-  let targetWidth = job.width;
-  let targetHeight = job.height;
-
-  if (job.mode === "stretch-min") {
-    if (currentMeta?.width) targetWidth = Math.max(targetWidth, currentMeta.width);
-    if (currentMeta?.height) targetHeight = Math.max(targetHeight, currentMeta.height);
-  }
-
   let pipeline = sharp(prepared.input);
-  let finalWidth = targetWidth;
-  let finalHeight = targetHeight;
+  let finalWidth = job.width;
+  let finalHeight = job.height;
 
-  if (job.mode === "exact" || job.mode === "stretch-min") {
-    pipeline = pipeline.resize(targetWidth, targetHeight, { fit: "fill" });
+  if (job.mode === "exact") {
+    pipeline = pipeline.resize(job.width, job.height, { fit: "fill" });
+  } else if (job.mode === "contain-fixed") {
+    const size = resolveContainFixedSize(sourceMeta, job.width, job.height);
+    const resized = await sharp(prepared.input)
+      .resize(size.width, size.height, { fit: "fill" })
+      .png()
+      .toBuffer();
+
+    pipeline = sharp({
+      create: {
+        width: job.width,
+        height: job.height,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    }).composite([
+      {
+        input: resized,
+        left: Math.floor((job.width - size.width) / 2),
+        top: Math.floor((job.height - size.height) / 2),
+      },
+    ]);
   } else if (job.mode === "contain-box") {
     const size = resolveContainBoxSize(sourceMeta, job);
     finalWidth = size.width;

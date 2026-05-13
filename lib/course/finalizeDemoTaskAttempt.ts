@@ -188,7 +188,7 @@ export async function finalizeDemoTaskAttempt({
       news_id: `news_highlight_${task.task_id}_${Date.now()}`,
       category: 'player_highlight',
       title: `今日高光：你完成了「${task.title}」`,
-      body: `本次委托评级 ${grade}，火花 ${quality.toFixed(2)}。成果卡和六力成长已经记录下来。`,
+      body: `本次委托评级 ${grade}，火花 ${quality.toFixed(2)}。成果卡和段位积分已经记录下来。`,
       task_id: task.task_id,
       region_id: task.region_id,
       created_at: new Date().toISOString(),

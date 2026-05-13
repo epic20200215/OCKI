@@ -63,13 +63,10 @@ describe('buildWorldMapRows', () => {
     });
     expect(rows[1]).toMatchObject({
       regionId: 'region_station_starloop',
-      unlocked: false,
-      isCurrentUnlock: true,
-      action: {
-        kind: 'task',
-        taskId: 'task_main_lost_pet_basic',
-        role: 'main',
-      },
+      unlocked: true,
+      isCurrentUnlock: false,
+      activeTaskCount: 0,
+      action: null,
     });
   });
 });

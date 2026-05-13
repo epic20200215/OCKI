@@ -21,6 +21,7 @@ import {
 } from '@/lib/db/achievementRepository';
 import { insertGemTransaction } from '@/lib/db/gemTransactionRepository';
 import { useUserStore } from '@/lib/stores/userStore';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 export default function AchievementUnlockScreen() {
   const { t } = useTranslation();
@@ -157,11 +158,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   badge: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.moodAiAccent,
   },
   headline: {
+    ...OckiFontStyles.fontStory,
     marginTop: 8,
     fontSize: 28,
     lineHeight: 34,
@@ -178,6 +181,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   rewardText: {
+    ...OckiFontStyles.fontCartoon,
     marginTop: 10,
     fontSize: 13,
     lineHeight: 18,
@@ -197,6 +201,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFCF85',
   },
   statePillText: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,

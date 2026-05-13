@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "task_id": "onboarding_intro_new_investigator",
+  "default_locale": "zh-Hans",
+  "supported_locales": [
+    "zh-Hans",
+    "en"
+  ],
+  "task": {
+    "title": {
+      "zh-Hans": "新调查官的委任",
+      "en": "新调查官的委任"
+    },
+    "type": "onboarding",
+    "type_label": {
+      "zh-Hans": "引导任务",
+      "en": "Onboarding Mission"
+    },
+    "region_id": "region_town_ocki",
+    "summary": {
+      "zh-Hans": "新调查官的委任",
+      "en": "新调查官的委任"
+    }
+  },
+  "participants": {
+    "npcs": [
+      {
+        "npc_id": "npc_ocki",
+        "display_name": {
+          "zh-Hans": "奥奇",
+          "en": "Ocki"
+        },
+        "role": "guide",
+        "avatar_asset_id": "npc_ocki.avatar"
+      },
+      {
+        "npc_id": "npc_milo",
+        "display_name": {
+          "zh-Hans": "米洛",
+          "en": "Milo"
+        },
+        "role": "guide",
+        "avatar_asset_id": "npc_milo.avatar"
+      },
+      {
+        "npc_id": "npc_tuantuan",
+        "display_name": {
+          "zh-Hans": "团团",
+          "en": "Tuantuan"
+        },
+        "role": "guide",
+        "avatar_asset_id": "npc_tuantuan.avatar"
+      }
+    ],
+    "user": {
+      "display_name_source": "profile.nickname"
+    }
+  },
+  "assets": [],
+  "steps": [
+    {
+      "step_id": "A01",
+      "step_index": 0,
+      "chapter_id": "chapter_01",
+      "title": {
+        "zh-Hans": "奥奇先来见你",
+        "en": "奥奇先来见你"
+      },
+      "instruction": {
+        "zh-Hans": "奥奇先介绍自己，告诉你之后会一直陪你一起处理委托。",
+        "en": "奥奇先介绍自己，告诉你之后会一直陪你一起处理委托。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "你好呀，我是奥奇。今天先不急着做题，我先陪你认识这里。",
+            "en": "你好呀，我是奥奇。今天先不急着做题，我先陪你认识这里。"
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "好，那我先跟着你看看，这里到底是个什么样的地方。",
+            "en": "好，那我先跟着你看看，这里到底是个什么样的地方。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "之后大家真的会来拜托你，所以第一眼先把地方和人认清楚，很重要。",
+            "en": "之后大家真的会来拜托你，所以第一眼先把地方和人认清楚，很重要。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "A02",
+      "step_index": 1,
+      "chapter_id": "chapter_02",
+      "title": {
+        "zh-Hans": "看看奥奇城镇",
+        "en": "看看奥奇城镇"
+      },
+      "instruction": {
+        "zh-Hans": "点出最能说明这里是奥奇世界中心城市的两个地方。",
+        "en": "点出最能说明这里是奥奇世界中心城市的两个地方。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "A03",
+      "step_index": 2,
+      "chapter_id": "chapter_03",
+      "title": {
+        "zh-Hans": "为什么需要新的调查官",
+        "en": "为什么需要新的调查官"
+      },
+      "instruction": {
+        "zh-Hans": "选一句最像你现在想法的话。",
+        "en": "选一句最像你现在想法的话。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_milo",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "奥奇城镇最近总有人带着半截线索来求助，我们最缺的不是更会喊的人，是愿意先把事情看清楚的人。",
+            "en": "奥奇城镇最近总有人带着半截线索来求助，我们最缺的不是更会喊的人，是愿意先把事情看清楚的人。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_tuantuan",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "别紧张呀，先看清楚，再决定怎么帮忙，就已经很厉害了。",
+            "en": "别紧张呀，先看清楚，再决定怎么帮忙，就已经很厉害了。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "A04",
+      "step_index": 3,
+      "chapter_id": "chapter_04",
+      "title": {
+        "zh-Hans": "哪条信息最重要",
+        "en": "哪条信息最重要"
+      },
+      "instruction": {
+        "zh-Hans": "第一次轻观察：现在最该先抓住哪类信息？",
+        "en": "第一次轻观察：现在最该先抓住哪类信息？"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "A05",
+      "step_index": 4,
+      "chapter_id": "chapter_05",
+      "title": {
+        "zh-Hans": "完成委任",
+        "en": "完成委任"
+      },
+      "instruction": {
+        "zh-Hans": "你已经抓住重要信息了。下一步将发放 C级探索许可证，并承接第一份正式委托。",
+        "en": "你已经抓住重要信息了。下一步将发放 C级探索许可证，并承接第一份正式委托。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "celebrate",
+          "text": {
+            "zh-Hans": "你已经抓住重点了，这就是调查官最重要的第一步。",
+            "en": "你已经抓住重点了，这就是调查官最重要的第一步。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_milo",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "从现在起，你不是来参观的访客了，你是会被大家正式拜托的新调查官。",
+            "en": "从现在起，你不是来参观的访客了，你是会被大家正式拜托的新调查官。"
+          }
+        }
+      ],
+      "asset_ids": []
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "chapter_01",
+      "chapter_index": 1,
+      "step_id": "A01",
+      "chapter_label": {
+        "zh-Hans": "第 1 章节",
+        "en": "Chapter 1"
+      },
+      "title": {
+        "zh-Hans": "任务开启",
+        "en": "Mission Start"
+      },
+      "description": {
+        "zh-Hans": "明确任务目标，了解任务流程。",
+        "en": "Clarify the mission goal and understand the flow."
+      },
+      "step_ids": [
+        "A01"
+      ]
+    },
+    {
+      "chapter_id": "chapter_02",
+      "chapter_index": 2,
+      "step_id": "A02",
+      "chapter_label": {
+        "zh-Hans": "第 2 章节",
+        "en": "Chapter 2"
+      },
+      "title": {
+        "zh-Hans": "收集数据",
+        "en": "Collect Data"
+      },
+      "description": {
+        "zh-Hans": "找到有用信息，收集重要数据。",
+        "en": "Find useful information and collect important data."
+      },
+      "step_ids": [
+        "A02"
+      ]
+    },
+    {
+      "chapter_id": "chapter_03",
+      "chapter_index": 3,
+      "step_id": "A03",
+      "chapter_label": {
+        "zh-Hans": "第 3 章节",
+        "en": "Chapter 3"
+      },
+      "title": {
+        "zh-Hans": "清洗数据",
+        "en": "Clean Data"
+      },
+      "description": {
+        "zh-Hans": "去掉无用信息，保留可靠数据。",
+        "en": "Remove useless information and keep reliable data."
+      },
+      "step_ids": [
+        "A03"
+      ]
+    },
+    {
+      "chapter_id": "chapter_04",
+      "chapter_index": 4,
+      "step_id": "A04",
+      "chapter_label": {
+        "zh-Hans": "第 4 章节",
+        "en": "Chapter 4"
+      },
+      "title": {
+        "zh-Hans": "数据标记",
+        "en": "Label Data"
+      },
+      "description": {
+        "zh-Hans": "给数据分类，让AI能看懂。",
+        "en": "Classify data so AI can understand it."
+      },
+      "step_ids": [
+        "A04"
+      ]
+    },
+    {
+      "chapter_id": "chapter_05",
+      "chapter_index": 5,
+      "step_id": "A05",
+      "chapter_label": {
+        "zh-Hans": "第 5 章节",
+        "en": "Chapter 5"
+      },
+      "title": {
+        "zh-Hans": "选择策略",
+        "en": "Choose Strategy"
+      },
+      "description": {
+        "zh-Hans": "选择合适方法，确定分析思路。",
+        "en": "Choose a suitable method and analysis path."
+      },
+      "step_ids": [
+        "A05"
+      ]
+    }
+  ]
+}

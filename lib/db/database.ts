@@ -13,9 +13,10 @@ function getVersionKey(db: SQLiteDatabase) {
 
 export async function initDatabase(db: SQLiteDatabase): Promise<void> {
   const work = async () => {
+    const isEphemeralDatabase = db.databasePath === ':memory:';
     const versionKey = getVersionKey(db);
-    const raw = await AsyncStorage.getItem(versionKey);
-    const shouldReadLegacyVersion = db.databasePath === 'ocki.db' || db.databasePath.endsWith('/ocki.db');
+    const raw = isEphemeralDatabase ? null : await AsyncStorage.getItem(versionKey);
+    const shouldReadLegacyVersion = !isEphemeralDatabase && (db.databasePath === 'ocki.db' || db.databasePath.endsWith('/ocki.db'));
     const legacyRaw = shouldReadLegacyVersion ? await AsyncStorage.getItem(VERSION_KEY) : null;
     const parsed = raw != null ? parseInt(raw, 10) : 0;
     const legacyParsed = legacyRaw != null ? parseInt(legacyRaw, 10) : 0;
@@ -24,7 +25,9 @@ export async function initDatabase(db: SQLiteDatabase): Promise<void> {
     const storedVersion = stored > 0 ? stored : legacyStored;
     await runMigrations(db, storedVersion);
     await seedNpcFeedIfEmpty(db);
-    await AsyncStorage.setItem(versionKey, String(CURRENT_SCHEMA_VERSION));
+    if (!isEphemeralDatabase) {
+      await AsyncStorage.setItem(versionKey, String(CURRENT_SCHEMA_VERSION));
+    }
   };
 
   await Promise.race([

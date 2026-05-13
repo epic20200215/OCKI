@@ -1,23 +1,15 @@
-# UI 音效
+# UI Sound Assets
 
-以下运行时 UI 音效由仓库内 `scripts/gen-ui-sounds.mjs` 程序合成生成，可自由分发：
+Runtime task-flow SFX are centralized in:
 
-- `ui_tap.wav`
-- `ui_reveal.wav`
-- `ui_call_incoming.wav`
-- `ui_photo_board_open.wav`
-- `ui_broadcast_open.wav`
-- `ui_voice_inbox_open.wav`
-- `ui_ai_start.wav`
-- `ui_ai_tick.wav`
-- `ui_ai_done.wav`
-- `ui_quality_pass.wav`
-- `ui_quality_retry.wav`
-- `ui_success.wav`
+- `assets/sounds/task-flow/`
 
-若需要替换为外部设计稿或采购素材：
+Mainline task dialogue voice assets are centralized in:
 
-- 保持同名文件即可无缝替换；或
-- 更新 `lib/audio/sfx.ts` 中的资源路径与音量配置。
+- `assets/sounds/task-dialogue-voice/mainline/<task_id>/`
 
-音效策划清单与 prompt 见 `docs/ui-sfx-design-prompts.md`。
+Each task folder should contain a `dialogue-voice-manifest.json` and a human-readable `README.md`. Generate or import voice files using the `audio_file` names from that manifest, for example `01.wav`, `02.wav`, etc.
+
+Replace any WAV in that folder with the same filename to update the app without code changes. The runtime registry is `lib/audio/sfx.ts`.
+
+Legacy root-level `ui_*.wav` files are kept only for compatibility while older references are phased out.

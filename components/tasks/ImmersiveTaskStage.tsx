@@ -1,32 +1,53 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import {
-  DialogueBubbleEntrance,
   DialoguePortraitEntrance,
   ScenePanelEntrance,
 } from '@/components/tasks/TaskSceneMotion';
+import { TaskChapterIntro } from '@/components/tasks/TaskChapterIntro';
+import { TaskDialogueStage } from '@/components/tasks/TaskDialogueStage';
+import { TaskStepSceneArt } from '@/components/tasks/TaskStepSceneArt';
+import { TaskTopBar } from '@/components/tasks/TaskTopBar';
 import { OckiTheme, sketchCardShadow } from '@/constants/OckiTheme';
 import type { TaskStep } from '@/lib/course/types';
 import type { NpcDialogueScene } from '@/lib/npc/dialogueScene';
 
 type Props = {
+  chapterIntro?: {
+    chapterLabel: string;
+    description: string;
+    onContinue: () => void;
+    title: string;
+  } | null;
+  children: ReactNode;
+  currentStep: number;
+  devBanner?: ReactNode;
+  dialogueScene: NpcDialogueScene | null;
+  onDialogueComplete?: () => void;
+  onExit?: () => void;
+  primaryNpcId: string;
+  progressText?: string;
+  progressFraction: number;
+  phaseText?: string;
+  showAction?: boolean;
+  showDialogue?: boolean;
+  step: TaskStep;
   taskId: string;
   taskTitle: string;
-  regionId: string;
-  step: TaskStep;
-  primaryNpcId: string;
-  progressText: string;
-  progressFraction: number;
-  phaseText: string;
-  dialogueScene: NpcDialogueScene | null;
-  devBanner?: ReactNode;
-  children: ReactNode;
-  onExit?: () => void;
+  taskTypeLabel: string;
+  totalSteps: number;
+  userNickname: string;
 };
 
-const TOWN_COVER = require('../../assets/images/generated/task-exclusive/task_main_lost_pet_basic/task-cover.webp');
+const HOME_STAGE_BACKGROUND = require('../../assets/images/home/home-background.png');
+const TOP_BAR_HIDDEN_OFFSET = -116;
+const TOP_BAR_ENTER_MS = 300;
+const TOP_BAR_EXIT_MS = 240;
+const CHAPTER_BLACK_IN_MS = 260;
+const CHAPTER_BLACK_OUT_MS = 360;
+
 const NPC_STAGE_ART: Record<string, number> = {
   npc_yaya: require('../../assets/images/generated/common/npcs/npc_yaya.png'),
   npc_ahe: require('../../assets/images/generated/common/npcs/npc_ahe.png'),
@@ -36,286 +57,250 @@ const NPC_STAGE_ART: Record<string, number> = {
   npc_ocki: require('../../assets/images/generated/common/npcs/npc_ocki.png'),
 };
 
-const SCENE_TONE: Record<string, { accent: string; label: string }> = {
-  town_notice_board: { accent: '#F07C3B', label: '奥奇城镇公告栏' },
-  town_fountain: { accent: '#35A8E0', label: '中央喷泉' },
-  town_bakery_boxes: { accent: '#B77A48', label: '面包店木箱区' },
-  ai_lab_pet: { accent: '#7B72E6', label: 'AI 训练舱' },
-  result_poster: { accent: '#46C86A', label: '成果发布台' },
-};
-
-function getSceneTone(step: TaskStep) {
-  return SCENE_TONE[step.presentation?.scene_key ?? ''] ?? SCENE_TONE.town_notice_board;
-}
-
 function getFocusNpc(step: TaskStep, scene: NpcDialogueScene | null, fallbackNpcId: string) {
   const explicit = step.presentation?.focus_npc_id;
   if (explicit) return explicit;
   return scene?.turns.find((turn) => turn.speaker === 'npc' && turn.npcId)?.npcId ?? fallbackNpcId;
 }
 
-function getLatestTurn(scene: NpcDialogueScene | null) {
-  if (!scene?.turns.length) return null;
-  return scene.turns[scene.turns.length - 1] ?? null;
-}
-
-function RpgDialogueBox({ scene }: { scene: NpcDialogueScene | null }) {
-  const turn = getLatestTurn(scene);
-  if (!turn) return null;
-  const speakerName = turn.speaker === 'player' ? '你' : turn.displayName ?? '奥奇伙伴';
-
-  return (
-    <DialogueBubbleEntrance triggerKey={scene?.sceneId.length ?? 0}>
-      <View style={styles.dialogueBox}>
-        <View style={[styles.dialogueNamePlate, turn.speaker === 'player' && styles.dialogueNamePlatePlayer]}>
-          <Text style={styles.dialogueName}>{speakerName}</Text>
-        </View>
-        <Text style={styles.dialogueText} numberOfLines={2}>
-          {turn.text}
-        </Text>
-        <View style={styles.dialogueChevron}>
-          <Ionicons name="chevron-down" size={18} color={OckiTheme.color.outlineStrong} />
-        </View>
-      </View>
-    </DialogueBubbleEntrance>
-  );
-}
-
 export function ImmersiveTaskStage({
-  taskTitle,
-  step,
-  primaryNpcId,
-  progressText,
-  progressFraction,
-  phaseText,
-  dialogueScene,
-  devBanner,
+  chapterIntro,
   children,
+  currentStep,
+  devBanner,
+  dialogueScene,
+  onDialogueComplete,
   onExit,
+  primaryNpcId,
+  progressFraction,
+  showAction = true,
+  showDialogue = true,
+  step,
+  taskId,
+  taskTitle,
+  taskTypeLabel,
+  totalSteps,
+  userNickname,
 }: Props) {
   const { height, width } = useWindowDimensions();
-  const sceneTone = getSceneTone(step);
+  const hasChapterIntro = !!chapterIntro;
+  const topBarTranslateY = useRef(new Animated.Value(hasChapterIntro ? TOP_BAR_HIDDEN_OFFSET : 0)).current;
+  const chapterBlackOpacity = useRef(new Animated.Value(0)).current;
+  const topBarExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chapterTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [renderChapterIntro, setRenderChapterIntro] = useState(false);
+  const [renderChapterBlack, setRenderChapterBlack] = useState(false);
+  const previousHasChapterIntroRef = useRef(hasChapterIntro);
+  const previousChapterKeyRef = useRef<string | null>(null);
   const focusNpcId = getFocusNpc(step, dialogueScene, primaryNpcId);
   const stageNpcSource = NPC_STAGE_ART[focusNpcId] ?? NPC_STAGE_ART.npc_yaya;
   const compact = height < 720;
-  const npcSize = Math.min(width * 0.62, compact ? 220 : 270);
-  const dialogueDockHeight = compact ? 116 : 132;
-  const actionBottom = compact ? 122 : 144;
-  const actionMaxHeight = Math.min(compact ? 270 : 330, Math.max(220, height * 0.42));
+  const incomingCallStep = step.presentation?.shell === 'incoming_call';
+  const hotspotStep = step.presentation?.shell === 'hotspot_scene' || step.interaction_payload?.mode === 'hotspot_scene';
+  const callOnlyMode = incomingCallStep && !showDialogue;
+  const chapterIntroKey = chapterIntro ? `${currentStep}:${chapterIntro.chapterLabel}:${chapterIntro.title}` : null;
+  const npcSize = hotspotStep
+    ? Math.min(width * 0.4, compact ? 142 : 166)
+    : Math.min(width * 0.62, compact ? 220 : 270);
+  const actionBottom = hotspotStep ? 20 : compact ? 122 : 144;
+  const actionMaxHeight = callOnlyMode
+    ? undefined
+    : hotspotStep
+      ? undefined
+    : Math.min(compact ? 270 : 330, Math.max(220, height * 0.42));
   const objectiveText = step.presentation?.single_screen_hint ?? step.instruction ?? step.title;
+
+  useEffect(() => {
+    if (topBarExitTimerRef.current) {
+      clearTimeout(topBarExitTimerRef.current);
+      topBarExitTimerRef.current = null;
+    }
+    if (chapterTransitionTimerRef.current) {
+      clearTimeout(chapterTransitionTimerRef.current);
+      chapterTransitionTimerRef.current = null;
+    }
+
+    const previousHasChapterIntro = previousHasChapterIntroRef.current;
+    const previousChapterKey = previousChapterKeyRef.current;
+    previousHasChapterIntroRef.current = hasChapterIntro;
+    previousChapterKeyRef.current = chapterIntroKey;
+
+    if (hasChapterIntro) {
+      const shouldPlayChapterTransition =
+        !previousHasChapterIntro || previousChapterKey !== chapterIntroKey;
+
+      if (shouldPlayChapterTransition) {
+        let didStartChapterIntro = false;
+        const startChapterIntroAfterBlack = () => {
+          if (didStartChapterIntro) return;
+          didStartChapterIntro = true;
+          setRenderChapterIntro(true);
+          Animated.timing(chapterBlackOpacity, {
+            duration: CHAPTER_BLACK_OUT_MS,
+            easing: Easing.out(Easing.cubic),
+            toValue: 0,
+            useNativeDriver: true,
+          }).start(({ finished }) => {
+            if (finished) {
+              setRenderChapterBlack(false);
+            }
+          });
+        };
+
+        setRenderChapterIntro(false);
+        setRenderChapterBlack(true);
+        chapterBlackOpacity.setValue(0);
+        Animated.timing(chapterBlackOpacity, {
+          duration: CHAPTER_BLACK_IN_MS,
+          easing: Easing.in(Easing.cubic),
+          toValue: 1,
+          useNativeDriver: true,
+        }).start(({ finished }) => {
+          if (finished) {
+            startChapterIntroAfterBlack();
+          }
+        });
+        chapterTransitionTimerRef.current = setTimeout(startChapterIntroAfterBlack, CHAPTER_BLACK_IN_MS + 140);
+
+        Animated.timing(topBarTranslateY, {
+          duration: TOP_BAR_EXIT_MS,
+          easing: Easing.in(Easing.quad),
+          toValue: TOP_BAR_HIDDEN_OFFSET,
+          useNativeDriver: true,
+        }).start();
+      } else {
+        setRenderChapterIntro(true);
+        setRenderChapterBlack(false);
+        chapterBlackOpacity.setValue(0);
+        topBarTranslateY.setValue(TOP_BAR_HIDDEN_OFFSET);
+      }
+      return;
+    }
+
+    setRenderChapterIntro(false);
+    setRenderChapterBlack(false);
+    chapterBlackOpacity.setValue(0);
+    topBarTranslateY.setValue(TOP_BAR_HIDDEN_OFFSET);
+    Animated.timing(topBarTranslateY, {
+      duration: TOP_BAR_ENTER_MS,
+      easing: Easing.out(Easing.quad),
+      toValue: 0,
+      useNativeDriver: true,
+    }).start();
+
+    return () => {
+      if (topBarExitTimerRef.current) {
+        clearTimeout(topBarExitTimerRef.current);
+        topBarExitTimerRef.current = null;
+      }
+      if (chapterTransitionTimerRef.current) {
+        clearTimeout(chapterTransitionTimerRef.current);
+        chapterTransitionTimerRef.current = null;
+      }
+    };
+  }, [chapterBlackOpacity, chapterIntroKey, hasChapterIntro, topBarTranslateY]);
 
   return (
     <View style={styles.root}>
-      <Image source={TOWN_COVER} style={styles.bgImage} resizeMode="cover" blurRadius={7} />
+      <Image source={HOME_STAGE_BACKGROUND} style={styles.bgImage} resizeMode="stretch" blurRadius={1} />
       <View style={styles.bgWash} />
       <View style={styles.sceneShade} />
 
-      <View style={styles.topBar}>
-        <View style={styles.progressWrap}>
-          <Text style={styles.progressText}>{progressText}</Text>
-          <View style={styles.progressTrack}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${Math.max(0, Math.min(1, progressFraction)) * 100}%` },
-              ]}
+      {!renderChapterIntro ? (
+        <Animated.View style={[styles.topBar, { transform: [{ translateY: topBarTranslateY }] }]}>
+          <TaskTopBar
+            currentStep={currentStep}
+            onExit={onExit}
+            progressFraction={progressFraction}
+            taskTitle={taskTitle}
+            taskTypeLabel={taskTypeLabel}
+            totalSteps={totalSteps}
+          />
+        </Animated.View>
+      ) : null}
+
+      {chapterIntro && renderChapterIntro ? (
+        <TaskChapterIntro
+          chapterLabel={chapterIntro.chapterLabel}
+          description={chapterIntro.description}
+          enterDelayMs={renderChapterBlack ? CHAPTER_BLACK_OUT_MS : 0}
+          onContinue={chapterIntro.onContinue}
+          title={chapterIntro.title}
+        />
+      ) : null}
+
+      {renderChapterBlack ? (
+        <Animated.View pointerEvents="auto" style={[styles.chapterBlackOverlay, { opacity: chapterBlackOpacity }]} />
+      ) : null}
+
+      {!chapterIntro && !showDialogue ? (
+        <TaskStepSceneArt motionCue={step.presentation?.motion_cue} taskId={taskId} stepId={step.step_id} />
+      ) : null}
+
+      {!chapterIntro && !incomingCallStep && !showDialogue ? (
+        <DialoguePortraitEntrance
+          triggerKey={step.step_index}
+          style={[styles.portraitLayer, hotspotStep ? styles.portraitLayerHotspot : null]}>
+          <View pointerEvents="none" style={styles.portraitWrap}>
+            <Image
+              source={stageNpcSource}
+              style={[styles.npcStageImage, { width: npcSize, height: npcSize }]}
+              resizeMode="contain"
             />
           </View>
-        </View>
-        <View style={styles.phasePill}>
-          <Text style={styles.phaseText}>{phaseText}</Text>
-        </View>
-        {onExit ? (
-          <Pressable style={styles.exitButton} onPress={onExit}>
-            <Ionicons name="close" size={18} color={OckiTheme.color.outlineStrong} />
-          </Pressable>
-        ) : null}
-      </View>
+        </DialoguePortraitEntrance>
+      ) : null}
 
-      <View style={styles.sceneBadge}>
-        <View style={[styles.sceneAccentDot, { backgroundColor: sceneTone.accent }]} />
-        <View style={styles.sceneBadgeTextWrap}>
-          <Text style={styles.sceneLabel}>{sceneTone.label}</Text>
-          <Text style={styles.sceneTitle} numberOfLines={1}>
-            {taskTitle}
-          </Text>
-        </View>
-      </View>
+      {!chapterIntro && showAction ? (
+        <ScenePanelEntrance
+          motionCue={step.presentation?.motion_cue}
+          triggerKey={step.step_index}
+          style={[
+            styles.actionLayer,
+            callOnlyMode ? styles.actionLayerCallOnly : null,
+            {
+              bottom: callOnlyMode ? 0 : actionBottom,
+              top: callOnlyMode ? 0 : hotspotStep ? 112 : undefined,
+              maxHeight: actionMaxHeight,
+            },
+            hotspotStep ? styles.actionLayerHotspot : null,
+          ]}>
+          {!callOnlyMode && !hotspotStep ? (
+            <View style={styles.objectiveStrip}>
+              <Ionicons name="flag-outline" size={16} color={OckiTheme.color.outlineStrong} />
+              <Text style={styles.objectiveText} numberOfLines={2}>
+                {objectiveText}
+              </Text>
+            </View>
+          ) : null}
+          {devBanner}
+          <View style={[styles.actionBody, callOnlyMode ? styles.actionBodyCallOnly : null]}>{children}</View>
+        </ScenePanelEntrance>
+      ) : null}
 
-      <DialoguePortraitEntrance triggerKey={step.step_index} style={styles.portraitLayer}>
-        <View pointerEvents="none" style={styles.portraitWrap}>
-          <Image
-            source={stageNpcSource}
-            style={[styles.npcStageImage, { width: npcSize, height: npcSize }]}
-            resizeMode="contain"
-          />
-        </View>
-      </DialoguePortraitEntrance>
-
-      <ScenePanelEntrance
-        triggerKey={step.step_index}
-        style={[
-          styles.actionLayer,
-          {
-            bottom: actionBottom,
-            maxHeight: actionMaxHeight,
-          },
-        ]}>
-        <View style={styles.objectiveStrip}>
-          <Ionicons name="flag-outline" size={16} color={OckiTheme.color.outlineStrong} />
-          <Text style={styles.objectiveText} numberOfLines={2}>
-            {objectiveText}
-          </Text>
-        </View>
-        {devBanner}
-        <View style={styles.actionBody}>{children}</View>
-      </ScenePanelEntrance>
-
-      <View style={[styles.dialogueDock, { minHeight: dialogueDockHeight }]}>
-        <RpgDialogueBox scene={dialogueScene} />
-      </View>
+      {!chapterIntro && showDialogue ? (
+        <TaskDialogueStage
+          onComplete={onDialogueComplete}
+          scene={dialogueScene}
+          userNickname={userNickname}
+        />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    marginHorizontal: -OckiTheme.spacing.screenHorizontal,
-    overflow: 'hidden',
-    backgroundColor: '#8ED1F2',
-  },
-  bgImage: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '100%',
-  },
-  bgWash: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-  },
-  sceneShade: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(20,28,46,0.18)',
-  },
-  topBar: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    top: 8,
-    minHeight: 42,
-    flexDirection: 'row',
-    alignItems: 'center',
+  actionBody: {
     gap: 8,
-    zIndex: 20,
-  },
-  progressWrap: {
-    flex: 1,
-    gap: 5,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: 'rgba(255,251,238,0.94)',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  progressText: {
-    fontSize: 12,
-    lineHeight: 14,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  progressTrack: {
-    height: 8,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
-  progressFill: {
-    height: '100%',
-    backgroundColor: '#FFC222',
+  actionBodyCallOnly: {
+    overflow: 'visible',
   },
-  phasePill: {
-    minHeight: 40,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: 'rgba(255,251,238,0.94)',
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  phaseText: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: '#E8662A',
-  },
-  exitButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: 'rgba(255,251,238,0.94)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sceneBadge: {
-    position: 'absolute',
-    left: 16,
-    top: 64,
-    maxWidth: '60%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: 'rgba(255,251,238,0.92)',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    zIndex: 9,
-    ...sketchCardShadow,
-  },
-  sceneAccentDot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: OckiTheme.color.outlineStrong,
-  },
-  sceneBadgeTextWrap: {
-    flex: 1,
-  },
-  sceneLabel: {
-    fontSize: 12,
-    lineHeight: 15,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  sceneTitle: {
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: '800',
-    color: OckiTheme.color.textSecondary,
-  },
-  portraitLayer: {
-    position: 'absolute',
-    right: -18,
-    top: 104,
-    zIndex: 4,
-  },
-  portraitWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  npcStageImage: {
-    shadowColor: '#18223A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.28,
-    shadowRadius: 0,
+  chapterBlackOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#050505',
+    zIndex: 30,
   },
   actionLayer: {
     position: 'absolute',
@@ -331,6 +316,44 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     overflow: 'hidden',
     ...sketchCardShadow,
+  },
+  actionLayerCallOnly: {
+    left: 0,
+    right: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    shadowOpacity: 0,
+    overflow: 'visible',
+  },
+  actionLayerHotspot: {
+    justifyContent: 'flex-end',
+    borderWidth: 0,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 8,
+    paddingVertical: 0,
+    shadowOpacity: 0,
+    overflow: 'visible',
+  },
+  bgImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  bgWash: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+  },
+  npcStageImage: {
+    shadowColor: '#18223A',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.13,
+    shadowRadius: 0,
   },
   objectiveStrip: {
     flexDirection: 'row',
@@ -350,61 +373,36 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
   },
-  actionBody: {
-    gap: 8,
-    overflow: 'hidden',
-  },
-  dialogueDock: {
+  portraitLayer: {
     position: 'absolute',
-    left: 10,
-    right: 10,
-    bottom: 8,
-    zIndex: 18,
-    justifyContent: 'flex-end',
+    right: -18,
+    top: 104,
+    zIndex: 4,
   },
-  dialogueBox: {
-    minHeight: 102,
-    borderRadius: 24,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#FFF8EA',
-    paddingHorizontal: 16,
-    paddingTop: 18,
-    paddingBottom: 16,
-    justifyContent: 'center',
-    ...sketchCardShadow,
+  portraitLayerHotspot: {
+    right: 20,
+    top: 126,
   },
-  dialogueNamePlate: {
-    position: 'absolute',
-    left: 18,
-    top: -17,
-    minWidth: 76,
-    borderRadius: 16,
-    borderWidth: 3,
-    borderColor: OckiTheme.color.outlineStrong,
-    backgroundColor: '#F07C3B',
-    paddingHorizontal: 13,
-    paddingVertical: 5,
+  portraitWrap: {
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  dialogueNamePlatePlayer: {
-    backgroundColor: '#35A8E0',
+  root: {
+    flex: 1,
+    marginHorizontal: -OckiTheme.spacing.screenHorizontal,
+    overflow: 'hidden',
+    backgroundColor: '#BFEAFF',
   },
-  dialogueName: {
-    fontSize: 14,
-    lineHeight: 18,
-    fontWeight: '900',
-    color: '#FFFFFF',
+  sceneShade: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(215,247,255,0.10)',
   },
-  dialogueText: {
-    fontSize: 17,
-    lineHeight: 25,
-    fontWeight: '900',
-    color: OckiTheme.color.outlineStrong,
-  },
-  dialogueChevron: {
+  topBar: {
     position: 'absolute',
-    right: 18,
-    bottom: 8,
+    left: 0,
+    right: 0,
+    top: 48,
+    zIndex: 20,
+    alignItems: 'center',
   },
 });

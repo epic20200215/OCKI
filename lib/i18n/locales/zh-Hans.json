@@ -94,9 +94,9 @@
     "follow_result": "查看结算",
     "follow_thread_count": "回信 {{count}}",
     "follow_communications": "打开通讯",
-    "follow_briefing": "查看新闻",
-    "follow_briefing_count": "新闻 {{count}}",
-    "follow_briefing_badge": "今日新闻",
+    "follow_briefing": "查看世界反馈",
+    "follow_briefing_count": "反馈 {{count}}",
+    "follow_briefing_badge": "世界反馈",
     "hold_title": "先完成这段成长承接",
     "hold_body_growth": "首批固定委托已经推进到成长确认阶段。先回成长页看完成长承接，再继续开放后面的长期任务。",
     "hold_body_rank": "固定委托已经跑完，但第一次升段动画还没看完。先去成长页确认这次升级变化，再进入长期任务分发。",
@@ -368,19 +368,6 @@
     "variant_probe": "试探任务",
     "variant_onboarding": "新手委托",
     "variant_other": "其他"
-  },
-  "todayBriefing": {
-    "title": "今日新闻",
-    "hero_badge": "WORLD FEEDBACK",
-    "hero_title": "今天发生了什么？",
-    "hero_body": "这里会汇总你的任务高光、NPC 回信、区域变化和成就更新。做完任务后，不用再回想刚刚发生了什么，所有反馈都会先落在这里。",
-    "hero_unread": "未读 {{count}}",
-    "hero_highlights": "高光 {{count}}",
-    "hero_feedback": "回响 {{count}}",
-    "hero_regions": "区域 {{count}}",
-    "hero_achievements": "成就 {{count}}",
-    "empty_title": "今天还没有新的新闻",
-    "empty_body": "完成委托、解锁区域或触发成就后，新的世界反馈会先出现在这里。"
   },
   "communications": {
     "hero_badge": "任务回响",

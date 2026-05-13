@@ -19,6 +19,9 @@ export function TabScreenScaffold({
     <ScreenScaffold
       scroll={scroll}
       topSlot={<OckiTopStatusBar />}
+      topSlotEdgeToEdge
+      topSlotEntranceAnimation={false}
+      homeBackground
       scrollViewProps={scrollViewProps}
       entranceAnimation>
       {children}

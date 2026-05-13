@@ -1,7 +1,12 @@
 import { usePathname, useRouter } from 'expo-router';
+import { openDatabaseAsync } from 'expo-sqlite';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
+import { getEconomyConfig } from '@/lib/config/appConfig';
+import { getOckiDatabaseName } from '@/lib/db/databaseName';
+import { useEnergyStore } from '@/lib/stores/energyStore';
+import { useUserStore } from '@/lib/stores/userStore';
 import { UI_EDITOR_ASSETS } from '@/lib/ui-editor/assetRegistry';
 import { UI_EDITOR_DEVICE_PRESETS } from '@/lib/ui-editor/devicePresets';
 import { buildUiComposerLayout, validateUiComposerLayout } from '@/lib/ui-editor/layoutExport';
@@ -10,6 +15,11 @@ import { GM_TASK_CATALOG, GM_TASK_ID_SET } from '@/lib/ui-editor/taskCatalog';
 import type { UiComposerResizeMode, UiEditorCreatedNode } from '@/lib/ui-editor/types';
 
 const RESIZE_MODES: UiComposerResizeMode[] = ['contain', 'cover', 'stretch', 'center'];
+const HOME_FALLBACK_TASK_IDS = [
+  'task_main_lost_pet_basic',
+  'task_daily_farm_leaf_signal_sort',
+  'task_daily_forest_water_source_check',
+] as const;
 
 function parseNumberInput(value: string, fallback: number) {
   const parsed = Number(value);
@@ -181,6 +191,14 @@ export function UiEditorOverlay() {
   const [assetFilterText, setAssetFilterText] = useState('');
   const [selectedAssetKey, setSelectedAssetKey] = useState(UI_EDITOR_ASSETS[0]?.key ?? '');
   const [statusText, setStatusText] = useState('');
+  const gems = useUserStore((s) => s.gems);
+  const addGems = useUserStore((s) => s.addGems);
+  const taskRailSlots = useUserStore((s) => s.taskRailSlots);
+  const completedStructuredTaskIds = useUserStore((s) => s.completedStructuredTaskIds);
+  const energy = useEnergyStore((s) => s.current);
+  const addEnergy = useEnergyStore((s) => s.addEnergy);
+  const setEnergy = useEnergyStore((s) => s.setEnergy);
+  const tickRecovery = useEnergyStore((s) => s.tickRecovery);
   const enabled = useUiEditorStore((s) => s.enabled);
   const composerMode = useUiEditorStore((s) => s.composerMode);
   const panelOpen = useUiEditorStore((s) => s.panelOpen);
@@ -203,6 +221,55 @@ export function UiEditorOverlay() {
   useEffect(() => {
     setRouteKey(routeKey);
   }, [routeKey, setRouteKey]);
+
+  const grantGems = (amount: number) => {
+    addGems(amount);
+    setStatusText(`已增加晶币 +${amount}`);
+  };
+
+  const grantEnergy = (amount: number) => {
+    addEnergy(amount);
+    setStatusText(`已增加体力 +${amount}`);
+  };
+
+  const fillEnergy = () => {
+    tickRecovery();
+    setEnergy(getEconomyConfig().MAX_ENERGY);
+    setStatusText(`体力已补满到 ${getEconomyConfig().MAX_ENERGY}`);
+  };
+
+  const resetCurrentHomeTasks = async () => {
+    const taskIds = [
+      ...HOME_FALLBACK_TASK_IDS,
+      ...taskRailSlots.map((slot) => slot.task_id),
+    ].filter((taskId, index, list) => list.indexOf(taskId) === index);
+    if (!taskIds.length) {
+      setStatusText('当前没有可重置的任务');
+      return;
+    }
+
+    try {
+      const db = await openDatabaseAsync(getOckiDatabaseName());
+      await Promise.all(
+        taskIds.map(async (taskId) => {
+          await db.runAsync(`DELETE FROM task_attempts WHERE task_id = ?`, [taskId]);
+          await db.runAsync(`DELETE FROM task_progress_snapshots WHERE task_id = ?`, [taskId]);
+        })
+      );
+      const taskIdSet = new Set(taskIds);
+      useUserStore.setState({
+        completedStructuredTaskIds: completedStructuredTaskIds.filter((taskId) => !taskIdSet.has(taskId)),
+      });
+      setStatusText(`已重置当前任务：${taskIds.length} 个`);
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.setTimeout(() => window.location.reload(), 180);
+      } else {
+        router.replace('/' as never);
+      }
+    } catch (error) {
+      setStatusText(`任务重置失败：${error instanceof Error ? error.message : 'unknown error'}`);
+    }
+  };
 
   const filteredAssets = useMemo(() => {
     const query = assetFilterText.trim().toLowerCase();
@@ -237,7 +304,7 @@ export function UiEditorOverlay() {
     }
     setTaskIdInput(taskId);
     setStatusText(`已打开任务: ${taskId}`);
-    router.replace(`/demo-task?taskId=${encodeURIComponent(taskId)}&role=main` as never);
+    router.replace(`/(db)/demo-task?taskId=${encodeURIComponent(taskId)}&role=main` as never);
   };
 
   const copyExport = () => {
@@ -283,6 +350,34 @@ export function UiEditorOverlay() {
               </Pressable>
             </View>
             {statusText ? <Text style={styles.statusText}>{statusText}</Text> : null}
+
+            <Text style={styles.sectionTitle}>GM Resources</Text>
+            <View style={styles.gmStats}>
+              <Text style={styles.gmStatText}>体力：{energy}</Text>
+              <Text style={styles.gmStatText}>晶币：{gems}</Text>
+            </View>
+            <View style={styles.rowWrap}>
+              <Pressable style={styles.actionButtonCompact} onPress={() => grantEnergy(10)}>
+                <Text style={styles.actionButtonText}>体力 +10</Text>
+              </Pressable>
+              <Pressable style={styles.actionButtonCompact} onPress={() => grantEnergy(60)}>
+                <Text style={styles.actionButtonText}>体力 +60</Text>
+              </Pressable>
+              <Pressable style={styles.actionButtonCompact} onPress={fillEnergy}>
+                <Text style={styles.actionButtonText}>补满体力</Text>
+              </Pressable>
+              <Pressable style={styles.actionButtonCompact} onPress={() => grantGems(100)}>
+                <Text style={styles.actionButtonText}>晶币 +100</Text>
+              </Pressable>
+              <Pressable style={styles.actionButtonCompact} onPress={() => grantGems(1000)}>
+                <Text style={styles.actionButtonText}>晶币 +1000</Text>
+              </Pressable>
+            </View>
+            <View style={styles.rowWrap}>
+              <Pressable style={styles.dangerButtonWide} onPress={() => void resetCurrentHomeTasks()}>
+                <Text style={styles.dangerButtonText}>当前任务重置</Text>
+              </Pressable>
+            </View>
 
             <Text style={styles.sectionTitle}>Device preset</Text>
             <View style={styles.rowWrap}>
@@ -470,6 +565,22 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
   },
+  gmStats: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: '#F3F6FF',
+    borderWidth: 1,
+    borderColor: '#DDE4F6',
+  },
+  gmStatText: {
+    color: '#202647',
+    fontSize: 12,
+    fontWeight: '900',
+  },
   flex: {
     flex: 1,
   },
@@ -545,6 +656,16 @@ const styles = StyleSheet.create({
     minHeight: 30,
     borderRadius: 6,
     paddingHorizontal: 9,
+    borderWidth: 1,
+    borderColor: '#F1B5A5',
+    backgroundColor: '#FFF3EF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dangerButtonWide: {
+    minHeight: 36,
+    borderRadius: 7,
+    paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: '#F1B5A5',
     backgroundColor: '#FFF3EF',

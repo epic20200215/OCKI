@@ -7,6 +7,8 @@
 
 当前范围只覆盖 UI 音效与沉浸式任务流程音效，不包含角色配音。
 
+运行时统一目录：`assets/sounds/task-flow/`。替换规则：保持同名 WAV 文件即可替换音效，不需要改代码；提示词和用途索引见 `assets/sounds/task-flow/sound-manifest.json`。
+
 ## 1. 总体风格
 
 统一风格要求：
@@ -26,7 +28,7 @@
 | 文件 | 当前用途 | 主要触发点 | 时长目标 | 优先级 |
 | --- | --- | --- | --- | --- |
 | `ui_tap.wav` | 通用轻点击 | 页面按钮、列表项、轻操作 | 40-60ms | P2 |
-| `ui_reveal.wav` | 轻量揭示/信息出现 | 今日速递、消息未读、轻反馈显现 | 180-260ms | P1 |
+| `ui_reveal.wav` | 轻量揭示/信息出现 | 消息未读、轻反馈显现、世界反馈提示 | 180-260ms | P1 |
 | `ui_call_incoming.wav` | 来电求助 | 沉浸式任务 `incoming_call` | 1.0-1.4s | P0 |
 | `ui_photo_board_open.wav` | 照片线索板展开 | `photo_board` 打开时 | 320-480ms | P0 |
 | `ui_broadcast_open.wav` | 区域广播展开 | `broadcast` 打开时 | 380-560ms | P0 |
@@ -164,7 +166,7 @@ AI 生成完成。
 ### 4.11 `ui_reveal.wav`
 
 用途：
-今日速递、轻反馈、未读消息、信息显现。
+轻反馈、未读消息、世界反馈提示、信息显现。
 
 主策划 prompt：
 

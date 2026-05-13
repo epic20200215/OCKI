@@ -5,6 +5,7 @@ import { TaskIllustration } from '@/components/art/TaskIllustration';
 import { OckiCard } from '@/components/ui/OckiCard';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 type Props = {
   cardId: string;
@@ -93,6 +94,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   doneTitle: {
+    ...OckiFontStyles.fontTitle,
     flex: 1,
     fontSize: 16,
     fontWeight: '700',
@@ -104,6 +106,7 @@ const styles = StyleSheet.create({
     color: OckiTheme.color.textSecondary,
   },
   doneGrade: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 14,
     fontWeight: '800',
     color: OckiTheme.color.textSecondary,

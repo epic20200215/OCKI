@@ -6,6 +6,7 @@ import { OckiIcon } from '@/components/ui/OckiIcon';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
+import { OckiFontStyles } from '@/lib/theme/typography';
 import type { TaskPack } from '@/lib/tasks/taskPacks';
 
 type Props = {
@@ -105,6 +106,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   packTagText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 14,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -120,6 +122,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   packTitle: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 26,
     lineHeight: 30,
     fontWeight: '800',
@@ -154,6 +157,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   unlockedPillText: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 16,
     fontWeight: '700',
     color: OckiTheme.color.outlineStrong,
@@ -170,6 +174,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   costText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 16,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,

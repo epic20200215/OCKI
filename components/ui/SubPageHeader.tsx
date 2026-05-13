@@ -7,6 +7,7 @@ import { MotionPressable } from '@/components/ui/OckiMotion';
 import { EditableText, EditableView } from '@/components/ui/editor/Editable';
 import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 
 type Props = {
@@ -109,6 +110,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 18,
     lineHeight: 20,
     fontWeight: '900',
@@ -116,6 +118,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   title: {
+    ...OckiFontStyles.fontTitle,
     marginTop: 8,
     fontSize: 22,
     lineHeight: 28,

@@ -45,14 +45,14 @@ export function buildReworkHint(options: TaskOption[], selectedIds: string[]): s
   if (wrongPick) {
     return (
       wrongPick.explanation ??
-      `「${wrongPick.label}」更像旧记录或干扰项，这一条应该先清掉，不该留在训练数据里。`
+      `「${wrongPick.label}」更像旧记录或干扰项，应该先移出训练数据。`
     );
   }
   const missedCorrect = options.find((option) => !selectedSet.has(option.id) && option.is_correct);
   if (missedCorrect) {
     return (
       missedCorrect.explanation ??
-      `「${missedCorrect.label}」其实是需要保留的重要样本，先把它留下来，后面的 AI 才能学对。`
+      `「${missedCorrect.label}」是需要保留或修正的关键项，补上后 AI 才能学对。`
     );
   }
   return null;

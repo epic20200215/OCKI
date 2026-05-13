@@ -24,7 +24,7 @@ import {
   streakRepairPrice,
 } from '@/lib/domain/streak';
 import { listNewlyUnlockedRegions } from '@/lib/domain/regions';
-import { computeTaskRankXp } from '@/lib/domain/rankXp';
+import { computeTaskRankXp, resolveRankXpSnapshot } from '@/lib/domain/rankXp';
 import { appendFollowupQueue, buildTaskRail, deriveDistributionStage } from '@/lib/tasks/distribution';
 import { getStructuredTaskById } from '@/lib/data/tasks/registry';
 import type { GrowthLogGain, TaskCompletionResult, UserProfileState } from '@/lib/stores/userStore.types';
@@ -153,6 +153,7 @@ export const createProgressionSlice: StateCreator<
         subDone: role === 'sub' ? true : b.subDone,
       },
     });
+    get().setEvolutionProgress(resolveRankXpSnapshot(totalAfter, getRankConfig()));
     return {
       gemDelta,
       streakMilestoneGemDelta: milestoneGemDelta,
@@ -228,6 +229,7 @@ export const createProgressionSlice: StateCreator<
         ...s.rankXpLogs,
       ].slice(0, 200),
     });
+    get().setEvolutionProgress(resolveRankXpSnapshot(totalAfter, getRankConfig()));
     return {
       gemDelta,
       streakMilestoneGemDelta: milestoneGemDelta,

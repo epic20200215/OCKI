@@ -1,0 +1,78 @@
+{
+  "folder": "assets/sounds/task-flow",
+  "replacementRule": "Replace any WAV with the same filename to update task-flow UI SFX without changing code.",
+  "format": "mono wav, 22050 Hz, 16-bit PCM",
+  "style": "bright child-friendly cartoon UI, toy mallets, glass bells, rubber pops, soft paper flips, no harsh alarms",
+  "sounds": [
+    {
+      "id": "tap",
+      "file": "ui_tap.wav",
+      "prompt": "Very short soft toy-button click, clean and restrained, 40-60ms."
+    },
+    {
+      "id": "reveal",
+      "file": "ui_reveal.wav",
+      "prompt": "Small card reveal sparkle, light and reusable, 180-260ms."
+    },
+    {
+      "id": "dialogue_next",
+      "file": "ui_dialogue_next.wav",
+      "prompt": "Tiny RPG dialogue advance blip, like a small chat bubble/page tick, 90-140ms."
+    },
+    {
+      "id": "call_incoming",
+      "file": "ui_call_incoming.wav",
+      "prompt": "Warm toy communicator incoming-help call, urgent but friendly, 1.0-1.4s."
+    },
+    {
+      "id": "photo_board_open",
+      "file": "ui_photo_board_open.wav",
+      "prompt": "Paper/photo clue board opens with a discovery sparkle, 320-480ms."
+    },
+    {
+      "id": "broadcast_open",
+      "file": "ui_broadcast_open.wav",
+      "prompt": "Cartoon broadcast channel connects, light radio chirp plus friendly confirm, 380-560ms."
+    },
+    {
+      "id": "voice_inbox_open",
+      "file": "ui_voice_inbox_open.wav",
+      "prompt": "Soft voicemail bubble opens, warm rounded message ping, 320-500ms."
+    },
+    {
+      "id": "ai_start",
+      "file": "ui_ai_start.wav",
+      "prompt": "Child-friendly magic workbench starts running, curious spin-up, 420-620ms."
+    },
+    {
+      "id": "ai_tick",
+      "file": "ui_ai_tick.wav",
+      "prompt": "Tiny glass progress pulse for AI stage changes, 100-180ms."
+    },
+    {
+      "id": "ai_done",
+      "file": "ui_ai_done.wav",
+      "prompt": "AI helper result completed, assembled and delivered, 600-800ms."
+    },
+    {
+      "id": "quality_pass",
+      "file": "ui_quality_pass.wav",
+      "prompt": "Quality check passed, safe and approved, not a huge celebration, 520-760ms."
+    },
+    {
+      "id": "quality_retry",
+      "file": "ui_quality_retry.wav",
+      "prompt": "Gentle retry nudge, corrective and friendly, not failure-like, 420-680ms."
+    },
+    {
+      "id": "world_feedback",
+      "file": "ui_world_feedback.wav",
+      "prompt": "Warm world feedback message arrived, soft whoosh with cheerful bells, 700-900ms."
+    },
+    {
+      "id": "success",
+      "file": "ui_success.wav",
+      "prompt": "Major cartoon task success celebration with memorable upward melody, 2.0-3.0s."
+    }
+  ]
+}

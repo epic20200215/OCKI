@@ -13,6 +13,7 @@ export type UiAudioEvent =
   | 'license_upgrade'
   | 'region_unlock'
   | 'rank_upgrade'
+  | 'dialogue_next'
   | 'incoming_call'
   | 'evidence_reveal'
   | 'photo_board_open'
@@ -22,13 +23,15 @@ export type UiAudioEvent =
   | 'ai_generate_tick'
   | 'ai_generate_done'
   | 'quality_pass'
-  | 'quality_retry';
+  | 'quality_retry'
+  | 'world_feedback';
 
 export function eventFromInteractionMode(mode: TaskInteractionPayload['mode']): UiAudioEvent {
   switch (mode) {
     case 'incoming_call':
       return 'incoming_call';
     case 'photo_board':
+    case 'hotspot_scene':
       return 'photo_board_open';
     case 'broadcast':
       return 'broadcast_open';
@@ -55,75 +58,77 @@ export function eventFromNewsCategory(category: string): UiAudioEvent {
 }
 
 export async function playUiEvent(event: UiAudioEvent): Promise<void> {
-  if (Platform.OS === 'web') return;
-
   try {
     switch (event) {
       case 'tap':
         void playUiSound('tap');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        return;
+      case 'dialogue_next':
+        void playUiSound('dialogue_next');
+        if (Platform.OS !== 'web') await Haptics.selectionAsync();
         return;
       case 'incoming_call':
         void playUiSound('call_incoming');
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        if (Platform.OS !== 'web') await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         return;
       case 'evidence_reveal':
         void playUiSound('reveal');
-        await Haptics.selectionAsync();
+        if (Platform.OS !== 'web') await Haptics.selectionAsync();
         return;
       case 'photo_board_open':
         void playUiSound('photo_board_open');
-        await Haptics.selectionAsync();
+        if (Platform.OS !== 'web') await Haptics.selectionAsync();
         return;
       case 'broadcast_open':
         void playUiSound('broadcast_open');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         return;
       case 'voice_inbox_open':
         void playUiSound('voice_inbox_open');
-        await Haptics.selectionAsync();
+        if (Platform.OS !== 'web') await Haptics.selectionAsync();
         return;
       case 'ai_generate_start':
         void playUiSound('ai_start');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         return;
       case 'ai_generate_tick':
         void playUiSound('ai_tick');
         return;
       case 'ai_generate_done':
         void playUiSound('ai_done');
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        if (Platform.OS !== 'web') await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         return;
       case 'quality_pass':
         void playUiSound('quality_pass');
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        if (Platform.OS !== 'web') await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         return;
       case 'quality_retry':
         void playUiSound('quality_retry');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        return;
+      case 'world_feedback':
+        void playUiSound('world_feedback');
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         return;
       case 'message_unread':
         void playUiSound('reveal');
-        await Haptics.selectionAsync();
+        if (Platform.OS !== 'web') await Haptics.selectionAsync();
         return;
       case 'news_reveal':
         void playUiSound('reveal');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         return;
       case 'license_upgrade':
       case 'region_unlock':
         void playUiSound('success');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         return;
       case 'task_complete':
       case 'achievement_unlock':
       case 'rank_upgrade':
         void playUiSound('success');
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        return;
-      case 'tap':
-        void playUiSound('tap');
-        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (Platform.OS !== 'web') await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         return;
       default:
         return;

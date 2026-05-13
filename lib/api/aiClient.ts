@@ -22,7 +22,8 @@ export async function evaluateStep(
   if (!base) {
     return {
       ok: true,
-      body: '【Offline】Set EXPO_PUBLIC_AI_PROXY_URL to call your Serverless proxy (spec §33.2).',
+      body:
+        '宠物藏身点预测助手已生成候选：1. 面包店侧面木箱后；2. 喷泉后方窄巷；3. 公告栏背面。优先理由：安静、狭窄、有遮挡，并且接近有效目击点。',
       qualityHint: 1.05,
     };
   }

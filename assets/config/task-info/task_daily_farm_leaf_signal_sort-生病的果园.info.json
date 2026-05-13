@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "task_id": "task_daily_farm_leaf_signal_sort",
+  "default_locale": "zh-Hans",
+  "supported_locales": [
+    "zh-Hans",
+    "en"
+  ],
+  "task": {
+    "title": {
+      "zh-Hans": "生病的果园",
+      "en": "生病的果园"
+    },
+    "type": "daily",
+    "type_label": {
+      "zh-Hans": "日常任务",
+      "en": "Daily Mission"
+    },
+    "region_id": "region_farm_wheat",
+    "summary": {
+      "zh-Hans": "生病的果园",
+      "en": "生病的果园"
+    }
+  },
+  "participants": {
+    "npcs": [
+      {
+        "npc_id": "npc_ahe",
+        "display_name": {
+          "zh-Hans": "阿河",
+          "en": "Ahe"
+        },
+        "role": "orchard_keeper",
+        "avatar_asset_id": "npc_ahe.avatar"
+      },
+      {
+        "npc_id": "npc_maimai",
+        "display_name": {
+          "zh-Hans": "npc_maimai",
+          "en": "npc_maimai"
+        },
+        "role": "orchard_keeper",
+        "avatar_asset_id": "npc_maimai.avatar"
+      },
+      {
+        "npc_id": "npc_ocki",
+        "display_name": {
+          "zh-Hans": "奥奇",
+          "en": "Ocki"
+        },
+        "role": "orchard_keeper",
+        "avatar_asset_id": "npc_ocki.avatar"
+      }
+    ],
+    "user": {
+      "display_name_source": "profile.nickname"
+    }
+  },
+  "assets": [],
+  "steps": [
+    {
+      "step_id": "C01",
+      "step_index": 0,
+      "chapter_id": "chapter_01",
+      "title": {
+        "zh-Hans": "果园里有些叶片不太对劲",
+        "en": "果园里有些叶片不太对劲"
+      },
+      "instruction": {
+        "zh-Hans": "阿禾想先把值得训练的小样本挑出来，不然之后的识别工具会学乱。",
+        "en": "阿禾想先把值得训练的小样本挑出来，不然之后的识别工具会学乱。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "你来得正好，我想先把这批果园叶片里最值得留下的小样本挑出来。",
+            "en": "你来得正好，我想先把这批果园叶片里最值得留下的小样本挑出来。"
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "如果先把样本挑稳，后面训练识别工具的时候就不容易学歪。",
+            "en": "如果先把样本挑稳，后面训练识别工具的时候就不容易学歪。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "对，先把能用的留下来，果园后面就会轻松很多。",
+            "en": "对，先把能用的留下来，果园后面就会轻松很多。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "C02",
+      "step_index": 1,
+      "chapter_id": "chapter_02",
+      "title": {
+        "zh-Hans": "挑出可用叶片样本",
+        "en": "挑出可用叶片样本"
+      },
+      "instruction": {
+        "zh-Hans": "从 8 张叶片记录里挑出最适合进入训练准备的 3 张。",
+        "en": "从 8 张叶片记录里挑出最适合进入训练准备的 3 张。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "C03",
+      "step_index": 2,
+      "chapter_id": "chapter_03",
+      "title": {
+        "zh-Hans": "清掉坏样本",
+        "en": "清掉坏样本"
+      },
+      "instruction": {
+        "zh-Hans": "让我们把最后一批数据清洗干净，找出无效干扰。",
+        "en": "让我们把最后一批数据清洗干净，找出无效干扰。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "这张看着像问题，可要是拍糊了，拿去训练反而会害它学错。",
+            "en": "这张看着像问题，可要是拍糊了，拿去训练反而会害它学错。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "好样本不是越多越好，是越清楚越好。先把坏样本拎出去。",
+            "en": "好样本不是越多越好，是越清楚越好。先把坏样本拎出去。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "C04",
+      "step_index": 3,
+      "chapter_id": "chapter_04",
+      "title": {
+        "zh-Hans": "先留哪类样本",
+        "en": "先留哪类样本"
+      },
+      "instruction": {
+        "zh-Hans": "如果只能先留一类最有代表性的样本，你会选哪类？",
+        "en": "如果只能先留一类最有代表性的样本，你会选哪类？"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "C05",
+      "step_index": 4,
+      "chapter_id": "chapter_05",
+      "title": {
+        "zh-Hans": "把样本交给后续训练",
+        "en": "把样本交给后续训练"
+      },
+      "instruction": {
+        "zh-Hans": "这些样本已经能用于后续训练果园小医生了。现在完成这份日常委托。",
+        "en": "这些样本已经能用于后续训练果园小医生了。现在完成这份日常委托。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "celebrate",
+          "text": {
+            "zh-Hans": "我先把你挑好的这组夹出来，明天就能拿去试试训练识别工具了。",
+            "en": "我先把你挑好的这组夹出来，明天就能拿去试试训练识别工具了。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_maimai",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "我会把这一组单独记好，不让它和那些坏样本再混在一起。",
+            "en": "我会把这一组单独记好，不让它和那些坏样本再混在一起。"
+          }
+        }
+      ],
+      "asset_ids": []
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "chapter_01",
+      "chapter_index": 1,
+      "step_id": "C01",
+      "chapter_label": {
+        "zh-Hans": "第 1 章节",
+        "en": "Chapter 1"
+      },
+      "title": {
+        "zh-Hans": "任务开启",
+        "en": "Mission Start"
+      },
+      "description": {
+        "zh-Hans": "明确任务目标，了解任务流程。",
+        "en": "Clarify the mission goal and understand the flow."
+      },
+      "step_ids": [
+        "C01"
+      ]
+    },
+    {
+      "chapter_id": "chapter_02",
+      "chapter_index": 2,
+      "step_id": "C02",
+      "chapter_label": {
+        "zh-Hans": "第 2 章节",
+        "en": "Chapter 2"
+      },
+      "title": {
+        "zh-Hans": "收集数据",
+        "en": "Collect Data"
+      },
+      "description": {
+        "zh-Hans": "找到有用信息，收集重要数据。",
+        "en": "Find useful information and collect important data."
+      },
+      "step_ids": [
+        "C02"
+      ]
+    },
+    {
+      "chapter_id": "chapter_03",
+      "chapter_index": 3,
+      "step_id": "C03",
+      "chapter_label": {
+        "zh-Hans": "第 3 章节",
+        "en": "Chapter 3"
+      },
+      "title": {
+        "zh-Hans": "清洗数据",
+        "en": "Clean Data"
+      },
+      "description": {
+        "zh-Hans": "去掉无用信息，保留可靠数据。",
+        "en": "Remove useless information and keep reliable data."
+      },
+      "step_ids": [
+        "C03"
+      ]
+    },
+    {
+      "chapter_id": "chapter_04",
+      "chapter_index": 4,
+      "step_id": "C04",
+      "chapter_label": {
+        "zh-Hans": "第 4 章节",
+        "en": "Chapter 4"
+      },
+      "title": {
+        "zh-Hans": "数据标记",
+        "en": "Label Data"
+      },
+      "description": {
+        "zh-Hans": "给数据分类，让AI能看懂。",
+        "en": "Classify data so AI can understand it."
+      },
+      "step_ids": [
+        "C04"
+      ]
+    },
+    {
+      "chapter_id": "chapter_05",
+      "chapter_index": 5,
+      "step_id": "C05",
+      "chapter_label": {
+        "zh-Hans": "第 5 章节",
+        "en": "Chapter 5"
+      },
+      "title": {
+        "zh-Hans": "选择策略",
+        "en": "Choose Strategy"
+      },
+      "description": {
+        "zh-Hans": "选择合适方法，确定分析思路。",
+        "en": "Choose a suitable method and analysis path."
+      },
+      "step_ids": [
+        "C05"
+      ]
+    }
+  ]
+}

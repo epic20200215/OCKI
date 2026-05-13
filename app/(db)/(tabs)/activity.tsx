@@ -1,21 +1,53 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Alert, Image, ImageBackground, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo, useState } from 'react';
+import {
+  Alert,
+  Image,
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ImageSourcePropType,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 
+import { OckiFigmaStage } from '@/components/ui/OckiFigmaStage';
 import { OckiTopStatusBar } from '@/components/ui/OckiTopStatusBar';
 import { playUiTap } from '@/lib/audio/uiFeedback';
 import { useUserStore } from '@/lib/stores/userStore';
+import { OckiFontStyles } from '@/lib/theme/typography';
+
+type LeaderboardMode = 'week' | 'month';
 
 type BoardUser = {
   id: string;
   name: string;
-  xp: number;
+  score: number;
+  avatar: ImageSourcePropType;
+  tint: string;
+  seedOrder: number;
+};
+
+type BoardConfig = {
+  mode: LeaderboardMode;
+  titlePrefix: string;
+  titleHot: string;
+  groupLabel: string;
+  groupSizeLabel: string;
+  subtitle: string;
+  summaryPeriod: string;
+  scoreUnit: string;
+  topScoreUnit: string;
+  countdownMinutes: number;
 };
 
 const BG = require('../../../assets/images/home/home-background.png');
 const HEADER = require('../../../assets/images/activity/activity-header-banner-v2.png');
-const WEEK_TAB = require('../../../assets/images/activity/activity-tab-week-active.png');
-const MONTH_TAB = require('../../../assets/images/activity/activity-tab-month-idle.png');
+const TAB_ACTIVE = require('../../../assets/images/activity/activity-tab-active.png');
+const TAB_IDLE = require('../../../assets/images/activity/activity-tab-idle.png');
 const PANEL = require('../../../assets/images/activity/leaderboard-panel-v2.png');
 const PODIUM_GOLD = require('../../../assets/images/activity/podium-card-gold-v2.png');
 const PODIUM_BLUE = require('../../../assets/images/activity/podium-card-blue-v2.png');
@@ -23,37 +55,156 @@ const PODIUM_ORANGE = require('../../../assets/images/activity/podium-card-orang
 const BADGE_1 = require('../../../assets/images/activity/rank-badge-1-v2.png');
 const BADGE_2 = require('../../../assets/images/activity/rank-badge-2-v2.png');
 const BADGE_3 = require('../../../assets/images/activity/rank-badge-3-v2.png');
-const ROW_HIGHLIGHT = require('../../../assets/images/activity/leaderboard-row-highlight-v2.png');
 const SUMMARY_PANEL = require('../../../assets/images/activity/summary-panel-v2.png');
-const REWARD_RIBBON = require('../../../assets/images/activity/reward-ribbon-v2.png');
+const REWARD_RIBBON = require('../../../assets/images/activity/reward-ribbon-v2-gem.png');
 const GEM_ICON = require('../../../assets/images/home/icon-gem.png');
-const PLAYER_AVATAR = require('../../../assets/images/ocki-male.png');
 
-const SEEDED_SELF_XP = 398;
-const TOP_THREE_REWARDS = [120, 80, 50] as const;
-const FAKE_USERS: BoardUser[] = [
-  { id: 'u_xiaoyu', name: '小宇同学', xp: 520 },
-  { id: 'u_tangtang', name: '糖糖', xp: 475 },
-  { id: 'u_prince', name: '星星王子', xp: 410 },
-  { id: 'u_shumiao', name: '小树芽', xp: 365 },
-  { id: 'u_xingtang', name: '星星糖', xp: 342 },
-  { id: 'u_xiaoyu_rain', name: '小雨', xp: 310 },
-  { id: 'u_lele', name: '乐乐', xp: 280 },
-  { id: 'u_doudou', name: '豆豆', xp: 260 },
-  { id: 'u_xiaoju', name: '小橘', xp: 230 },
-];
+const AVATAR_MALE = require('../../../assets/images/ocki-male.png');
+const AVATAR_FEMALE = require('../../../assets/images/ocki-female.png');
+
+const AVATAR_POOL = [AVATAR_MALE, AVATAR_FEMALE];
+const TINT_POOL = ['#DFF2FF', '#FFE5F1', '#EAF5FF', '#FFF0E2', '#E9F7D7', '#F4EAFF', '#FFE3AA', '#E9FBFF'];
+
+const WEEK_SELF_SCORE = 666;
+const MONTH_SELF_STREAK = 16;
+const TOP_THREE_REWARDS = [80, 50, 20] as const;
+const MONTH_ROW_REWARDS = [80, 70, 60, 50, 40, 30, 20] as const;
+
+const BOARD_CONFIGS: Record<LeaderboardMode, BoardConfig> = {
+  week: {
+    mode: 'week',
+    titlePrefix: '本周段位',
+    titleHot: '积分榜',
+    groupLabel: '本周小组赛',
+    groupSizeLabel: '本组 10 人',
+    subtitle: '按本周获得的段位积分排名',
+    summaryPeriod: '本周',
+    scoreUnit: '积分',
+    topScoreUnit: '积分',
+    countdownMinutes: 2 * 24 * 60 + 12 * 60 + 45,
+  },
+  month: {
+    mode: 'month',
+    titlePrefix: '本月',
+    titleHot: '连胜榜',
+    groupLabel: '本月小组赛',
+    groupSizeLabel: '本组 100 人',
+    subtitle: '按本月连胜天数排名',
+    summaryPeriod: '本月',
+    scoreUnit: '连胜',
+    topScoreUnit: '天连胜',
+    countdownMinutes: 8 * 24 * 60 + 23 * 60 + 59,
+  },
+};
+
+const WEEK_USERS = makeUsers([
+  ['u_tiantian', '甜甜圈', 999],
+  ['u_xiaofei', '小飞侠', 824],
+  ['u_prince', '星星王子', 722],
+  ['u_shumiao', '小树芽', 555],
+  ['u_xingtang', '星星糖', 444],
+  ['u_xiaoyu', '小雨', 333],
+  ['u_lele', '乐乐', 222],
+  ['u_doudou', '豆豆', 111],
+  ['u_xiaoju', '小橘', 11],
+]);
+
+const MONTH_USERS = makeUsers([
+  ['m_tiantian', '甜甜圈', 26],
+  ['m_xiaofei', '小飞侠', 24],
+  ['m_prince', '星星王子', 22],
+  ['m_shumiao', '小树芽', 15],
+  ['m_xingtang', '星星糖', 14],
+  ['m_xiaoyu', '小雨', 13],
+  ['m_lele', '乐乐', 12],
+  ['m_doudou', '豆豆', 11],
+  ['m_xiaoju', '小橘', 10],
+  ['m_mili', '米粒', 9],
+  ['m_qingqing', '晴晴', 8],
+  ['m_paopao', '泡泡', 7],
+  ['m_keke', '可可', 6],
+  ['m_buding', '小布丁', 5],
+  ['m_ali', '阿栗', 4],
+  ['m_haixing', '小海星', 3],
+  ['m_taotao', '桃桃', 2],
+  ['m_lanlan', '蓝蓝', 1],
+]);
+
+const OUTLINE_OFFSETS = [
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+  [-1, 0],
+  [1, 0],
+  [-1, 1],
+  [0, 1],
+  [1, 1],
+] as const;
+
+function makeUsers(entries: [string, string, number][]) {
+  return entries.map(([id, name, score], index) => ({
+    id,
+    name,
+    score,
+    avatar: AVATAR_POOL[index % AVATAR_POOL.length],
+    tint: TINT_POOL[index % TINT_POOL.length],
+    seedOrder: index,
+  }));
+}
 
 function minutesToCountdown(totalMinutes: number) {
   const days = Math.floor(totalMinutes / (24 * 60));
   const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
   const minutes = totalMinutes % 60;
-  return `剩余 ${days}天 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:30`;
+  return `剩余 ${days}天 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:59`;
 }
 
-function Avatar({ size, tint }: { size: number; tint: string }) {
+function sortRows(rows: BoardUser[]) {
+  return [...rows].sort((a, b) => b.score - a.score || a.seedOrder - b.seedOrder);
+}
+
+function rewardForRank(mode: LeaderboardMode, rank: number) {
+  if (rank <= 3) return TOP_THREE_REWARDS[rank - 1];
+  if (mode === 'month' && rank <= 10) return MONTH_ROW_REWARDS[rank - 4];
+  return null;
+}
+
+function OutlinedText({
+  children,
+  strokeColor,
+  strokeWidth = 1,
+  style,
+  textStyle,
+}: {
+  children: string;
+  strokeColor: string;
+  strokeWidth?: number;
+  style: ViewStyle;
+  textStyle: TextStyle;
+}) {
   return (
-    <View style={[styles.avatarFrame, { width: size, height: size, borderRadius: size / 2, backgroundColor: tint }]}>
-      <Image source={PLAYER_AVATAR} style={styles.avatarImage} resizeMode="cover" />
+    <View pointerEvents="none" style={style}>
+      {OUTLINE_OFFSETS.map(([x, y]) => (
+        <Text
+          key={`${x}-${y}`}
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.outlineText, textStyle, { color: strokeColor, left: x * strokeWidth, top: y * strokeWidth }]}
+          numberOfLines={1}
+          allowFontScaling={false}>
+          {children}
+        </Text>
+      ))}
+      <Text style={[styles.outlineText, textStyle]} numberOfLines={1} allowFontScaling={false}>
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+function Avatar({ row, size }: { row: BoardUser; size: number }) {
+  return (
+    <View style={[styles.avatarFrame, { width: size, height: size, borderRadius: size / 2, backgroundColor: row.tint }]}>
+      <Image source={row.avatar} style={styles.avatarImage} resizeMode="cover" />
     </View>
   );
 }
@@ -62,193 +213,294 @@ function ActivityPill({
   icon,
   label,
   tone,
+  style,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   tone: 'blue' | 'green';
+  style: ViewStyle;
 }) {
+  const isBlue = tone === 'blue';
+
   return (
-    <View style={[styles.infoPill, tone === 'blue' ? styles.infoPillBlue : styles.infoPillGreen]}>
-      <Ionicons name={icon} size={17} color={tone === 'blue' ? '#1672C9' : '#3D8B22'} />
-      <Text style={[styles.infoPillText, tone === 'blue' ? styles.infoPillTextBlue : styles.infoPillTextGreen]}>
+    <View style={[styles.infoPill, isBlue ? styles.infoPillBlue : styles.infoPillGreen, style]}>
+      <Ionicons name={icon} size={12} color={isBlue ? '#1672C9' : '#3D8B22'} />
+      <Text style={[styles.infoPillText, isBlue ? styles.infoPillTextBlue : styles.infoPillTextGreen]} numberOfLines={1} allowFontScaling={false}>
         {label}
       </Text>
     </View>
   );
 }
 
-function PodiumCard({
-  row,
-  rank,
-  reward,
-  source,
-  badge,
-  tall,
-  tint,
-}: {
-  row: BoardUser;
-  rank: 1 | 2 | 3;
-  reward: number;
-  source: number;
-  badge: number;
-  tall?: boolean;
-  tint: string;
-}) {
+function RewardRibbon({ reward, style }: { reward: number; style: ViewStyle }) {
   return (
-    <ImageBackground
-      source={source}
-      resizeMode="contain"
-      style={[styles.podiumCard, tall && styles.podiumCardTall]}
-      accessibilityLabel={`第 ${rank} 名`}
-    >
-      <Image source={badge} style={styles.rankBadge} resizeMode="contain" />
-      <Avatar size={tall ? 56 : 50} tint={tint} />
-      <Text style={styles.podiumName} numberOfLines={1}>{row.name}</Text>
-      <Text style={styles.podiumXp}><Text style={styles.podiumXpNumber}>{row.xp}</Text> 积分</Text>
-      <View style={styles.rewardRibbon}>
-        <Image source={REWARD_RIBBON} style={styles.rewardRibbonBg} resizeMode="stretch" />
-        <Image source={GEM_ICON} style={styles.rewardGem} resizeMode="contain" />
-        <Text style={styles.rewardText}>x{reward}</Text>
-      </View>
+    <ImageBackground source={REWARD_RIBBON} resizeMode="stretch" style={[styles.rewardRibbon, style]}>
+      <Image source={GEM_ICON} style={styles.rewardGem} resizeMode="contain" />
+      <OutlinedText
+        strokeColor="#7A270E"
+        style={styles.rewardTextBox}
+        textStyle={styles.rewardText}
+        strokeWidth={1}
+      >{`x${reward}`}</OutlinedText>
     </ImageBackground>
   );
 }
 
-function BoardRow({ row, rank, self, compact }: { row: BoardUser; rank: number; self: boolean; compact: boolean }) {
+function PodiumCard({
+  row,
+  rank,
+  config,
+  source,
+  badge,
+  style,
+}: {
+  row: BoardUser;
+  rank: 1 | 2 | 3;
+  config: BoardConfig;
+  source: ImageSourcePropType;
+  badge: ImageSourcePropType;
+  style: ViewStyle;
+}) {
+  const reward = rewardForRank(config.mode, rank) ?? 0;
+  const tall = rank === 1;
+
   return (
-    <View style={[styles.rowWrap, compact && styles.rowWrapCompact]}>
-      {self ? <Image source={ROW_HIGHLIGHT} style={styles.rowHighlight} resizeMode="stretch" /> : null}
-      <Text style={[styles.rowRank, self && styles.selfText]}>{rank}</Text>
-      <Avatar size={compact ? 30 : 34} tint={self ? '#FFE3AA' : '#DFF2FF'} />
-      <Text style={styles.rowName} numberOfLines={1}>{row.name}</Text>
-      <Text style={[styles.rowXp, self && styles.selfText]}>{row.xp} 积分</Text>
+    <View style={[styles.podiumSlot, style]}>
+      <ImageBackground source={source} resizeMode="stretch" style={styles.podiumBg}>
+        <Image source={badge} style={[styles.rankBadge, tall && styles.rankBadgeTall]} resizeMode="contain" />
+        <Avatar row={row} size={tall ? 56 : 50} />
+        <Text style={styles.podiumName} numberOfLines={1} allowFontScaling={false}>
+          {row.name}
+        </Text>
+        <Text style={styles.podiumScore} numberOfLines={1} allowFontScaling={false}>
+          <Text style={styles.podiumScoreNumber}>{row.score}</Text>
+          {config.mode === 'month' ? config.topScoreUnit : ` ${config.topScoreUnit}`}
+        </Text>
+      </ImageBackground>
+      <RewardRibbon reward={reward} style={styles.podiumReward} />
     </View>
   );
 }
 
+function BoardRow({
+  row,
+  rank,
+  self,
+  config,
+}: {
+  row: BoardUser;
+  rank: number;
+  self: boolean;
+  config: BoardConfig;
+}) {
+  const monthMode = config.mode === 'month';
+  const reward = rewardForRank(config.mode, rank);
+
+  return (
+    <View style={styles.rowWrap}>
+      <Text style={[styles.rowRank, self && styles.selfText]} allowFontScaling={false}>
+        {rank}
+      </Text>
+      <Avatar row={row} size={20} />
+      <Text style={[styles.rowName, self && styles.selfText]} numberOfLines={1} allowFontScaling={false}>
+        {row.name}
+      </Text>
+      {monthMode && reward ? (
+        <View style={styles.rowReward}>
+          <Text style={styles.rowRewardGem} allowFontScaling={false}>
+            ◆
+          </Text>
+          <Text style={styles.rowRewardText} allowFontScaling={false}>
+            x{reward}
+          </Text>
+        </View>
+      ) : null}
+      <Text style={styles.rowScore} numberOfLines={1} allowFontScaling={false}>
+        {row.score}
+        {monthMode ? ' 天连胜' : '积分'}
+      </Text>
+    </View>
+  );
+}
+
+function ActivityTabButton({
+  active,
+  label,
+  onPress,
+  left,
+}: {
+  active: boolean;
+  label: string;
+  onPress: () => void;
+  left: number;
+}) {
+  return (
+    <Pressable style={[styles.activityTabPressable, { left }]} onPress={onPress}>
+      <Image source={active ? TAB_ACTIVE : TAB_IDLE} resizeMode="stretch" style={styles.activityTabImage} />
+      {active ? (
+        <OutlinedText
+          strokeColor="#4E2803"
+          style={styles.activityTabTextBox}
+          textStyle={styles.activityTabTextActive}
+          strokeWidth={1}>
+          {label}
+        </OutlinedText>
+      ) : (
+        <Text style={styles.activityTabTextIdle} numberOfLines={1} allowFontScaling={false}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
 export default function ActivityTab() {
-  const { height } = useWindowDimensions();
-  const compact = height < 940;
-  const weeklyXp = useUserStore((s) => s.weeklyRankXp);
+  const [mode, setMode] = useState<LeaderboardMode>('week');
   const addGems = useUserStore((s) => s.addGems);
   const weeklyLeaderboard = useUserStore((s) => s.weeklyLeaderboard);
   const activateCurrentLeaderboardWeek = useUserStore((s) => s.activateCurrentLeaderboardWeek);
   const settleWeeklyLeaderboard = useUserStore((s) => s.settleWeeklyLeaderboard);
-  const selfXp = weeklyXp > 0 ? weeklyXp : SEEDED_SELF_XP;
-  const rows = [...FAKE_USERS, { id: 'self', name: '我', xp: selfXp }]
-    .sort((a, b) => b.xp - a.xp)
-    .slice(0, 10);
+  const config = BOARD_CONFIGS[mode];
+
+  const rows = useMemo(() => {
+    const selfScore = mode === 'week' ? WEEK_SELF_SCORE : MONTH_SELF_STREAK;
+    const users = mode === 'week' ? WEEK_USERS : MONTH_USERS;
+    return sortRows([
+      ...users,
+      {
+        id: 'self',
+        name: '我的昵称',
+        score: selfScore,
+        avatar: AVATAR_FEMALE,
+        tint: '#FFE3AA',
+        seedOrder: 3.5,
+      },
+    ]).slice(0, mode === 'week' ? 10 : 100);
+  }, [mode]);
+
   const topThree = rows.slice(0, 3);
   const listRows = rows.slice(3);
   const myRank = rows.findIndex((row) => row.id === 'self') + 1;
-  const thirdXp = rows[2]?.xp ?? 0;
-  const gapToThird = Math.max(0, thirdXp - selfXp + 1);
-  const canReward = myRank > 0 && myRank <= 3;
+  const countdown = minutesToCountdown(config.countdownMinutes);
   const status = weeklyLeaderboard.status;
-  const countdown = minutesToCountdown(2 * 24 * 60 + 12 * 60 + 45);
+
+  const summaryScore = mode === 'week' ? 398 : MONTH_SELF_STREAK;
+  const summaryScoreText = mode === 'week' ? `${summaryScore}积分` : `${summaryScore} 连胜`;
+  const summaryGapText = mode === 'week' ? '还差 12 积分' : '差 6 连胜';
+
+  const switchMode = (nextMode: LeaderboardMode) => {
+    void playUiTap();
+    setMode(nextMode);
+  };
 
   const handleSettlement = () => {
     void playUiTap();
-    if (status === 'pending_claim' && canReward) {
-      addGems(myRank === 1 ? 120 : myRank === 2 ? 80 : 50);
+    if (status === 'pending_claim' && myRank > 0 && myRank <= 3) {
+      addGems(myRank === 1 ? 80 : myRank === 2 ? 50 : 20);
     }
     settleWeeklyLeaderboard('pending_continue');
     activateCurrentLeaderboardWeek();
   };
 
-  const openMonth = () => {
-    void playUiTap();
-    Alert.alert('本月活动', '月榜活动正在准备中，先参加本周小组赛。');
-  };
-
   const openRewardInfo = () => {
     void playUiTap();
-    Alert.alert('排行榜奖励', '每周按段位积分排名。前三名可获得晶币奖励，点击领取后进入新一周。');
+    Alert.alert(
+      '排行榜规则',
+      mode === 'week'
+        ? '每周按段位积分排名。前三名可获得晶币奖励，领取后进入新一周。'
+        : '每月按连胜天数排名。前十名可获得晶币奖励，继续下滑可查看本组 100 人。'
+    );
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <Image source={BG} style={styles.bg} resizeMode="cover" blurRadius={3} />
-      <View style={styles.bgWash} />
-      <View style={styles.topSlot}>
-        <OckiTopStatusBar />
-      </View>
-
-      <View style={[styles.content, compact && styles.contentCompact]}>
-        <Image source={HEADER} style={[styles.header, compact && styles.headerCompact]} resizeMode="contain" />
-
-        <View style={[styles.tabs, compact && styles.tabsCompact]}>
-          <ImageBackground source={WEEK_TAB} resizeMode="stretch" style={styles.activityTab}>
-            <Ionicons name="star" size={22} color="#FFF176" />
-            <Text style={styles.weekTabText}>本周活动</Text>
-          </ImageBackground>
-          <Pressable style={styles.monthTabPressable} onPress={openMonth}>
-            <ImageBackground source={MONTH_TAB} resizeMode="stretch" style={styles.activityTab}>
-              <Text style={styles.monthTabText}>本月活动</Text>
-              <View style={styles.redDot} />
-            </ImageBackground>
-          </Pressable>
+    <View style={styles.safe}>
+      <Image source={BG} style={styles.bg} resizeMode="cover" />
+      <OckiFigmaStage>
+        <View style={styles.topBarSlot}>
+          <OckiTopStatusBar />
         </View>
 
-        <ImageBackground source={PANEL} resizeMode="stretch" style={[styles.panel, compact && styles.panelCompact]}>
-          <View style={styles.panelHeader}>
-            <View style={styles.panelTitleWrap}>
-              <Text style={styles.panelTitle}>本周段位<Text style={styles.panelTitleHot}>积分榜</Text></Text>
-              <View style={styles.pillRow}>
-                <ActivityPill icon="people" label="本周小组赛" tone="blue" />
-                <ActivityPill icon="person" label="本组 10 人" tone="green" />
-              </View>
-              <Text style={styles.panelSubtitle}>按本周获得的段位积分排名</Text>
-            </View>
-            <Pressable style={styles.countdownBox} onPress={openRewardInfo}>
-              <Ionicons name="time-outline" size={19} color="#9B5124" />
-              <Text style={styles.countdownText}>{countdown}</Text>
-            </Pressable>
+        <Image source={HEADER} style={styles.header} resizeMode="stretch" />
+
+        <View style={styles.tabs}>
+          <ActivityTabButton active={mode === 'week'} label="本周活动" onPress={() => switchMode('week')} left={0} />
+          <ActivityTabButton active={mode === 'month'} label="本月活动" onPress={() => switchMode('month')} left={150} />
+        </View>
+
+        <ImageBackground source={PANEL} resizeMode="stretch" style={styles.panel}>
+          <View style={styles.panelTitleRow}>
+            <Text style={styles.panelTitle} numberOfLines={1} allowFontScaling={false}>
+              {config.titlePrefix}
+            </Text>
+            <Text style={[styles.panelTitle, styles.panelTitleHot]} numberOfLines={1} allowFontScaling={false}>
+              {config.titleHot}
+            </Text>
           </View>
 
-          {status !== 'active' ? (
+          <Pressable style={styles.countdownBox} onPress={openRewardInfo}>
+            <Ionicons name="time-outline" size={14} color="#9B5124" />
+            <Text style={styles.countdownText} numberOfLines={1} allowFontScaling={false}>
+              {countdown}
+            </Text>
+          </Pressable>
+
+          <Text style={styles.panelSubtitle} numberOfLines={1} allowFontScaling={false}>
+            {config.subtitle}
+          </Text>
+          <ActivityPill icon="people" label={config.groupLabel} tone="blue" style={styles.groupPill} />
+          <ActivityPill icon="person" label={config.groupSizeLabel} tone="green" style={styles.peoplePill} />
+
+          {mode === 'week' && status !== 'active' ? (
             <Pressable style={styles.settleButton} onPress={handleSettlement}>
-              <Text style={styles.settleText}>{status === 'pending_claim' ? '领取奖励' : '继续参加'}</Text>
+              <OutlinedText strokeColor="#8A3E14" style={styles.settleTextBox} textStyle={styles.settleText} strokeWidth={1}>
+                {status === 'pending_claim' ? '领取奖励' : '继续参加'}
+              </OutlinedText>
             </Pressable>
           ) : null}
 
-          <View style={[styles.podium, compact && styles.podiumCompact]}>
-            {topThree[1] ? (
-              <PodiumCard row={topThree[1]} rank={2} reward={TOP_THREE_REWARDS[1]} source={PODIUM_BLUE} badge={BADGE_2} tint="#EAF5FF" />
-            ) : null}
-            {topThree[0] ? (
-              <PodiumCard row={topThree[0]} rank={1} reward={TOP_THREE_REWARDS[0]} source={PODIUM_GOLD} badge={BADGE_1} tall tint="#E8F4FF" />
-            ) : null}
-            {topThree[2] ? (
-              <PodiumCard row={topThree[2]} rank={3} reward={TOP_THREE_REWARDS[2]} source={PODIUM_ORANGE} badge={BADGE_3} tint="#FFF0E2" />
-            ) : null}
-          </View>
+          {topThree[1] ? <PodiumCard row={topThree[1]} rank={2} config={config} source={PODIUM_BLUE} badge={BADGE_2} style={styles.podium2} /> : null}
+          {topThree[0] ? <PodiumCard row={topThree[0]} rank={1} config={config} source={PODIUM_GOLD} badge={BADGE_1} style={styles.podium1} /> : null}
+          {topThree[2] ? <PodiumCard row={topThree[2]} rank={3} config={config} source={PODIUM_ORANGE} badge={BADGE_3} style={styles.podium3} /> : null}
 
           <View style={styles.listPanel}>
-            {listRows.map((row, index) => (
-              <BoardRow key={row.id} row={row} rank={index + 4} self={row.id === 'self'} compact={compact} />
-            ))}
+            <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false} nestedScrollEnabled>
+              {listRows.map((row, index) => (
+                <BoardRow key={row.id} row={row} rank={index + 4} self={row.id === 'self'} config={config} />
+              ))}
+            </ScrollView>
           </View>
 
           <ImageBackground source={SUMMARY_PANEL} resizeMode="stretch" style={styles.summaryPanel}>
-            <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>我的排名</Text>
-              <Text style={styles.summaryValue}>#{myRank || '-'}</Text>
+            <View style={styles.summaryCellLeft}>
+              <Text style={styles.summaryLabel} allowFontScaling={false}>
+                我的排名
+              </Text>
+              <Text style={styles.summaryValue} allowFontScaling={false}>
+                #{myRank || '-'}
+              </Text>
             </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>本周</Text>
-              <Text style={styles.summaryValue}>{selfXp}<Text style={styles.summaryUnit}> 积分</Text></Text>
+            <View style={styles.summaryDividerLeft} />
+            <View style={styles.summaryCellCenter}>
+              <Text style={styles.summaryLabel} allowFontScaling={false}>
+                {config.summaryPeriod}
+              </Text>
+              <Text style={styles.summaryValueSmall} numberOfLines={1} allowFontScaling={false}>
+                {summaryScoreText}
+              </Text>
             </View>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryCell}>
-              <Text style={styles.summaryLabel}>距离第 3 名</Text>
-              <Text style={styles.summarySmall}>还差 <Text style={styles.summaryValueInline}>{gapToThird}</Text> 积分</Text>
+            <View style={styles.summaryDividerRight} />
+            <View style={styles.summaryCellRight}>
+              <Text style={styles.summaryLabel} allowFontScaling={false}>
+                距离第 3 名
+              </Text>
+              <Text style={styles.summaryGap} numberOfLines={1} allowFontScaling={false}>
+                {summaryGapText}
+              </Text>
             </View>
           </ImageBackground>
         </ImageBackground>
-      </View>
-    </SafeAreaView>
+      </OckiFigmaStage>
+    </View>
   );
 }
 
@@ -259,135 +511,165 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bg: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '100%',
+    position: 'absolute',
+    left: '-4%',
+    top: '-2%',
+    width: '108%',
+    height: '104%',
   },
-  bgWash: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  topSlot: {
-    paddingHorizontal: 10,
-    zIndex: 8,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 430,
-    paddingHorizontal: 8,
-    paddingTop: 0,
-    paddingBottom: 4,
-  },
-  contentCompact: {
-    paddingTop: 0,
+  topBarSlot: {
+    position: 'absolute',
+    left: 4,
+    top: 0,
+    width: 385,
+    height: 120,
   },
   header: {
-    width: '100%',
-    height: 110,
-    marginTop: -4,
-    zIndex: 3,
-  },
-  headerCompact: {
-    height: 104,
+    position: 'absolute',
+    left: 18,
+    top: 100,
+    width: 356,
+    height: 122,
   },
   tabs: {
-    width: '88%',
-    height: 48,
-    flexDirection: 'row',
-    marginTop: -18,
-    zIndex: 4,
-  },
-  tabsCompact: {
-    height: 44,
-    marginTop: -18,
-  },
-  activityTab: {
-    flex: 1,
-    height: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  monthTabPressable: {
-    flex: 1,
-  },
-  weekTabText: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    lineHeight: 27,
-    fontWeight: '900',
-    textShadowColor: '#8A3E14',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 0,
-  },
-  monthTabText: {
-    color: '#4A3321',
-    fontSize: 22,
-    lineHeight: 27,
-    fontWeight: '900',
-  },
-  redDot: {
     position: 'absolute',
-    right: 22,
-    top: 9,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: '#4A1E10',
-    backgroundColor: '#F04B20',
+    left: 46,
+    top: 189,
+    width: 300,
+    height: 58,
+    zIndex: 6,
+  },
+  activityTabPressable: {
+    position: 'absolute',
+    top: 4,
+    width: 150,
+    height: 50,
+  },
+  activityTabImage: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 150,
+    height: 50,
+  },
+  activityTabTextBox: {
+    position: 'absolute',
+    left: 8,
+    top: 12,
+    width: 134,
+    height: 32,
+  },
+  activityTabTextActive: {
+    ...OckiFontStyles.fontCartoon,
+    width: 134,
+    height: 32,
+    color: '#FFFFFF',
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  activityTabTextIdle: {
+    ...OckiFontStyles.fontCartoon,
+    position: 'absolute',
+    left: 8,
+    top: 12,
+    width: 134,
+    height: 32,
+    color: '#4B2E15',
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   panel: {
-    flex: 1,
-    width: '92%',
-    marginTop: -7,
-    paddingHorizontal: 20,
-    paddingTop: 28,
-    paddingBottom: 16,
+    position: 'absolute',
+    left: 14,
+    top: 223,
+    width: 365,
+    height: 522,
+    overflow: 'visible',
   },
-  panelCompact: {
-    paddingTop: 24,
-    paddingBottom: 13,
-  },
-  panelHeader: {
-    height: 88,
+  panelTitleRow: {
+    position: 'absolute',
+    left: 32,
+    top: 32,
+    width: 190,
+    height: 50,
     flexDirection: 'row',
-    gap: 6,
-  },
-  panelTitleWrap: {
-    flex: 1,
     alignItems: 'center',
   },
   panelTitle: {
+    ...OckiFontStyles.fontTitle,
     color: '#2B1D15',
-    fontSize: 25,
-    lineHeight: 31,
+    fontSize: 28,
+    lineHeight: 34,
     fontWeight: '900',
+    includeFontPadding: false,
   },
   panelTitleHot: {
     color: '#F05A28',
   },
-  pillRow: {
-    marginTop: 5,
+  countdownBox: {
+    position: 'absolute',
+    left: 225,
+    top: 39,
+    width: 107,
+    height: 33,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#C99250',
+    backgroundColor: '#FFF9EF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 3,
+    paddingHorizontal: 4,
+  },
+  countdownText: {
+    flex: 1,
+    color: '#7B301A',
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: '900',
+    includeFontPadding: false,
+  },
+  panelSubtitle: {
+    position: 'absolute',
+    left: 90,
+    top: 79,
+    width: 186,
+    height: 25,
+    color: '#3D2412',
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   infoPill: {
-    minHeight: 27,
-    borderRadius: 7,
-    borderWidth: 2,
+    position: 'absolute',
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
+    gap: 4,
+    paddingHorizontal: 7,
     backgroundColor: '#F7FBFF',
+  },
+  groupPill: {
+    left: 92,
+    top: 110,
+    width: 84,
+  },
+  peoplePill: {
+    left: 188,
+    top: 110,
+    width: 84,
   },
   infoPillBlue: {
     borderColor: '#8DBDEB',
@@ -397,9 +679,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#F2FFE9',
   },
   infoPillText: {
-    fontSize: 13,
-    lineHeight: 16,
+    ...OckiFontStyles.fontCartoon,
+    fontSize: 10,
+    lineHeight: 14,
     fontWeight: '900',
+    includeFontPadding: false,
   },
   infoPillTextBlue: {
     color: '#1672C9',
@@ -407,79 +691,71 @@ const styles = StyleSheet.create({
   infoPillTextGreen: {
     color: '#3D8B22',
   },
-  panelSubtitle: {
-    marginTop: 7,
-    color: '#2C231F',
-    fontSize: 14,
-    lineHeight: 17,
-    fontWeight: '900',
-  },
-  countdownBox: {
-    marginTop: 11,
-    width: 126,
-    height: 36,
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: '#D39A5A',
-    backgroundColor: '#FFF9EC',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  countdownText: {
-    color: '#6B351B',
-    fontSize: 10,
-    lineHeight: 15,
-    fontWeight: '900',
-  },
   settleButton: {
     position: 'absolute',
-    right: 24,
+    right: 26,
     top: 76,
-    zIndex: 5,
-    height: 34,
-    minWidth: 86,
-    borderRadius: 15,
+    zIndex: 8,
+    width: 82,
+    height: 30,
+    borderRadius: 14,
+    backgroundColor: '#FFC222',
     borderWidth: 2,
     borderColor: '#8B5D1B',
-    backgroundColor: '#FFC222',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 10,
+  },
+  settleTextBox: {
+    position: 'absolute',
+    left: 0,
+    top: 5,
+    width: 82,
+    height: 20,
   },
   settleText: {
+    ...OckiFontStyles.fontCartoon,
     color: '#FFFFFF',
+    width: 82,
+    height: 20,
     fontSize: 14,
+    lineHeight: 18,
     fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  podium: {
-    height: 198,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    gap: 0,
-    marginTop: 5,
+  podiumSlot: {
+    position: 'absolute',
   },
-  podiumCompact: {
-    height: 184,
+  podium1: {
+    left: 124,
+    top: 115,
+    width: 118,
+    height: 205,
   },
-  podiumCard: {
-    width: '31%',
-    height: 174,
+  podium2: {
+    left: 24,
+    top: 140,
+    width: 110,
+    height: 180,
+  },
+  podium3: {
+    left: 231,
+    top: 140,
+    width: 110,
+    height: 180,
+  },
+  podiumBg: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
-    paddingTop: 54,
-  },
-  podiumCardTall: {
-    height: 198,
-    width: '32%',
-    paddingTop: 63,
+    paddingTop: 58,
   },
   rankBadge: {
     position: 'absolute',
-    top: 8,
+    top: 0,
     width: 42,
-    height: 40,
+    height: 42,
+  },
+  rankBadgeTall: {
+    top: 0,
   },
   avatarFrame: {
     borderWidth: 2,
@@ -493,143 +769,229 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   podiumName: {
-    marginTop: 4,
+    ...OckiFontStyles.fontTitle,
+    marginTop: 10,
+    width: 86,
     color: '#4A2F20',
-    fontSize: 12,
+    fontSize: 13,
     lineHeight: 16,
     fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  podiumXp: {
-    color: '#4A2F20',
+  podiumScore: {
+    ...OckiFontStyles.fontTitle,
+    width: 96,
+    color: '#E14A20',
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  podiumXpNumber: {
-    color: '#D85A2B',
-    fontSize: 17,
+  podiumScoreNumber: {
+    fontSize: 16,
+  },
+  podiumReward: {
+    position: 'absolute',
+    left: 9,
+    bottom: 0,
+    width: 92,
+    height: 43,
   },
   rewardRibbon: {
-    position: 'absolute',
-    bottom: 15,
-    width: 76,
-    height: 25,
-    alignItems: 'center',
     justifyContent: 'center',
-  },
-  rewardRibbonBg: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '100%',
   },
   rewardGem: {
     position: 'absolute',
-    left: 14,
-    width: 18,
+    left: 21,
+    top: 14,
+    width: 17,
+    height: 17,
+  },
+  rewardTextBox: {
+    position: 'absolute',
+    left: 42,
+    top: 12,
+    width: 41,
     height: 18,
   },
   rewardText: {
-    marginLeft: 20,
+    ...OckiFontStyles.fontCartoon,
+    width: 41,
+    height: 18,
     color: '#FFFFFF',
     fontSize: 15,
-    lineHeight: 19,
+    lineHeight: 18,
     fontWeight: '900',
+    includeFontPadding: false,
   },
   listPanel: {
-    height: 233,
-    marginTop: 2,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: '#E2B46F',
-    backgroundColor: '#FFF9EC',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    gap: 1,
+    position: 'absolute',
+    left: 18,
+    top: 320,
+    width: 329,
+    height: 152,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#F0CF95',
+    backgroundColor: 'rgba(255,253,247,0.88)',
+    overflow: 'hidden',
+    paddingTop: 5,
+  },
+  listContent: {
+    paddingBottom: 8,
   },
   rowWrap: {
-    height: 35,
+    height: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  rowWrapCompact: {
-    height: 31,
-  },
-  rowHighlight: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '100%',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(234,203,149,0.48)',
   },
   rowRank: {
-    width: 30,
-    textAlign: 'center',
-    color: '#3B241A',
-    fontSize: 17,
-    lineHeight: 21,
+    ...OckiFontStyles.fontTitle,
+    width: 42,
+    color: '#3D2412',
+    fontSize: 15,
+    lineHeight: 18,
     fontWeight: '900',
-    zIndex: 2,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   selfText: {
-    color: '#D95B2D',
+    color: '#D8491E',
   },
   rowName: {
-    flex: 1,
-    color: '#3B241A',
-    fontSize: 16,
-    lineHeight: 20,
+    ...OckiFontStyles.fontTitle,
+    marginLeft: 14,
+    width: 84,
+    color: '#3D2412',
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '900',
-    zIndex: 2,
+    includeFontPadding: false,
   },
-  rowXp: {
-    color: '#3B241A',
-    fontSize: 15,
-    lineHeight: 19,
-    fontWeight: '900',
-    zIndex: 2,
-  },
-  summaryPanel: {
-    height: 64,
-    marginTop: 6,
+  rowReward: {
+    width: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-  },
-  summaryCell: {
-    flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
   },
-  summaryDivider: {
-    width: 2,
+  rowRewardGem: {
+    color: '#D8491E',
+    fontSize: 10,
+    lineHeight: 14,
+    includeFontPadding: false,
+  },
+  rowRewardText: {
+    ...OckiFontStyles.fontCartoon,
+    color: '#D8491E',
+    fontSize: 12,
+    lineHeight: 14,
+    fontWeight: '900',
+    includeFontPadding: false,
+  },
+  rowScore: {
+    ...OckiFontStyles.fontTitle,
+    flex: 1,
+    paddingRight: 15,
+    color: '#3D2412',
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '900',
+    textAlign: 'right',
+    includeFontPadding: false,
+  },
+  summaryPanel: {
+    position: 'absolute',
+    left: 16,
+    top: 463,
+    width: 332,
+    height: 66,
+  },
+  summaryCellLeft: {
+    position: 'absolute',
+    left: 7,
+    top: 13,
+    width: 102,
+    height: 47,
+    alignItems: 'center',
+  },
+  summaryCellCenter: {
+    position: 'absolute',
+    left: 112,
+    top: 13,
+    width: 105,
+    height: 47,
+    alignItems: 'center',
+  },
+  summaryCellRight: {
+    position: 'absolute',
+    left: 221,
+    top: 13,
+    width: 105,
+    height: 47,
+    alignItems: 'center',
+  },
+  summaryDividerLeft: {
+    position: 'absolute',
+    left: 109,
+    top: 13,
+    width: 1,
+    height: 42,
+    backgroundColor: '#E0B06C',
+  },
+  summaryDividerRight: {
+    position: 'absolute',
+    left: 219,
+    top: 13,
+    width: 1,
     height: 42,
     backgroundColor: '#E0B06C',
   },
   summaryLabel: {
-    color: '#3B241A',
-    fontSize: 14,
-    lineHeight: 18,
+    ...OckiFontStyles.fontCartoon,
+    width: '100%',
+    color: '#3D2412',
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   summaryValue: {
-    color: '#D95B2D',
-    fontSize: 26,
-    lineHeight: 30,
+    ...OckiFontStyles.fontTitle,
+    width: '100%',
+    color: '#D8491E',
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  summaryUnit: {
-    color: '#3B241A',
+  summaryValueSmall: {
+    ...OckiFontStyles.fontTitle,
+    width: '100%',
+    color: '#D8491E',
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  summaryGap: {
+    ...OckiFontStyles.fontTitle,
+    width: '100%',
+    color: '#D8491E',
     fontSize: 15,
-  },
-  summarySmall: {
-    color: '#3B241A',
-    fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 22,
     fontWeight: '900',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
-  summaryValueInline: {
-    color: '#D95B2D',
-    fontSize: 20,
+  outlineText: {
+    position: 'absolute',
   },
 });

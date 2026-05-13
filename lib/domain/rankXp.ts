@@ -127,5 +127,6 @@ export function computeTaskRankXp({
   const variantBoost = taskVariantType === 'mainline' ? 20 : taskVariantType === 'daily' ? 10 : 12;
   const quality = Math.max(0.7, Math.min(1.5, qualityWeight || 1));
   const iteration = Math.max(0.9, Math.min(1.25, iterationBonus || 1));
-  return Math.max(10, Math.round(base * variantBoost * quality * iteration));
+  const variantFloor = taskVariantType === 'mainline' ? 80 : taskVariantType === 'daily' ? 30 : 40;
+  return Math.max(variantFloor, Math.round(base * variantBoost * quality * iteration));
 }

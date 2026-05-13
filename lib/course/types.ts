@@ -40,12 +40,15 @@ export type TaskDialogueTurn = {
 
 export type TaskInteractionItem = {
   id: string;
-  kind: 'call' | 'voicemail' | 'photo' | 'broadcast';
+  kind: 'call' | 'voicemail' | 'photo' | 'broadcast' | 'npc' | 'location' | 'object';
   title: string;
   body?: string;
   transcript?: string[];
   meta?: string[];
   npc_id?: string;
+  x?: number;
+  y?: number;
+  data_image_id?: string;
 };
 
 export type TaskInteractionPayload = {
@@ -53,6 +56,7 @@ export type TaskInteractionPayload = {
     | 'incoming_call'
     | 'voice_inbox'
     | 'photo_board'
+    | 'hotspot_scene'
     | 'broadcast'
     | 'postcard'
     | 'news_brief'
@@ -95,6 +99,7 @@ export type RetentionDesign = {
 export type TaskPresentationShell =
   | 'rpg_dialogue'
   | 'incoming_call'
+  | 'hotspot_scene'
   | 'evidence_board'
   | 'cleaning_table'
   | 'label_board'
@@ -146,6 +151,7 @@ export type TaskStep = {
   on_pass_step_id?: string;
   on_fail_step_id?: string;
   quality_source_step_id?: string;
+  quality_source_step_ids?: string[];
 };
 
 export type AbilityRewardWeights = Record<AbilityKey, number>;

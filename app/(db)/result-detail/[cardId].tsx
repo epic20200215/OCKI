@@ -18,6 +18,7 @@ import {
   DEFAULT_KNOWLEDGE_CARDS,
   KNOWLEDGE_CARDS_BY_TASK,
 } from '@/lib/tasks/completionContent';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 
 function gradeTone(grade: string): 'yellow' | 'mint' | 'lavender' | 'warm' {
@@ -244,11 +245,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   heroBadge: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.moodAiAccent,
   },
   heroTitle: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 28,
     lineHeight: 34,
     fontWeight: '900',
@@ -274,6 +277,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   gradePillText: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -283,6 +287,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   summaryTitle: {
+    ...OckiFontStyles.fontStory,
     fontSize: 22,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -312,6 +317,7 @@ const styles = StyleSheet.create({
     color: OckiTheme.color.textSecondary,
   },
   metaValue: {
+    ...OckiFontStyles.fontTitle,
     marginTop: 6,
     fontSize: 18,
     fontWeight: '900',
@@ -322,6 +328,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sectionTitle: {
+    ...OckiFontStyles.fontStory,
     fontSize: 22,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -367,6 +374,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   knowledgeIndex: {
+    ...OckiFontStyles.fontCartoon,
     width: 22,
     height: 22,
     borderRadius: 11,

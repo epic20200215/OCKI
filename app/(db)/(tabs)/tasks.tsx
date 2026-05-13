@@ -14,6 +14,7 @@ import { getTaskById } from '@/lib/data/tasks/registry';
 
 import { listRecentResultCards, type ResultCardRow } from '@/lib/db/resultCardRepository';
 import { useUserStore } from '@/lib/stores/userStore';
+import { OckiFontStyles } from '@/lib/theme/typography';
 import { formatTaskStamp, TASK_PACKS, type TaskPack } from '@/lib/tasks/taskPacks';
 
 type Mode = 'packs' | 'completed';
@@ -152,6 +153,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 30,
     fontWeight: '800',
     color: OckiTheme.color.outlineStrong,
@@ -166,6 +168,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   completedSwitchText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 15,
     fontWeight: '700',
     color: OckiTheme.color.outlineStrong,

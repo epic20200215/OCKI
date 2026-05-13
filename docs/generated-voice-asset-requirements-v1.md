@@ -286,5 +286,4 @@ Milo is a friendly town broadcaster boy. His voice should feel clear, calm, and 
 当前项目结论：
 
 - 任务完成、点击、提示、庆祝旋律等 UI 音效暂时不走 TTS
-- UI 音效继续沿用程序生成方案，例如当前的 `assets/sounds/ui_success.wav`
-
+- UI 音效继续沿用程序生成方案，并统一放在 `assets/sounds/task-flow/`，例如 `assets/sounds/task-flow/ui_success.wav`

@@ -93,9 +93,9 @@
     "follow_result": "View result",
     "follow_thread_count": "Replies {{count}}",
     "follow_communications": "Open inbox",
-    "follow_briefing": "View briefing",
-    "follow_briefing_count": "Briefing {{count}}",
-    "follow_briefing_badge": "Today’s Briefing",
+    "follow_briefing": "View world feedback",
+    "follow_briefing_count": "Feedback {{count}}",
+    "follow_briefing_badge": "World Feedback",
     "hold_title": "Finish this growth follow-up first",
     "hold_body_growth": "The first fixed mission batch has reached the growth confirmation step. Go back to Growth, finish that handoff, then the longer-term mission flow can continue.",
     "hold_body_rank": "The fixed missions are done, but the first rank-up animation still hasn't been viewed. Confirm the upgrade on the Growth tab first, then continue into long-term mission distribution.",
@@ -341,19 +341,6 @@
     "variant_probe": "Probe task",
     "variant_onboarding": "Onboarding mission",
     "variant_other": "Other"
-  },
-  "todayBriefing": {
-    "title": "Today’s Briefing",
-    "hero_badge": "WORLD FEEDBACK",
-    "hero_title": "What happened today?",
-    "hero_body": "This page gathers your mission highlights, NPC replies, region changes, and achievement updates. After a mission, all of that feedback lands here first.",
-    "hero_unread": "Unread {{count}}",
-    "hero_highlights": "Highlights {{count}}",
-    "hero_feedback": "Feedback {{count}}",
-    "hero_regions": "Regions {{count}}",
-    "hero_achievements": "Achievements {{count}}",
-    "empty_title": "No new briefing yet today",
-    "empty_body": "After you finish missions, unlock regions, or trigger achievements, new world feedback will appear here first."
   },
   "communications": {
     "hero_badge": "Mission Echoes",

@@ -9,6 +9,7 @@ export type NpcVoiceIntent = 'greeting' | 'thinking' | 'celebrate' | 'sad';
 const NPC_VOICE_SOURCES = GENERATED_NPC_VOICE_SOURCES as Partial<Record<string, AVPlaybackSource>>;
 
 const loadedVoiceSounds = new Map<string, Audio.Sound>();
+let activeVoiceSound: Audio.Sound | null = null;
 
 function sourceKey(npcId: string, intent: NpcVoiceIntent) {
   return `${npcId}:${intent}`;
@@ -28,6 +29,7 @@ export async function playNpcVoiceIntent(npcId: string, intent: NpcVoiceIntent):
   }
 
   try {
+    await stopNpcVoiceIntent();
     await ensureAudioMode();
     let sound = loadedVoiceSounds.get(key) ?? null;
     if (!sound) {
@@ -39,8 +41,20 @@ export async function playNpcVoiceIntent(npcId: string, intent: NpcVoiceIntent):
       loadedVoiceSounds.set(key, sound);
     }
     await sound.replayAsync();
+    activeVoiceSound = sound;
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function stopNpcVoiceIntent(): Promise<void> {
+  if (!activeVoiceSound) return;
+  try {
+    await activeVoiceSound.stopAsync();
+  } catch {
+    /* ignore */
+  } finally {
+    activeVoiceSound = null;
   }
 }

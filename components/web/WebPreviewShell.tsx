@@ -38,10 +38,10 @@ export function WebPreviewShell({ children }: Props) {
   const scale = useMemo(() => {
     const availableWidth = Math.max(320, width - 48);
     const availableHeight = Math.max(480, height - 128);
-    const scaleByWidth = availableWidth / preset.physicalWidth;
-    const scaleByHeight = availableHeight / preset.physicalHeight;
+    const scaleByWidth = availableWidth / preset.logicalWidth;
+    const scaleByHeight = availableHeight / preset.logicalHeight;
     return Math.min(1, Math.max(0.15, Math.min(scaleByWidth, scaleByHeight)));
-  }, [height, preset.physicalHeight, preset.physicalWidth, width]);
+  }, [height, preset.logicalHeight, preset.logicalWidth, width]);
 
   const onSelect = (nextKey: string) => {
     setDeviceKey(nextKey);
@@ -83,21 +83,13 @@ export function WebPreviewShell({ children }: Props) {
           style={[
             styles.deviceFrame,
             {
-              width: preset.physicalWidth,
-              height: preset.physicalHeight,
+              width: preset.logicalWidth,
+              height: preset.logicalHeight,
               transform: [{ scale }],
             },
           ]}>
           <View style={styles.renderSurface}>
-            <View
-              style={[
-                styles.appViewport,
-                {
-                  width: preset.logicalWidth,
-                  height: preset.logicalHeight,
-                  transform: [{ scale: preset.pixelRatio }],
-                },
-              ]}>
+            <View style={[styles.appViewport, { width: preset.logicalWidth, height: preset.logicalHeight }]}>
               {children}
             </View>
           </View>

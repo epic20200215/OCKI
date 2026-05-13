@@ -14,6 +14,7 @@ import { playUiTap } from '@/lib/audio/uiFeedback';
 import { listWeeklyReports, type WeeklyReportRow } from '@/lib/db/weeklyReportRepository';
 import { displayRankLabel } from '@/lib/rank/rankPresentation';
 import { useUserStore } from '@/lib/stores/userStore';
+import { buildUserNickname } from '@/lib/user/profileDisplay';
 
 function ProfileMenuRow({
   icon,
@@ -56,10 +57,6 @@ function compactK(n: number) {
   return `${(n / 1000).toFixed(1)}k`;
 }
 
-function profileNumber(seed: number) {
-  return 900 + (seed % 900);
-}
-
 function formatJoinedSince(iso: string, locale: string) {
   const date = new Date(iso);
   const value = Number.isFinite(date.getTime()) ? date : new Date();
@@ -98,7 +95,10 @@ export default function ProfileTab() {
     }, [db])
   );
 
-  const nickname = useMemo(() => `OCKI #${profileNumber(streak * 5 + lifetimeTaskCompletes * 9 + gems)}`, [gems, lifetimeTaskCompletes, streak]);
+  const nickname = useMemo(
+    () => buildUserNickname({ gems, lifetimeTaskCompletes, streak }),
+    [gems, lifetimeTaskCompletes, streak]
+  );
   const joinedSince = useMemo(
     () => formatJoinedSince(profileCreatedAt, i18n.resolvedLanguage || 'zh'),
     [i18n.resolvedLanguage, profileCreatedAt]

@@ -37,7 +37,7 @@ describe('immersive launch task flows', () => {
   it('preserves immersive evidence shells on the shipped fixed and followup tasks', () => {
     const expectedShells = [
       ['task_main_lost_pet_basic', 'B01', 'incoming_call'],
-      ['task_main_lost_pet_basic', 'B02', 'photo_board'],
+      ['task_main_lost_pet_basic', 'B02', 'hotspot_scene'],
       ['task_daily_farm_leaf_signal_sort', 'C02', 'photo_board'],
       ['task_daily_forest_water_source_check', 'D02', 'photo_board'],
       ['task_main_orchard_ai_doctor', 'E02', 'photo_board'],
@@ -71,6 +71,7 @@ describe('immersive launch task flows', () => {
       expect(qualityCheckSteps, `${taskId} should keep exactly one quality_check stage`).toHaveLength(1);
       expect(aiGenerateSteps[0]?.ai_generate_presentation?.source_step_ids?.length ?? 0).toBeGreaterThan(0);
       expect(qualityCheckSteps[0]?.quality_source_step_id).toBeTruthy();
+      expect(qualityCheckSteps[0]?.quality_source_step_ids?.length ?? 0).toBeGreaterThan(0);
       expect(qualityCheckSteps[0]?.on_pass_step_id).toBeTruthy();
     }
   });
@@ -92,7 +93,7 @@ describe('immersive launch task flows', () => {
     ]);
 
     expect(requireStep(task, 'B01').presentation?.shell).toBe('incoming_call');
-    expect(requireStep(task, 'B02').presentation?.shell).toBe('evidence_board');
+    expect(requireStep(task, 'B02').presentation?.shell).toBe('hotspot_scene');
     expect(requireStep(task, 'B03').presentation?.shell).toBe('cleaning_table');
     expect(requireStep(task, 'B06').step_type).toBe('ai_generate');
 
@@ -100,7 +101,8 @@ describe('immersive launch task flows', () => {
     expect(qualityStep.step_type).toBe('quality_check');
     expect(qualityStep.on_pass_step_id).toBe('B09');
     expect(qualityStep.on_fail_step_id).toBe('B08');
-    expect(requireStep(task, 'B08').next_step_id).toBe('B06');
+    expect(qualityStep.quality_source_step_ids).toEqual(['B03', 'B04', 'B05']);
+    expect(requireStep(task, 'B08').next_step_id).toBe('B07');
     expect(requireStep(task, 'B11').presentation?.shell).toBe('result_scene');
   });
 

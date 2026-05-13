@@ -13,6 +13,7 @@ import { OckiTheme } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
 import { ACHIEVEMENT_DEFS } from '@/lib/achievements/catalog';
 import { listAchievements, type AchievementRow } from '@/lib/db/achievementRepository';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 const RARITY_TONE = {
   common: 'warm',
@@ -166,6 +167,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroTitle: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 28,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -187,6 +189,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   progressPillText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -200,6 +203,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   pendingPillText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -237,6 +241,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 20,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -269,6 +274,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFCF85',
   },
   statePillText: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 11,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,

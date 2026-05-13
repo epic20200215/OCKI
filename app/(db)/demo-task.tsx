@@ -13,7 +13,9 @@ import { SampleCardGrid } from '@/components/tasks/SampleCardGrid';
 import { StrategyChoiceCards } from '@/components/tasks/StrategyChoiceCards';
 import { TagDropBoard } from '@/components/tasks/TagDropBoard';
 import { TaskCompletionPager } from '@/components/tasks/TaskCompletionPager';
-import { TaskEvidenceInbox } from '@/components/tasks/TaskEvidenceInbox';
+import { TaskHotspotCollection } from '@/components/tasks/TaskHotspotCollection';
+import { TaskLaunchTransition, TaskRouteFadeIn } from '@/components/tasks/TaskLaunchTransition';
+import { TaskStoryIntro } from '@/components/tasks/TaskStoryIntro';
 import { ValidationBench } from '@/components/tasks/ValidationBench';
 import { OckiCard } from '@/components/ui/OckiCard';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
@@ -25,14 +27,16 @@ import { eventFromInteractionMode, playUiEvent, type UiAudioEvent } from '@/lib/
 import { OckiTheme } from '@/constants/OckiTheme';
 import { finalizeDemoTaskAttempt } from '@/lib/course/finalizeDemoTaskAttempt';
 import { bumpIteration, getCurrentStep } from '@/lib/course/engine';
+import { localizedText } from '@/lib/course/taskInfoSheet';
 import {
   buildReworkHint,
   countSelectionErrors,
   resolveQualityCheck,
   resolveSelectedOptionIds,
 } from '@/lib/course/quality';
-import type { AgeBand, AttemptState, TaskStep } from '@/lib/course/types';
+import type { AgeBand, AttemptState, TaskStep, TaskVariantType } from '@/lib/course/types';
 import { getTaskByIdOrFallback } from '@/lib/data/tasks/registry';
+import { getTaskInfoSheet } from '@/lib/data/tasks/taskInfoRegistry';
 import {
   completeTaskProgressSnapshot,
   getLatestInProgressTaskProgressSnapshot,
@@ -49,6 +53,8 @@ import {
 
 import { buildNpcDialogueScene } from '@/lib/npc/dialogueScene';
 import { useUserStore } from '@/lib/stores/userStore';
+import { useTaskTransitionCoverStore } from '@/lib/ui/taskTransitionCoverStore';
+import { buildUserNickname } from '@/lib/user/profileDisplay';
 
 const MAX_AI_ROUNDS = 6;
 
@@ -176,6 +182,14 @@ function stripAiInputs(inputs: Record<string, unknown>): Record<string, unknown>
   return next;
 }
 
+function taskVariantLabel(variant: TaskVariantType | undefined) {
+  if (variant === 'mainline') return '主线任务';
+  if (variant === 'daily') return '日常任务';
+  if (variant === 'probe') return '能力探测';
+  if (variant === 'onboarding') return '引导任务';
+  return '任务';
+}
+
 function readStoredOptionLabels(
   inputs: Record<string, unknown>,
   step: TaskStep | undefined
@@ -192,15 +206,37 @@ export default function DemoTaskScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const db = useSQLiteContext();
-  const { taskId, role: roleParam } = useLocalSearchParams<{
+  const { taskId, role: roleParam, launch } = useLocalSearchParams<{
     taskId?: string;
     role?: string;
+    launch?: string;
   }>();
   const task = useMemo(() => getTaskByIdOrFallback(taskId), [taskId]);
+  const taskInfoSheet = useMemo(() => getTaskInfoSheet(task.task_id), [task.task_id]);
+  const locale = i18n.resolvedLanguage ?? i18n.language ?? 'zh-Hans';
+  const taskDisplayTitle = useMemo(
+    () => localizedText(taskInfoSheet?.task.title, locale, taskInfoSheet?.default_locale) || task.title,
+    [locale, task.title, taskInfoSheet]
+  );
+  const taskDisplayTypeLabel = useMemo(
+    () =>
+      localizedText(taskInfoSheet?.task.type_label, locale, taskInfoSheet?.default_locale) ||
+      taskVariantLabel(task.task_variant_type),
+    [locale, task.task_variant_type, taskInfoSheet]
+  );
+  const taskChapters = useMemo(
+    () => [...(taskInfoSheet?.chapters ?? [])].sort((a, b) => a.chapter_index - b.chapter_index),
+    [taskInfoSheet?.chapters]
+  );
   const role = parseRole(roleParam);
+  const gems = useUserStore((s) => s.gems);
+  const profileStreak = useUserStore((s) => s.streak);
+  const lifetimeTaskCompletes = useUserStore((s) => s.lifetimeTaskCompletes);
   const recordTaskCompletion = useUserStore((s) => s.recordTaskCompletion);
   const recordStructuredCommissionCompletion = useUserStore((s) => s.recordStructuredCommissionCompletion);
   const recordStructuredTaskCompletion = useUserStore((s) => s.recordStructuredTaskCompletion);
+  const setTaskTransitionCoverActive = useTaskTransitionCoverStore((state) => state.setTaskTransitionCoverActive);
+  const prepareMainReturnAnimation = useTaskTransitionCoverStore((state) => state.prepareMainReturnAnimation);
   const completeOnboardingIntro = useUserStore((s) => s.completeOnboardingIntro);
   const setOnboardingStep = useUserStore((s) => s.setOnboardingStep);
   const setAgeBand = useUserStore((s) => s.setAgeBand);
@@ -209,6 +245,10 @@ export default function DemoTaskScreen() {
   const onboardingAgeTier = useUserStore((s) => s.onboardingAgeTier);
   const syncStructuredTaskRail = useUserStore((s) => s.syncStructuredTaskRail);
   const orderedSteps = useMemo(() => [...task.steps].sort((a, b) => a.step_index - b.step_index), [task.steps]);
+  const userNickname = useMemo(
+    () => buildUserNickname({ gems, lifetimeTaskCompletes, streak: profileStreak }),
+    [gems, lifetimeTaskCompletes, profileStreak]
+  );
   const primaryNpcId = useMemo(
     () => task.npc_ids?.find((npcId) => npcId !== 'npc_ocki') ?? task.npc_ids?.[0] ?? 'npc_ocki',
     [task.npc_ids]
@@ -231,11 +271,15 @@ export default function DemoTaskScreen() {
   const [hydrated, setHydrated] = useState(false);
   const [attempt, setAttempt] = useState<AttemptState>(() => freshAttempt(task.task_id));
   const [summary, setSummary] = useState<ResultSummary | null>(null);
+  const [exitToHome, setExitToHome] = useState(false);
   const [aiPending, setAiPending] = useState(false);
   const [aiFailure, setAiFailure] = useState<AiFailureState | null>(null);
   const [textDraft, setTextDraft] = useState('');
   const [unlockModalId, setUnlockModalId] = useState<string | null>(null);
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
+  const [answeredCallStepIds, setAnsweredCallStepIds] = useState<string[]>([]);
+  const [dismissedChapterStepIds, setDismissedChapterStepIds] = useState<string[]>([]);
+  const [completedDialogueStepIds, setCompletedDialogueStepIds] = useState<string[]>([]);
   const playedInteractionStepIdsRef = useRef<Set<string>>(new Set());
   const playedQualityStepIdsRef = useRef<Set<string>>(new Set());
   const playedPresentationStepIdsRef = useRef<Set<string>>(new Set());
@@ -433,27 +477,60 @@ export default function DemoTaskScreen() {
 
   const step = useMemo(() => getCurrentStep(task, attempt), [attempt, task]);
   const qualityCheck = useMemo(() => {
-    if (!step || step.step_type !== 'quality_check' || !step.quality_source_step_id) return null;
+    if (!step || step.step_type !== 'quality_check') return null;
     const reworkStep = orderedSteps.find(
       (candidate) =>
-        candidate.phase === 'rework_clean' &&
+        candidate.phase.startsWith('rework') &&
         candidate.step_id &&
         attempt.inputs[candidate.step_id]
     );
-    const sourceStepId = reworkStep?.step_id ?? step.quality_source_step_id;
-    const sourceStep = stepById[sourceStepId];
-    if (!sourceStep?.options) return null;
-    const selectedIds = resolveSelectedOptionIds(attempt.inputs[sourceStepId]);
-    const errorCount = countSelectionErrors(sourceStep.options, selectedIds);
+    const sourceStepIds =
+      reworkStep?.step_id
+        ? [reworkStep.step_id]
+        : step.quality_source_step_ids ?? (step.quality_source_step_id ? [step.quality_source_step_id] : []);
+    if (!sourceStepIds.length) return null;
+    let errorCount = 0;
+    let reworkHint: string | null = null;
+    for (const sourceStepId of sourceStepIds) {
+      const sourceStep = stepById[sourceStepId];
+      if (!sourceStep?.options) continue;
+      const selectedIds = resolveSelectedOptionIds(attempt.inputs[sourceStepId]);
+      errorCount += countSelectionErrors(sourceStep.options, selectedIds);
+      reworkHint ??= buildReworkHint(sourceStep.options, selectedIds);
+    }
     const result = resolveQualityCheck(errorCount);
     return {
       ...result,
-      reworkHint: buildReworkHint(sourceStep.options, selectedIds),
+      reworkHint,
     };
   }, [attempt.inputs, orderedSteps, step, stepById]);
   const stepPosition = step
     ? orderedSteps.findIndex((item) => item.step_index === step.step_index) + 1
     : 0;
+  const stepId = stepStorageKey(step);
+  const currentChapter = useMemo(() => {
+    if (!step) return null;
+    const direct = taskChapters.find((chapter) => chapter.step_id === step.step_id || chapter.step_ids?.includes(step.step_id ?? ''));
+    if (direct) return direct;
+    return {
+      chapter_id: `chapter_${String(stepPosition).padStart(2, '0')}`,
+      chapter_index: stepPosition,
+      step_id: step.step_id ?? `step_${step.step_index}`,
+      chapter_label: { 'zh-Hans': `第 ${stepPosition} 章节`, en: `Chapter ${stepPosition}` },
+      title: { 'zh-Hans': step.title, en: step.title },
+      description: { 'zh-Hans': step.instruction, en: step.instruction },
+      step_ids: [step.step_id ?? `step_${step.step_index}`],
+    };
+  }, [step, stepPosition, taskChapters]);
+  const chapterPosition = currentChapter?.chapter_index ?? stepPosition;
+  const chapterStorageKey = currentChapter?.chapter_id;
+  const totalChapters = Math.max(taskChapters.length > 0 ? taskChapters.length : orderedSteps.length, 1);
+  const showChapterIntro =
+    !!chapterStorageKey && !!currentChapter && !dismissedChapterStepIds.includes(chapterStorageKey);
+  const isPendingIncomingCall =
+    step?.presentation?.shell === 'incoming_call' &&
+    !!stepId &&
+    !answeredCallStepIds.includes(stepId);
   const phaseLabel = useMemo(() => {
     const key = step?.phase ? (`taskResult.phase_${step.phase}` as const) : 'taskResult.phase_task';
     return t(key as never);
@@ -474,6 +551,10 @@ export default function DemoTaskScreen() {
       lines,
     });
   }, [attempt.attemptId, attempt.inputs.reworkHint, primaryNpcId, step, task.task_id]);
+  const hasStepDialogue = (npcDialogueScene?.turns.length ?? 0) > 0;
+  const isDialogueComplete = !!stepId && completedDialogueStepIds.includes(stepId);
+  const showStepDialogue = !isPendingIncomingCall && hasStepDialogue && !isDialogueComplete;
+  const showStepAction = isPendingIncomingCall || !hasStepDialogue || isDialogueComplete;
   const aiGeneratedResult = useMemo(() => {
     if (step?.step_type !== 'ai_generate') return null;
     const body = typeof attempt.inputs.ai === 'string' ? attempt.inputs.ai : null;
@@ -502,20 +583,23 @@ export default function DemoTaskScreen() {
 
   useEffect(() => {
     if (!step?.interaction_payload) return;
+    if (showChapterIntro) return;
+    if (step.interaction_payload.mode === 'incoming_call') return;
     const stepKey = step.step_id ?? `step_${step.step_index}`;
     if (playedInteractionStepIdsRef.current.has(stepKey)) return;
     playedInteractionStepIdsRef.current.add(stepKey);
     void playUiEvent(eventFromInteractionMode(step.interaction_payload.mode));
-  }, [step]);
+  }, [showChapterIntro, step]);
 
   useEffect(() => {
     if (!step?.presentation?.sfx_cue) return;
+    if (showChapterIntro) return;
     if (step.interaction_payload || step.step_type === 'ai_generate' || step.step_type === 'quality_check') return;
     const stepKey = step.step_id ?? `step_${step.step_index}`;
     if (playedPresentationStepIdsRef.current.has(stepKey)) return;
     playedPresentationStepIdsRef.current.add(stepKey);
     void playUiEvent(step.presentation.sfx_cue as UiAudioEvent);
-  }, [step]);
+  }, [showChapterIntro, step]);
 
   useEffect(() => {
     if (step?.step_type !== 'quality_check' || !qualityCheck) return;
@@ -702,7 +786,7 @@ export default function DemoTaskScreen() {
             tier: qualityCheck.tier,
             label: qualityCheck.label,
             errorCount: qualityCheck.errorCount,
-            sourceStepId: step.quality_source_step_id ?? '',
+            sourceStepId: step.quality_source_step_id ?? step.quality_source_step_ids?.join(',') ?? '',
           },
           reworkHint: qualityCheck.reworkHint,
         },
@@ -754,22 +838,10 @@ export default function DemoTaskScreen() {
     router.replace('/(db)/(tabs)');
   }, [router, task.task_variant_type]);
 
-  const openWorldFeedback = useCallback(() => {
-    if (!summary?.worldFeedbackAction) return;
-    if (summary.worldFeedbackAction.kind === 'world_map') {
-      router.push('/world-map');
-      return;
-    }
-    router.push({
-      pathname: '/npc-thread/[threadId]' as never,
-      params: { threadId: summary.worldFeedbackAction.threadId },
-    });
-  }, [router, summary]);
-
   if (!hydrated) {
     return (
       <>
-        <Stack.Screen options={{ title: task.title }} />
+        <Stack.Screen options={{ title: taskDisplayTitle }} />
         <ScreenScaffold scroll={false}>
           <View style={styles.loadingWrap}>
             <ActivityIndicator />
@@ -781,7 +853,7 @@ export default function DemoTaskScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: summary ? t('taskResult.title') : task.title }} />
+      <Stack.Screen options={{ title: summary ? t('taskResult.title') : taskDisplayTitle }} />
       <ScreenScaffold scroll={!!summary}>
         {summary ? (
           <>
@@ -797,29 +869,58 @@ export default function DemoTaskScreen() {
                 abilityGainTotal: summary.abilityGainTotal,
                 abilityHighlights: summary.abilityHighlights,
               }}
-              afterAction={
-                summary.worldFeedbackAction
-                  ? {
-                      label: summary.worldFeedbackAction.label,
-                      onPress: openWorldFeedback,
-                    }
-                  : null
-              }
               onFinish={collectAndLeave}
             />
           </>
         ) : step ? (
           <ImmersiveTaskStage
             taskId={task.task_id}
-            taskTitle={task.title}
-            regionId={task.region_id}
+            taskTitle={taskDisplayTitle}
+            taskTypeLabel={taskDisplayTypeLabel}
             step={step}
             primaryNpcId={primaryNpcId}
-            progressText={t('taskResult.step_progress', { current: stepPosition, total: orderedSteps.length })}
-            progressFraction={stepPosition / Math.max(1, orderedSteps.length)}
+            currentStep={chapterPosition}
+            totalSteps={totalChapters}
+            userNickname={userNickname}
+            progressText={step?.step_id === 'B01' ? '接受委托任务' : step?.title ?? t('taskResult.step_progress', { current: stepPosition, total: orderedSteps.length })}
+            progressFraction={chapterPosition / Math.max(1, totalChapters)}
             phaseText={phaseLabel}
+            chapterIntro={
+              showChapterIntro && currentChapter
+                ? {
+                    chapterLabel:
+                      localizedText(currentChapter.chapter_label, locale, taskInfoSheet?.default_locale) ||
+                      `第 ${chapterPosition} 章节`,
+                    title: localizedText(currentChapter.title, locale, taskInfoSheet?.default_locale) || step.title,
+                    description:
+                      localizedText(currentChapter.description, locale, taskInfoSheet?.default_locale) ||
+                      step.instruction,
+                    onContinue: () => {
+                      if (!chapterStorageKey) return;
+                      setDismissedChapterStepIds((current) =>
+                        current.includes(chapterStorageKey) ? current : [...current, chapterStorageKey]
+                      );
+                    },
+                  }
+                : null
+            }
             dialogueScene={npcDialogueScene}
-            onExit={() => router.replace('/(db)/(tabs)' as never)}
+            onDialogueComplete={() => {
+              const currentStepId = stepStorageKey(step);
+              if (!currentStepId) return;
+              setCompletedDialogueStepIds((current) =>
+                current.includes(currentStepId) ? current : [...current, currentStepId]
+              );
+              if (step.presentation?.shell === 'incoming_call') {
+                void goNext(attempt);
+              }
+            }}
+            showAction={showStepAction}
+            showDialogue={showStepDialogue}
+            onExit={() => {
+              setTaskTransitionCoverActive(true);
+              setExitToHome(true);
+            }}
             devBanner={
               showAiDevMode ? (
                 <View style={styles.devBanner}>
@@ -828,12 +929,28 @@ export default function DemoTaskScreen() {
                 </View>
               ) : null
             }>
-                  {step.interaction_payload && (step.step_type === 'narrative' || step.step_type === 'review') ? (
-                    <TaskEvidenceInbox payload={step.interaction_payload} triggerKey={stepPosition} />
+                  {(step.step_type === 'narrative' || step.step_type === 'review') && isPendingIncomingCall ? (
+                    <TaskStoryIntro
+                      step={step}
+                      dialogueScene={npcDialogueScene}
+                      onAcceptCall={() => {
+                        const currentStepId = stepStorageKey(step);
+                        if (!currentStepId) return;
+                        setAnsweredCallStepIds((current) =>
+                          current.includes(currentStepId) ? current : [...current, currentStepId]
+                        );
+                      }}
+                      triggerKey={stepPosition}
+                    />
                   ) : null}
 
-                  {step.step_type === 'narrative' || step.step_type === 'review' ? (
-                    <PrimaryButton title={primaryCtaLabel} onPress={() => void goNext(attempt)} />
+                  {(step.step_type === 'narrative' || step.step_type === 'review') &&
+                  !isPendingIncomingCall &&
+                  step.presentation?.shell !== 'incoming_call' ? (
+                    <PrimaryButton
+                      title={primaryCtaLabel}
+                      onPress={() => void goNext(attempt)}
+                    />
                   ) : null}
 
                   {step.step_type === 'text_input' ? (
@@ -885,6 +1002,16 @@ export default function DemoTaskScreen() {
 
                   {(step.step_type === 'single_choice' || step.step_type === 'multi_choice') && step.options ? (
                     <>
+                      {step.step_type === 'multi_choice' && step.interaction_payload?.mode === 'hotspot_scene' ? (
+                        <TaskHotspotCollection
+                          items={step.interaction_payload.items}
+                          minCount={step.completion_rule?.min ?? 1}
+                          options={step.options}
+                          selectedIds={selectedOptionIds}
+                          onCollect={toggleOption}
+                          onContinue={() => void commitStepSelection()}
+                        />
+                      ) : null}
                       {step.step_type === 'single_choice' && step.phase === 'validate' ? (
                         <ValidationBench options={step.options} onSelect={(id) => void commitSingleSelection(id)} />
                       ) : null}
@@ -897,6 +1024,7 @@ export default function DemoTaskScreen() {
                         <StrategyChoiceCards options={step.options} onSelect={(id) => void commitSingleSelection(id)} />
                       ) : null}
                       {step.step_type === 'multi_choice' &&
+                      step.interaction_payload?.mode !== 'hotspot_scene' &&
                       (step.phase === 'clean' || step.phase === 'label' || step.phase === 'rework_clean') ? (
                         <TagDropBoard
                           options={step.options}
@@ -917,7 +1045,12 @@ export default function DemoTaskScreen() {
                         />
                       ) : null}
                       {(step.step_type === 'multi_choice'
-                        ? !(step.phase === 'clean' || step.phase === 'label' || step.phase === 'rework_clean')
+                        ? !(
+                            step.interaction_payload?.mode === 'hotspot_scene' ||
+                            step.phase === 'clean' ||
+                            step.phase === 'label' ||
+                            step.phase === 'rework_clean'
+                          )
                         : !(
                             step.step_type === 'single_choice' &&
                             (step.phase === 'strategy' ||
@@ -933,7 +1066,8 @@ export default function DemoTaskScreen() {
                           multi={step.step_type === 'multi_choice'}
                         />
                       ) : null}
-                      {!(step.step_type === 'single_choice' &&
+                      {step.interaction_payload?.mode !== 'hotspot_scene' &&
+                      !(step.step_type === 'single_choice' &&
                         (step.phase === 'strategy' ||
                           step.phase === 'trust' ||
                           step.phase === 'decide' ||
@@ -1031,6 +1165,17 @@ export default function DemoTaskScreen() {
           </OckiCard>
         )}
       </ScreenScaffold>
+      <TaskRouteFadeIn active={launch === '1'} />
+      <TaskLaunchTransition
+        active={exitToHome}
+        onCovered={() => {
+          prepareMainReturnAnimation();
+          router.replace({
+            pathname: '/(db)/(tabs)',
+            params: { taskReturn: '1' },
+          } as never);
+        }}
+      />
       <AchievementUnlockModal visible={!!unlockModalId} achievementId={unlockModalId} onClose={() => setUnlockModalId(null)} />
     </>
   );

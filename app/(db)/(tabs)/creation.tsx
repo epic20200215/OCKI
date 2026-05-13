@@ -4,6 +4,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { TabScreenScaffold } from '@/components/ui/TabScreenScaffold';
 import { OckiTheme } from '@/constants/OckiTheme';
 
+const CREATION_BODY_COPY =
+  '你可以用生活案例结合AI应用场景来创作委托任务，OCKI大模型会生成由你创作的全新委托任务。其他玩家体验后可以点赞，点赞达到阶段会给创作者晶币奖励。';
+
 export default function CreationTab() {
   return (
     <TabScreenScaffold>
@@ -13,9 +16,7 @@ export default function CreationTab() {
         </View>
         <Text style={styles.kicker}>即将开放</Text>
         <Text style={styles.title}>创作自己的委托</Text>
-        <Text style={styles.body}>
-          以后你可以写下任务创意，系统会用任务模板生成可玩的 AI 委托。其他玩家体验后可以点赞，点赞达到阶段会给创作者晶币奖励。
-        </Text>
+        <Text style={styles.body}>{CREATION_BODY_COPY}</Text>
       </View>
 
       <View style={styles.steps}>

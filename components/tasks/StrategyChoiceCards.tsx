@@ -18,20 +18,18 @@ export function StrategyChoiceCards({
       {options.slice(0, 3).map((option, index) => (
         <Pressable
           key={option.id}
-          style={[styles.choiceBar, index === 0 && styles.choiceBarRecommended]}
+          style={styles.choiceBar}
           onPress={() => onSelect(option.id)}>
-          <View style={[styles.choiceIcon, index === 0 && styles.choiceIconRecommended]}>
+          <View style={styles.choiceIcon}>
             <Ionicons
-              name={index === 0 ? 'sparkles-outline' : 'git-branch-outline'}
+              name="git-branch-outline"
               size={17}
               color={OckiTheme.color.outlineStrong}
             />
           </View>
           <View style={styles.choiceTextWrap}>
             <Text style={styles.kicker}>
-              {index === 0
-                ? t('taskWidgets.strategy_recommended')
-                : t('taskWidgets.strategy_candidate')}
+              {t('taskWidgets.strategy_candidate')} {index + 1}
             </Text>
             <Text style={styles.title} numberOfLines={2}>
               {option.label}
@@ -60,9 +58,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
-  choiceBarRecommended: {
-    backgroundColor: '#FFF1A7',
-  },
   choiceIcon: {
     width: 34,
     height: 34,
@@ -72,9 +67,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#EAF5FF',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  choiceIconRecommended: {
-    backgroundColor: '#8EDFA8',
   },
   choiceTextWrap: {
     flex: 1,

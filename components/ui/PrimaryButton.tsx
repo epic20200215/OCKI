@@ -9,6 +9,7 @@ import { MotionPressable } from '@/components/ui/OckiMotion';
 import { EditableText, EditableView } from '@/components/ui/editor/Editable';
 import { OckiTheme, sketchCardShadow, thickBorder } from '@/constants/OckiTheme';
 import { playUiTap } from '@/lib/audio/uiFeedback';
+import { OckiFontStyles } from '@/lib/theme/typography';
 
 type Props = Omit<PressableProps, 'style'> & {
   title: string;
@@ -76,6 +77,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   label: {
+    ...OckiFontStyles.fontCartoon,
     color: '#FFFFFF',
     fontSize: OckiTheme.fontSize.h3,
     fontWeight: '800',

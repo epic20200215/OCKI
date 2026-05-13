@@ -134,7 +134,7 @@ export default function TaskPackDetailScreen() {
       }
       if (row.isOnRail) {
         router.push({
-          pathname: '/demo-task',
+          pathname: '/(db)/demo-task',
           params: {
             taskId: row.taskId,
             role: row.variantTypeRaw === 'mainline' ? 'main' : 'sub',

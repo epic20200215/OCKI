@@ -172,6 +172,26 @@
       "recommendedUse": "Foreground decoration"
     },
     {
+      "key": "home.npc-feedback-card",
+      "label": "NPC feedback card",
+      "category": "home/feedback",
+      "sourcePath": "assets/images/home/npc-feedback-card.png",
+      "width": 710,
+      "height": 151,
+      "stretchable": true,
+      "recommendedUse": "NPC feedback message background"
+    },
+    {
+      "key": "home.npc-feedback-button",
+      "label": "NPC feedback like button",
+      "category": "home/feedback",
+      "sourcePath": "assets/images/home/npc-feedback-button.png",
+      "width": 111,
+      "height": 93,
+      "stretchable": false,
+      "recommendedUse": "NPC feedback acknowledgement button"
+    },
+    {
       "key": "home.mission-paper-front",
       "label": "Mission paper front",
       "category": "home/card",

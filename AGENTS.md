@@ -14,7 +14,7 @@ Current product priority:
 
 1. Immersive commission/task experience.
 2. Clear single-screen interaction for children.
-3. Game-like motivation using streaks, rank XP, achievements, weekly leaderboard, and light social feedback.
+3. Game-like motivation using streaks, rank points, achievements, weekly leaderboard, and light social feedback.
 4. Consistent bright cartoon hand-drawn UI style.
 5. Stable first mainline task sample: `task_main_lost_pet_basic`.
 
@@ -24,7 +24,7 @@ If feature completeness conflicts with immersive learning experience, preserve i
 
 Use these documents as the current source of truth:
 
-1. `F:\cursor\OCKI\项目开发文档\OCKI-产品核心体验重构方案-段位XP与游戏化首页.md`
+1. `F:\cursor\OCKI\项目开发文档\OCKI-产品核心体验重构方案-段位积分与游戏化首页.md`
 2. `F:\cursor\OCKI\项目开发文档\首页UI风格定稿图.png`
 3. `F:\cursor\OCKI\项目开发文档\OCKI-完整产品设计策划案-开发级V2.md`
 4. `F:\cursor\OCKI\项目开发文档\OCKI-首批固定委托任务开发文档-开发级V2.md`
@@ -88,7 +88,7 @@ Mission card required fields:
 5. Task title.
 6. Objective text that explains how to complete the task.
 7. Countdown.
-8. Reward as `EXP`.
+8. Reward as `积分`.
 9. Energy cost.
 10. Primary CTA.
 
@@ -97,8 +97,8 @@ Mission card rules:
 1. Role defaults to `居民` if no specific role is configured.
 2. Mainline tasks cost 20 energy.
 3. Daily and activity tasks cost 10 energy.
-4. Reward label must use `EXP`, not long text such as `段位经验`.
-5. Tapping the reward area may show a short tip explaining that EXP upgrades stars and ranks.
+4. Reward label must use `积分`.
+5. Tapping the reward area may show a short tip explaining that points upgrade stars and ranks.
 6. Task-specific symbols in reusable UI must be configurable. Do not hard-code paw prints, water drops, or similar task symbols inside generic components.
 7. The first mainline objective should read like: `制作宠物定位AI模型，找到走失的宠物！`
 
@@ -112,9 +112,9 @@ The growth page only contains:
 
 Rank rules:
 
-1. Task rewards are rank XP, not six abilities.
-2. XP fills the current star.
-3. Full star XP upgrades the star.
+1. Task rewards are rank points, not six abilities.
+2. Points fill the current star.
+3. Full star points upgrade the star.
 4. Full stars upgrade the rank.
 5. Six abilities are hidden from UI and do not participate in rank/star progression in the current reconstruction.
 6. Current rank icon must be prominent.
@@ -143,9 +143,9 @@ Weekly leaderboard rules:
 
 1. Each weekly leaderboard has 10 users: current user plus 9 preset users.
 2. Preset users must appear as normal players. Do not label them as fake users, system partners, training users, or town companions in UI.
-3. Ranking is based on weekly rank XP.
+3. Ranking is based on weekly rank points.
 4. Top 3 receive gem rewards.
-5. Preset users may use designed daily XP curves so an active real user can reach top 3.
+5. Preset users may use designed daily point curves so an active real user can reach top 3.
 6. The list should not become a long scroll. Use podium for top 3 and compact list/paging for ranks 4-10.
 
 Week transition rules:
@@ -222,7 +222,7 @@ Task settlement should focus on learning outcome and rank growth.
 Settlement must show:
 
 1. Task five-star rating.
-2. Rank XP gain.
+2. Rank point gain.
 3. Star/rank progress.
 4. Result card.
 5. Knowledge cards.
@@ -237,7 +237,7 @@ Settlement must not emphasize:
 If there is too much information, split settlement into multiple screens:
 
 1. Rating.
-2. Rank XP/star progress.
+2. Rank point/star progress.
 3. Result card.
 4. Knowledge card.
 5. NPC reply.
@@ -337,7 +337,7 @@ Task/data rules:
 
 State/economy rules:
 
-1. Normal task reward is rank XP.
+1. Normal task reward is rank points.
 2. Mainline task energy cost is 20.
 3. Daily/activity task energy cost is 10.
 4. Gems are mainly emphasized for weekly leaderboard, creation likes, and special activity rewards.
@@ -350,6 +350,7 @@ UI implementation rules:
 3. Use paging, horizontal groups, or staged screens for dense content.
 4. Keep primary actions easy to find.
 5. Verify on mobile-sized web/device presets after significant UI changes.
+6. For web preview testing, always switch the GM tool/browser preview to a real mobile device resolution before judging product layout. Do not shrink, reposition, or redesign product UI to fit an arbitrary desktop browser viewport. Also verify a pad/tablet resolution when the task affects responsive layout.
 
 ## 13. Common Paths
 
@@ -402,7 +403,7 @@ Home:
 3. Page-flip/commission-paper transition is visible.
 4. Top bar order is avatar, flame streak, gems, energy.
 5. Bottom tabs are only home, growth, activity, square, creation.
-6. Mission card includes task type, publisher avatar, two-row publisher info, region, title, objective, countdown, EXP, energy cost, CTA.
+6. Mission card includes task type, publisher avatar, two-row publisher info, region, title, objective, countdown, points, energy cost, CTA.
 
 Growth:
 
@@ -430,7 +431,7 @@ Task:
 Settlement:
 
 1. Shows five-star rating.
-2. Shows rank XP/star progress.
+2. Shows rank point/star progress.
 3. Shows result card, knowledge card, and NPC reply.
 4. Does not show six ability reward or today briefing.
 
@@ -441,4 +442,3 @@ Settlement:
 3. Be explicit about what was tested and what was not tested.
 4. Do not claim an experience is complete without checking it in browser/device preview when practical.
 5. If a product conflict is unclear, cite the relevant rule or document and make a conservative decision.
-

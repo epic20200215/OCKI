@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { Children, type ReactNode, useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { Image, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,9 +12,14 @@ type Props = {
   children: ReactNode;
   scroll?: boolean;
   topSlot?: ReactNode;
+  topSlotEdgeToEdge?: boolean;
   scrollViewProps?: Omit<ScrollViewProps, 'children' | 'style' | 'contentContainerStyle'>;
   entranceAnimation?: boolean;
+  topSlotEntranceAnimation?: boolean;
+  homeBackground?: boolean;
 };
+
+const HOME_BG = require('../../assets/images/home/home-background.png');
 
 function PaperGridBackground() {
   return (
@@ -67,7 +72,16 @@ function SectionEntrance({
   );
 }
 
-export function ScreenScaffold({ children, scroll, topSlot, scrollViewProps, entranceAnimation = false }: Props) {
+export function ScreenScaffold({
+  children,
+  scroll,
+  topSlot,
+  topSlotEdgeToEdge = false,
+  scrollViewProps,
+  entranceAnimation = false,
+  topSlotEntranceAnimation,
+  homeBackground = false,
+}: Props) {
   const [triggerKey, setTriggerKey] = useState(0);
   useFocusEffect(
     useCallback(() => {
@@ -76,15 +90,25 @@ export function ScreenScaffold({ children, scroll, topSlot, scrollViewProps, ent
   );
 
   const childList = useMemo(() => Children.toArray(children), [children]);
+  const topSlotAnimationEnabled = topSlotEntranceAnimation ?? entranceAnimation;
+  const Container = homeBackground ? View : SafeAreaView;
+  const containerProps = homeBackground ? {} : { edges: ['top'] as const };
+  const background = homeBackground ? (
+    <Image source={HOME_BG} style={styles.homeBg} resizeMode="cover" />
+  ) : (
+    <PaperGridBackground />
+  );
 
   if (scroll) {
     return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
+      <Container style={styles.safe} {...containerProps}>
         <View style={styles.inner}>
-          <PaperGridBackground />
+          {background}
           {topSlot ? (
-            <TopEntrance triggerKey={triggerKey} enabled={entranceAnimation}>
-              <EditableView editorKey="scaffold.v2.top-slot" style={styles.topSlot}>
+            <TopEntrance triggerKey={triggerKey} enabled={topSlotAnimationEnabled}>
+              <EditableView
+                editorKey="scaffold.v2.top-slot"
+                style={[styles.topSlot, topSlotEdgeToEdge && styles.topSlotEdgeToEdge]}>
                 {topSlot}
               </EditableView>
             </TopEntrance>
@@ -109,24 +133,26 @@ export function ScreenScaffold({ children, scroll, topSlot, scrollViewProps, ent
             </View>
           </ScrollView>
         </View>
-      </SafeAreaView>
+      </Container>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <Container style={styles.safe} {...containerProps}>
       <View style={styles.inner}>
-        <PaperGridBackground />
+        {background}
         {topSlot ? (
-          <TopEntrance triggerKey={triggerKey} enabled={entranceAnimation}>
-            <EditableView editorKey="scaffold.v2.top-slot.static" style={styles.topSlot}>
+          <TopEntrance triggerKey={triggerKey} enabled={topSlotAnimationEnabled}>
+            <EditableView
+              editorKey="scaffold.v2.top-slot.static"
+              style={[styles.topSlot, topSlotEdgeToEdge && styles.topSlotEdgeToEdge]}>
               {topSlot}
             </EditableView>
           </TopEntrance>
         ) : null}
         <View style={styles.staticChildren}>{children}</View>
       </View>
-    </SafeAreaView>
+    </Container>
   );
 }
 
@@ -142,11 +168,25 @@ const styles = StyleSheet.create({
   paperBg: {
     ...StyleSheet.absoluteFillObject,
   },
+  homeBg: {
+    position: 'absolute',
+    left: '-4%',
+    top: '-2%',
+    width: '108%',
+    height: '104%',
+  },
   topSlot: {
     paddingHorizontal: OckiTheme.spacing.screenHorizontal,
     paddingTop: 12,
     paddingBottom: 6,
     backgroundColor: 'transparent',
+  },
+  topSlotEdgeToEdge: {
+    height: 120,
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    alignItems: 'center',
   },
   scrollContent: {
     paddingBottom: OckiTheme.spacing.module * 2,

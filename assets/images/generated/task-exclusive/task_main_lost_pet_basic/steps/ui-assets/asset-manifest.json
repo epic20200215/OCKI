@@ -1,0 +1,129 @@
+{
+  "taskId": "task_main_lost_pet_basic",
+  "designResolution": "1179x2556",
+  "logicalPreviewResolution": "393x852",
+  "replacementRule": "Replace any PNG with the same filename to update the composed UI without changing code.",
+  "assets": [
+    {
+      "id": "B01-yaya-call-portrait",
+      "stepId": "B01",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B01-yaya-call-portrait.png",
+      "size": "900x1200",
+      "format": "png-alpha",
+      "targetBytes": 307200,
+      "actualBytes": 53529,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, bright cute town resident girl NPC calling for help, worried but gentle expression, holding a small phone, warm pastel clothes, child-friendly cartoon, clean outline, no text, no dark shadows"
+    },
+    {
+      "id": "B01-call-device",
+      "stepId": "B01",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B01-call-device.png",
+      "size": "800x800",
+      "format": "png-alpha",
+      "targetBytes": 184320,
+      "actualBytes": 48760,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, cute rounded mobile communicator prop, bright cream and sky blue colors, small call icon shape but no text, clean cartoon UI asset"
+    },
+    {
+      "id": "B03-cleaning-table",
+      "stepId": "B03",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B03-cleaning-table.png",
+      "size": "1179x900",
+      "format": "png-alpha",
+      "targetBytes": 460800,
+      "actualBytes": 100630,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, bright cartoon sorting table for data cleaning, two clean trays, small brush and check mark stickers, warm yellow and mint colors, no text"
+    },
+    {
+      "id": "B04-label-sticker-board",
+      "stepId": "B04",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B04-label-sticker-board.png",
+      "size": "1179x900",
+      "format": "png-alpha",
+      "targetBytes": 460800,
+      "actualBytes": 71705,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, bright cartoon label board with colorful blank stickers, habit icons, location icons, clean educational game UI prop, no text"
+    },
+    {
+      "id": "B05-ai-strategy-desk",
+      "stepId": "B05",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B05-ai-strategy-desk.png",
+      "size": "1179x1000",
+      "format": "png-alpha",
+      "targetBytes": 512000,
+      "actualBytes": 98137,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, bright AI strategy workbench for children, small friendly robot light device, cards connected by simple lines, warm daylight, no text, no dark sci-fi"
+    },
+    {
+      "id": "B06-ai-generator-core",
+      "stepId": "B06",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B06-ai-generator-core.png",
+      "size": "1179x1100",
+      "format": "png-alpha",
+      "targetBytes": 563200,
+      "actualBytes": 95104,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, cute bright AI helper machine generating ranked location cards, soft blue glow, yellow accents, friendly educational cartoon, no text, no dark background"
+    },
+    {
+      "id": "B07-quality-meter",
+      "stepId": "B07",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B07-quality-meter.png",
+      "size": "1000x420",
+      "format": "png-alpha",
+      "targetBytes": 225280,
+      "actualBytes": 13153,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, one isolated horizontal rounded quality meter only, three to four pastel segments from red orange yellow to green, cream outline, no extra corner shapes, no confetti, no background panels, no text, bright cartoon UI prop"
+    },
+    {
+      "id": "B09-bakery-crate-scene",
+      "stepId": "B09",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B09-bakery-crate-scene.png",
+      "size": "1179x1300",
+      "format": "png-alpha",
+      "targetBytes": 665600,
+      "actualBytes": 95055,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, bright cozy bakery side area with warm wooden crates, soft sunlight, small hiding corner, child-friendly cartoon town, no pet visible yet, no text"
+    },
+    {
+      "id": "B11-found-pet-moment",
+      "stepId": "B11",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B11-found-pet-moment.png",
+      "size": "1179x1300",
+      "format": "png-alpha",
+      "targetBytes": 665600,
+      "actualBytes": 71972,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, isolated happy found-pet moment cutout: relieved town resident kneeling beside one small cute pet on a warm wooden crate, a few bread props near the crate only, no bakery building, no shelves touching edges, no square scene background, no floor, no text, bright cheerful cartoon"
+    },
+    {
+      "id": "B11-result-poster-prop",
+      "stepId": "B11",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/B11-result-poster-prop.png",
+      "size": "900x1200",
+      "format": "png-alpha",
+      "targetBytes": 358400,
+      "actualBytes": 73375,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, blank cheerful result poster board with ribbon and small clue icons, no text, bright pastel cartoon UI asset"
+    },
+    {
+      "id": "world-feedback-message-art",
+      "stepId": "world-feedback",
+      "file": "assets/images/generated/task-exclusive/task_main_lost_pet_basic/steps/ui-assets/world-feedback-message-art.png",
+      "size": "1179x900",
+      "format": "png-alpha",
+      "targetBytes": 512000,
+      "actualBytes": 48403,
+      "generatedBy": "imagegen-doubao-seedream-4.5-chroma-key",
+      "prompt": "Transparent background, isolated cheerful world feedback cutout: happy town resident kneeling and hugging a small safe pet, a few tiny floating celebration sparkles only, no scenery, no square panel, no colored rectangle, no buildings, no floor, no text, bright pastel cartoon"
+    }
+  ]
+}

@@ -55,6 +55,7 @@ assets/.generated-cache/
 
 # local browser/debug/test artifacts
 .chrome-*/
+.expo*.log
 .lint.out
 .type.out
 logs/
@@ -62,6 +63,9 @@ output/
 dist-dev/
 build-artifacts/
 brand-concept-temp*.png
+tmp-*.png
+tmp-figma-assets/
+assets/images/效果图对照/
 write-test.txt
 
 *storybook.log

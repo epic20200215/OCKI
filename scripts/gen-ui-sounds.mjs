@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.join(__dirname, '..', 'assets', 'sounds');
+const outDir = path.join(__dirname, '..', 'assets', 'sounds', 'task-flow');
 const sr = 22050;
 
 function writeWav(filepath, samples, sampleRate = sr) {
@@ -204,6 +204,12 @@ addBell(reveal, 0.03, midiToFreq(91), 0.11, 1700);
 addBell(reveal, 0.09, midiToFreq(98), 0.12, 1400);
 const normalizedReveal = normalize(reveal, 12000);
 
+/** Dialogue next: tiny page/chat advance blip (~0.12s). */
+const dialogueNext = makeSamples(0.12);
+addPluck(dialogueNext, 0, midiToFreq(91), 0.055, 1150, 1.05);
+addPluck(dialogueNext, 0.045, midiToFreq(96), 0.055, 920, 1.1);
+const normalizedDialogueNext = normalize(dialogueNext, 9800);
+
 /** Toy incoming call with playful urgency (~1.24s). */
 const callIncoming = makeSamples(1.24);
 for (const [start, midi, amp] of [
@@ -283,6 +289,16 @@ addBell(qualityRetry, 0.2, midiToFreq(76), 0.18, 850);
 addNoiseBurst(qualityRetry, 0.0, 0.04, 40, 6101, 45);
 const normalizedQualityRetry = normalize(qualityRetry, 11200);
 
+/** World feedback: warm message arrived flourish (~0.82s). */
+const worldFeedback = makeSamples(0.82);
+addWhoosh(worldFeedback, 0, 0.18, 36, 6901);
+addBell(worldFeedback, 0.06, midiToFreq(79), 0.18, 1200);
+addBell(worldFeedback, 0.18, midiToFreq(86), 0.2, 1500);
+addBell(worldFeedback, 0.34, midiToFreq(91), 0.22, 1600);
+addConfetti(worldFeedback, 0.24, 0.34, 88, 4, 160, 6902);
+applyEcho(worldFeedback, 0.12, 0.08);
+const normalizedWorldFeedback = normalize(worldFeedback, 11800);
+
 /** Task success: punchy cartoon celebration with a clearer hook (~2.46s). */
 const success = makeSamples(2.46);
 addWhoosh(success, 0, 0.16, 40, 7201);
@@ -332,6 +348,7 @@ const normalizedSuccess = normalize(success, 13800);
 const outputs = [
   ['ui_tap.wav', normalizedTap],
   ['ui_reveal.wav', normalizedReveal],
+  ['ui_dialogue_next.wav', normalizedDialogueNext],
   ['ui_call_incoming.wav', normalizedCallIncoming],
   ['ui_photo_board_open.wav', normalizedPhotoBoardOpen],
   ['ui_broadcast_open.wav', normalizedBroadcastOpen],
@@ -341,6 +358,7 @@ const outputs = [
   ['ui_ai_done.wav', normalizedAiDone],
   ['ui_quality_pass.wav', normalizedQualityPass],
   ['ui_quality_retry.wav', normalizedQualityRetry],
+  ['ui_world_feedback.wav', normalizedWorldFeedback],
   ['ui_success.wav', normalizedSuccess],
 ];
 

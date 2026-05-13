@@ -38,7 +38,7 @@ export type LocalSquareFeedRow =
       title: string;
       body: string;
       actionLabel: string;
-      route: '/world-map' | '/today-briefing';
+      route: '/world-map';
     }
   | {
       id: string;
@@ -107,8 +107,8 @@ function buildNewsRows(newsItems: NewsFeedItem[]): LocalSquareFeedRow[] {
       iconId: item.category === 'region_unlock' ? 'square_region_unlock' : 'square_task_feedback',
       title: item.category === 'region_unlock' ? '世界地图发生了变化' : '任务后的世界回响到了',
       body: item.body,
-      actionLabel: item.category === 'region_unlock' ? '打开地图' : '查看通讯',
-      route: item.category === 'region_unlock' ? '/world-map' : '/today-briefing',
+      actionLabel: item.category === 'region_unlock' ? '打开地图' : '查看世界反馈',
+      route: '/world-map',
     }));
 }
 

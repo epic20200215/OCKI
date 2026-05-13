@@ -1,7 +1,7 @@
-import type { AbilityKey, AbilityRewardWeights, TaskDefinition } from '@/lib/course/types';
-import { getRegionsConfig, getRewardsConfig } from '@/lib/config/appConfig';
+import type { TaskDefinition } from '@/lib/course/types';
+import { getRegionsConfig } from '@/lib/config/appConfig';
 import { STRUCTURED_TASKS, TOPICS } from '@/lib/data/tasks/registry';
-import { mainTaskGems } from '@/lib/domain/gems';
+import { computeTaskRankXp } from '@/lib/domain/rankXp';
 
 export type GmTaskCatalogRow = {
   taskId: string;
@@ -22,39 +22,6 @@ const TYPE_LABELS: Record<string, string> = {
   probe: '探针',
 };
 
-const ABILITY_LABELS: Record<AbilityKey, string> = {
-  autonomy: '自主',
-  questioning: '提问',
-  judgment: '判断',
-  creativity: '创造',
-  perception: '观察',
-  collaboration: '协作',
-};
-
-function normalizeWeights(weights?: AbilityRewardWeights): AbilityRewardWeights {
-  const fallback: AbilityRewardWeights = {
-    autonomy: 1 / 6,
-    questioning: 1 / 6,
-    judgment: 1 / 6,
-    creativity: 1 / 6,
-    perception: 1 / 6,
-    collaboration: 1 / 6,
-  };
-  if (!weights) return fallback;
-
-  const total = Object.values(weights).reduce((sum, value) => sum + (value ?? 0), 0);
-  if (total <= 0) return fallback;
-
-  return {
-    autonomy: (weights.autonomy ?? 0) / total,
-    questioning: (weights.questioning ?? 0) / total,
-    judgment: (weights.judgment ?? 0) / total,
-    creativity: (weights.creativity ?? 0) / total,
-    perception: (weights.perception ?? 0) / total,
-    collaboration: (weights.collaboration ?? 0) / total,
-  };
-}
-
 function getTaskTypeLabel(task: TaskDefinition) {
   return TYPE_LABELS[task.task_variant_type ?? ''] ?? (task.task_variant_type || '未标记');
 }
@@ -69,17 +36,14 @@ function getRealDifficulty(task: TaskDefinition) {
 }
 
 function getRewardSummary(task: TaskDefinition) {
-  const rewards = getRewardsConfig();
-  const gemReward = task.task_variant_type === 'mainline' ? mainTaskGems(rewards) : rewards.SUB_TASK_GEM_BASE;
-  const baseScore = task.base_score ?? (task.task_variant_type === 'mainline' ? 3 : 2);
-  const weights = normalizeWeights(task.ability_reward_weights);
-  const highlight = (Object.keys(weights) as AbilityKey[])
-    .sort((a, b) => weights[b] - weights[a])
-    .slice(0, 2)
-    .map((key) => ABILITY_LABELS[key])
-    .join('、');
+  const rankXp = computeTaskRankXp({
+    taskVariantType: task.task_variant_type,
+    baseScore: task.base_score,
+    qualityWeight: 1,
+    iterationBonus: 1,
+  });
 
-  return `${gemReward}晶币 / 能力${baseScore}${highlight ? ` / ${highlight}` : ''}`;
+  return `段位积分 +${rankXp}`;
 }
 
 export function buildGmTaskCatalog(): GmTaskCatalogRow[] {

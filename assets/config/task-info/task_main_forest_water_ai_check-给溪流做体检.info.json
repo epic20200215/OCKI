@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "task_id": "task_main_forest_water_ai_check",
+  "default_locale": "zh-Hans",
+  "supported_locales": [
+    "zh-Hans",
+    "en"
+  ],
+  "task": {
+    "title": {
+      "zh-Hans": "给溪流做体检",
+      "en": "给溪流做体检"
+    },
+    "type": "mainline",
+    "type_label": {
+      "zh-Hans": "主线任务",
+      "en": "Main Mission"
+    },
+    "region_id": "region_forest_echo",
+    "summary": {
+      "zh-Hans": "给溪流做体检",
+      "en": "给溪流做体检"
+    }
+  },
+  "participants": {
+    "npcs": [
+      {
+        "npc_id": "npc_guoguo",
+        "display_name": {
+          "zh-Hans": "果果",
+          "en": "Guoguo"
+        },
+        "role": "forest_ranger",
+        "avatar_asset_id": "npc_guoguo.avatar"
+      },
+      {
+        "npc_id": "npc_ocki",
+        "display_name": {
+          "zh-Hans": "奥奇",
+          "en": "Ocki"
+        },
+        "role": "forest_ranger",
+        "avatar_asset_id": "npc_ocki.avatar"
+      }
+    ],
+    "user": {
+      "display_name_source": "profile.nickname"
+    }
+  },
+  "assets": [],
+  "steps": [
+    {
+      "step_id": "F01",
+      "step_index": 0,
+      "chapter_id": "chapter_01",
+      "title": {
+        "zh-Hans": "上游样本送回来了",
+        "en": "上游样本送回来了"
+      },
+      "instruction": {
+        "zh-Hans": "果果告诉你：这次真的沿着你上次锁定的位置，把样本带回来了。",
+        "en": "果果告诉你：这次真的沿着你上次锁定的位置，把样本带回来了。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_guoguo",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "咻，我们真的是沿着你上次锁定的位置，把上游样本带回来了。",
+            "en": "咻，我们真的是沿着你上次锁定的位置，把上游样本带回来了。"
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "那这次就顺着这些样本，把真正能训练的记录再挑稳一点。",
+            "en": "那这次就顺着这些样本，把真正能训练的记录再挑稳一点。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_guoguo",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "对，先把会误导判断的记录排掉，再让它开始学。",
+            "en": "对，先把会误导判断的记录排掉，再让它开始学。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F02",
+      "step_index": 1,
+      "chapter_id": "chapter_02",
+      "title": {
+        "zh-Hans": "收集可训练的水样记录",
+        "en": "收集可训练的水样记录"
+      },
+      "instruction": {
+        "zh-Hans": "从 8 条记录里选出最能说明水质状态的 3 条。",
+        "en": "从 8 条记录里选出最能说明水质状态的 3 条。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F03",
+      "step_index": 2,
+      "chapter_id": "chapter_03",
+      "title": {
+        "zh-Hans": "清掉无效检查记录",
+        "en": "清掉无效检查记录"
+      },
+      "instruction": {
+        "zh-Hans": "让我们把最后一批数据清洗干净，找出无效干扰数据。",
+        "en": "让我们把最后一批数据清洗干净，找出无效干扰数据。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F04",
+      "step_index": 3,
+      "chapter_id": "chapter_04",
+      "title": {
+        "zh-Hans": "给水样贴检查标签",
+        "en": "给水样贴检查标签"
+      },
+      "instruction": {
+        "zh-Hans": "现在开始给数据贴标签：更像自然浑浊、更像异常风险，或需要复检。",
+        "en": "现在开始给数据贴标签：更像自然浑浊、更像异常风险，或需要复检。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "复检不是拖慢，是不给溪流下错结论。先把边界分清楚，再让它学。",
+            "en": "复检不是拖慢，是不给溪流下错结论。先把边界分清楚，再让它学。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_mumu",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "只要把自然浑浊和真正风险混在一起，后面每一步都会跟着歪。",
+            "en": "只要把自然浑浊和真正风险混在一起，后面每一步都会跟着歪。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F05",
+      "step_index": 4,
+      "chapter_id": "chapter_05",
+      "title": {
+        "zh-Hans": "选检查策略",
+        "en": "选检查策略"
+      },
+      "instruction": {
+        "zh-Hans": "哪种策略更适合做第一轮初步检查？",
+        "en": "哪种策略更适合做第一轮初步检查？"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F06",
+      "step_index": 5,
+      "chapter_id": "chapter_06",
+      "title": {
+        "zh-Hans": "生成水质初步检查助手",
+        "en": "生成水质初步检查助手"
+      },
+      "instruction": {
+        "zh-Hans": "现在开始生成 AI 工具。它会先帮我们把水样分成更安全和更可疑的几类。",
+        "en": "现在开始生成 AI 工具。它会先帮我们把水样分成更安全和更可疑的几类。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "先把它当巡查前的分流员，不是最后拍板的裁判。",
+            "en": "先把它当巡查前的分流员，不是最后拍板的裁判。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_guoguo",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "只要它能先替我们圈出更可疑的那几份，后面就能把力气花在刀刃上。",
+            "en": "只要它能先替我们圈出更可疑的那几份，后面就能把力气花在刀刃上。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F07",
+      "step_index": 6,
+      "chapter_id": "chapter_07",
+      "title": {
+        "zh-Hans": "检查溪流体检助手的质量",
+        "en": "检查溪流体检助手的质量"
+      },
+      "instruction": {
+        "zh-Hans": "先确认这批水样数据够不够稳定，再决定要不要进入真实验证。",
+        "en": "先确认这批水样数据够不够稳定，再决定要不要进入真实验证。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_guoguo",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "如果坏记录还卡在里面，它就会把自然变化也当成风险。",
+            "en": "如果坏记录还卡在里面，它就会把自然变化也当成风险。"
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "那我们先看输入稳不稳，再决定能不能拿去做真实验证。",
+            "en": "那我们先看输入稳不稳，再决定能不能拿去做真实验证。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F08",
+      "step_index": 7,
+      "chapter_id": "chapter_07",
+      "title": {
+        "zh-Hans": "返工清洗水样记录",
+        "en": "返工清洗水样记录"
+      },
+      "instruction": {
+        "zh-Hans": "把会拖累体检助手的坏记录重新挑出来，修完再重新生成一次。",
+        "en": "把会拖累体检助手的坏记录重新挑出来，修完再重新生成一次。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F09",
+      "step_index": 8,
+      "chapter_id": "chapter_08",
+      "title": {
+        "zh-Hans": "用新水样验证它",
+        "en": "用新水样验证它"
+      },
+      "instruction": {
+        "zh-Hans": "接下来要验证它是不是真的有用。哪种误判最值得先修正？",
+        "en": "接下来要验证它是不是真的有用。哪种误判最值得先修正？"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_guoguo",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "要是它把晨光反光也当成危险，我们就知道它还不够会分辨真正的异常。",
+            "en": "要是它把晨光反光也当成危险，我们就知道它还不够会分辨真正的异常。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "对，验证就是专门去试它最容易误报的地方。",
+            "en": "对，验证就是专门去试它最容易误报的地方。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "F10",
+      "step_index": 9,
+      "chapter_id": "chapter_09",
+      "title": {
+        "zh-Hans": "优化并发布结果",
+        "en": "优化并发布结果"
+      },
+      "instruction": {
+        "zh-Hans": "我们把最后一轮问题修好，再正式把结果交给森林巡查。",
+        "en": "我们把最后一轮问题修好，再正式把结果交给森林巡查。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_guoguo",
+          "expression": "celebrate",
+          "text": {
+            "zh-Hans": "现在终于能先分清哪些该立刻盯，哪些先复采，溪流那边不会再一团乱了。",
+            "en": "现在终于能先分清哪些该立刻盯，哪些先复采，溪流那边不会再一团乱了。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_mumu",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "先把第一轮边界守住，后面真的要复查时，我们就不会白跑位置。",
+            "en": "先把第一轮边界守住，后面真的要复查时，我们就不会白跑位置。"
+          }
+        }
+      ],
+      "asset_ids": []
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "chapter_01",
+      "chapter_index": 1,
+      "step_id": "F01",
+      "chapter_label": {
+        "zh-Hans": "第 1 章节",
+        "en": "Chapter 1"
+      },
+      "title": {
+        "zh-Hans": "任务开启",
+        "en": "Mission Start"
+      },
+      "description": {
+        "zh-Hans": "明确任务目标，了解任务流程。",
+        "en": "Clarify the mission goal and understand the flow."
+      },
+      "step_ids": [
+        "F01"
+      ]
+    },
+    {
+      "chapter_id": "chapter_02",
+      "chapter_index": 2,
+      "step_id": "F02",
+      "chapter_label": {
+        "zh-Hans": "第 2 章节",
+        "en": "Chapter 2"
+      },
+      "title": {
+        "zh-Hans": "收集数据",
+        "en": "Collect Data"
+      },
+      "description": {
+        "zh-Hans": "找到有用信息，收集重要数据。",
+        "en": "Find useful information and collect important data."
+      },
+      "step_ids": [
+        "F02"
+      ]
+    },
+    {
+      "chapter_id": "chapter_03",
+      "chapter_index": 3,
+      "step_id": "F03",
+      "chapter_label": {
+        "zh-Hans": "第 3 章节",
+        "en": "Chapter 3"
+      },
+      "title": {
+        "zh-Hans": "清洗数据",
+        "en": "Clean Data"
+      },
+      "description": {
+        "zh-Hans": "去掉无用信息，保留可靠数据。",
+        "en": "Remove useless information and keep reliable data."
+      },
+      "step_ids": [
+        "F03"
+      ]
+    },
+    {
+      "chapter_id": "chapter_04",
+      "chapter_index": 4,
+      "step_id": "F04",
+      "chapter_label": {
+        "zh-Hans": "第 4 章节",
+        "en": "Chapter 4"
+      },
+      "title": {
+        "zh-Hans": "数据标记",
+        "en": "Label Data"
+      },
+      "description": {
+        "zh-Hans": "给数据分类，让AI能看懂。",
+        "en": "Classify data so AI can understand it."
+      },
+      "step_ids": [
+        "F04"
+      ]
+    },
+    {
+      "chapter_id": "chapter_05",
+      "chapter_index": 5,
+      "step_id": "F05",
+      "chapter_label": {
+        "zh-Hans": "第 5 章节",
+        "en": "Chapter 5"
+      },
+      "title": {
+        "zh-Hans": "选择策略",
+        "en": "Choose Strategy"
+      },
+      "description": {
+        "zh-Hans": "选择合适方法，确定分析思路。",
+        "en": "Choose a suitable method and analysis path."
+      },
+      "step_ids": [
+        "F05"
+      ]
+    },
+    {
+      "chapter_id": "chapter_06",
+      "chapter_index": 6,
+      "step_id": "F06",
+      "chapter_label": {
+        "zh-Hans": "第 6 章节",
+        "en": "Chapter 6"
+      },
+      "title": {
+        "zh-Hans": "模型分析",
+        "en": "Model Analysis"
+      },
+      "description": {
+        "zh-Hans": "数据分析训练，生成AI模型。",
+        "en": "Analyze and train with data to generate an AI model."
+      },
+      "step_ids": [
+        "F06"
+      ]
+    },
+    {
+      "chapter_id": "chapter_07",
+      "chapter_index": 7,
+      "step_id": "F07",
+      "chapter_label": {
+        "zh-Hans": "第 7 章节",
+        "en": "Chapter 7"
+      },
+      "title": {
+        "zh-Hans": "质量检测",
+        "en": "Quality Check"
+      },
+      "description": {
+        "zh-Hans": "检查模型质量，判断能否使用。",
+        "en": "Check model quality and decide whether it can be used."
+      },
+      "step_ids": [
+        "F07",
+        "F08"
+      ]
+    },
+    {
+      "chapter_id": "chapter_08",
+      "chapter_index": 8,
+      "step_id": "F09",
+      "chapter_label": {
+        "zh-Hans": "第 8 章节",
+        "en": "Chapter 8"
+      },
+      "title": {
+        "zh-Hans": "验证结果",
+        "en": "Validate Result"
+      },
+      "description": {
+        "zh-Hans": "用新数据验证，判断结果正确性。",
+        "en": "Use new data to verify whether the result is correct."
+      },
+      "step_ids": [
+        "F09"
+      ]
+    },
+    {
+      "chapter_id": "chapter_09",
+      "chapter_index": 9,
+      "step_id": "F10",
+      "chapter_label": {
+        "zh-Hans": "第 9 章节",
+        "en": "Chapter 9"
+      },
+      "title": {
+        "zh-Hans": "优化方案",
+        "en": "Optimize Plan"
+      },
+      "description": {
+        "zh-Hans": "调整最终方案，让结果更准确。",
+        "en": "Adjust the final plan to make the result more accurate."
+      },
+      "step_ids": [
+        "F10"
+      ]
+    }
+  ]
+}

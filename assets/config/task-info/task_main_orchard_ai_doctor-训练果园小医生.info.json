@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "task_id": "task_main_orchard_ai_doctor",
+  "default_locale": "zh-Hans",
+  "supported_locales": [
+    "zh-Hans",
+    "en"
+  ],
+  "task": {
+    "title": {
+      "zh-Hans": "训练果园小医生",
+      "en": "训练果园小医生"
+    },
+    "type": "mainline",
+    "type_label": {
+      "zh-Hans": "主线任务",
+      "en": "Main Mission"
+    },
+    "region_id": "region_farm_wheat",
+    "summary": {
+      "zh-Hans": "训练果园小医生",
+      "en": "训练果园小医生"
+    }
+  },
+  "participants": {
+    "npcs": [
+      {
+        "npc_id": "npc_ahe",
+        "display_name": {
+          "zh-Hans": "阿河",
+          "en": "Ahe"
+        },
+        "role": "orchard_keeper",
+        "avatar_asset_id": "npc_ahe.avatar"
+      },
+      {
+        "npc_id": "npc_ocki",
+        "display_name": {
+          "zh-Hans": "奥奇",
+          "en": "Ocki"
+        },
+        "role": "orchard_keeper",
+        "avatar_asset_id": "npc_ocki.avatar"
+      }
+    ],
+    "user": {
+      "display_name_source": "profile.nickname"
+    }
+  },
+  "assets": [],
+  "steps": [
+    {
+      "step_id": "E01",
+      "step_index": 0,
+      "chapter_id": "chapter_01",
+      "title": {
+        "zh-Hans": "上次整理的样本派上用场了",
+        "en": "上次整理的样本派上用场了"
+      },
+      "instruction": {
+        "zh-Hans": "阿禾告诉你：上次留下的叶片样本，这次终于能拿来训练果园小医生了。",
+        "en": "阿禾告诉你：上次留下的叶片样本，这次终于能拿来训练果园小医生了。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "上次你帮我留住的那批叶片样本，这次终于能拿来训练果园小医生了。",
+            "en": "上次你帮我留住的那批叶片样本，这次终于能拿来训练果园小医生了。"
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "那这次我们就把训练前最后一轮数据再补稳一点。",
+            "en": "那这次我们就把训练前最后一轮数据再补稳一点。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "嗯，先把底子铺好，它学起来才不会东倒西歪。",
+            "en": "嗯，先把底子铺好，它学起来才不会东倒西歪。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E02",
+      "step_index": 1,
+      "chapter_id": "chapter_02",
+      "title": {
+        "zh-Hans": "补齐训练数据",
+        "en": "补齐训练数据"
+      },
+      "instruction": {
+        "zh-Hans": "从 10 张记录里挑出最值得训练的小样本。",
+        "en": "从 10 张记录里挑出最值得训练的小样本。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E03",
+      "step_index": 2,
+      "chapter_id": "chapter_03",
+      "title": {
+        "zh-Hans": "清掉坏样本和模糊图",
+        "en": "清掉坏样本和模糊图"
+      },
+      "instruction": {
+        "zh-Hans": "让我们把最后一批数据清洗干净，找出无效坏样本。",
+        "en": "让我们把最后一批数据清洗干净，找出无效坏样本。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E04",
+      "step_index": 3,
+      "chapter_id": "chapter_04",
+      "title": {
+        "zh-Hans": "给训练样本贴标签",
+        "en": "给训练样本贴标签"
+      },
+      "instruction": {
+        "zh-Hans": "现在开始给数据贴标签，把它们分成像病斑、像虫咬、像营养不足。",
+        "en": "现在开始给数据贴标签，把它们分成像病斑、像虫咬、像营养不足。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "现在这一步是在教它怎么分清不同问题。标签贴得越清楚，它后面越不容易学偏。",
+            "en": "现在这一步是在教它怎么分清不同问题。标签贴得越清楚，它后面越不容易学偏。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E05",
+      "step_index": 4,
+      "chapter_id": "chapter_05",
+      "title": {
+        "zh-Hans": "选训练策略",
+        "en": "选训练策略"
+      },
+      "instruction": {
+        "zh-Hans": "哪种办法更适合训练一个先分类、再提醒复查的小医生？",
+        "en": "哪种办法更适合训练一个先分类、再提醒复查的小医生？"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E06",
+      "step_index": 5,
+      "chapter_id": "chapter_06",
+      "title": {
+        "zh-Hans": "生成果园小医生",
+        "en": "生成果园小医生"
+      },
+      "instruction": {
+        "zh-Hans": "现在开始生成 AI 工具。它会先帮果园判断叶片更像哪一类问题，但不会直接给最终诊断。",
+        "en": "现在开始生成 AI 工具。它会先帮果园判断叶片更像哪一类问题，但不会直接给最终诊断。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "先别把它当医生，先把它当会帮我们分流问题叶片的小助手。",
+            "en": "先别把它当医生，先把它当会帮我们分流问题叶片的小助手。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "只要它能先把最该优先看的叶片挑出来，果园就能轻松不少。",
+            "en": "只要它能先把最该优先看的叶片挑出来，果园就能轻松不少。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E07",
+      "step_index": 6,
+      "chapter_id": "chapter_07",
+      "title": {
+        "zh-Hans": "检查果园小医生的训练质量",
+        "en": "检查果园小医生的训练质量"
+      },
+      "instruction": {
+        "zh-Hans": "先确认训练数据够不够干净，再决定能不能拿去做真实验证。",
+        "en": "先确认训练数据够不够干净，再决定能不能拿去做真实验证。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "只要坏样本还混在里面，它学出来的第一反应就会歪掉。",
+            "en": "只要坏样本还混在里面，它学出来的第一反应就会歪掉。"
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "那就先检查训练输入，再决定要不要继续往下验证。",
+            "en": "那就先检查训练输入，再决定要不要继续往下验证。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E08",
+      "step_index": 7,
+      "chapter_id": "chapter_07",
+      "title": {
+        "zh-Hans": "返工清洗训练样本",
+        "en": "返工清洗训练样本"
+      },
+      "instruction": {
+        "zh-Hans": "把会拖累训练的坏样本重新挑出来，修完再让小医生重学一次。",
+        "en": "把会拖累训练的坏样本重新挑出来，修完再让小医生重学一次。"
+      },
+      "dialogue_turns": [],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E09",
+      "step_index": 8,
+      "chapter_id": "chapter_08",
+      "title": {
+        "zh-Hans": "用新叶片验证它",
+        "en": "用新叶片验证它"
+      },
+      "instruction": {
+        "zh-Hans": "接下来要验证它是不是真的有用。哪一种误判最值得优先修正？",
+        "en": "接下来要验证它是不是真的有用。哪一种误判最值得优先修正？"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "这片叶子它要是还看走眼，我们就知道下一步该改哪儿了。",
+            "en": "这片叶子它要是还看走眼，我们就知道下一步该改哪儿了。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ocki",
+          "expression": "concerned",
+          "text": {
+            "zh-Hans": "验证不是挑它答对的看，是专门去找它最容易摔跤的地方。",
+            "en": "验证不是挑它答对的看，是专门去找它最容易摔跤的地方。"
+          }
+        }
+      ],
+      "asset_ids": []
+    },
+    {
+      "step_id": "E10",
+      "step_index": 9,
+      "chapter_id": "chapter_09",
+      "title": {
+        "zh-Hans": "优化并发布结果",
+        "en": "优化并发布结果"
+      },
+      "instruction": {
+        "zh-Hans": "我们来看看要怎么优化它，然后正式把结果交给果园。",
+        "en": "我们来看看要怎么优化它，然后正式把结果交给果园。"
+      },
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_ahe",
+          "expression": "celebrate",
+          "text": {
+            "zh-Hans": "今天不是一下子治好果园，是终于有了第一位能帮忙分流的帮手。",
+            "en": "今天不是一下子治好果园，是终于有了第一位能帮忙分流的帮手。"
+          }
+        },
+        {
+          "speaker": "npc",
+          "npc_id": "npc_maimai",
+          "expression": "default",
+          "text": {
+            "zh-Hans": "我会把这次修正过的结果也一起记进去，后面再看就不会断档了。",
+            "en": "我会把这次修正过的结果也一起记进去，后面再看就不会断档了。"
+          }
+        }
+      ],
+      "asset_ids": []
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "chapter_01",
+      "chapter_index": 1,
+      "step_id": "E01",
+      "chapter_label": {
+        "zh-Hans": "第 1 章节",
+        "en": "Chapter 1"
+      },
+      "title": {
+        "zh-Hans": "任务开启",
+        "en": "Mission Start"
+      },
+      "description": {
+        "zh-Hans": "明确任务目标，了解任务流程。",
+        "en": "Clarify the mission goal and understand the flow."
+      },
+      "step_ids": [
+        "E01"
+      ]
+    },
+    {
+      "chapter_id": "chapter_02",
+      "chapter_index": 2,
+      "step_id": "E02",
+      "chapter_label": {
+        "zh-Hans": "第 2 章节",
+        "en": "Chapter 2"
+      },
+      "title": {
+        "zh-Hans": "收集数据",
+        "en": "Collect Data"
+      },
+      "description": {
+        "zh-Hans": "找到有用信息，收集重要数据。",
+        "en": "Find useful information and collect important data."
+      },
+      "step_ids": [
+        "E02"
+      ]
+    },
+    {
+      "chapter_id": "chapter_03",
+      "chapter_index": 3,
+      "step_id": "E03",
+      "chapter_label": {
+        "zh-Hans": "第 3 章节",
+        "en": "Chapter 3"
+      },
+      "title": {
+        "zh-Hans": "清洗数据",
+        "en": "Clean Data"
+      },
+      "description": {
+        "zh-Hans": "去掉无用信息，保留可靠数据。",
+        "en": "Remove useless information and keep reliable data."
+      },
+      "step_ids": [
+        "E03"
+      ]
+    },
+    {
+      "chapter_id": "chapter_04",
+      "chapter_index": 4,
+      "step_id": "E04",
+      "chapter_label": {
+        "zh-Hans": "第 4 章节",
+        "en": "Chapter 4"
+      },
+      "title": {
+        "zh-Hans": "数据标记",
+        "en": "Label Data"
+      },
+      "description": {
+        "zh-Hans": "给数据分类，让AI能看懂。",
+        "en": "Classify data so AI can understand it."
+      },
+      "step_ids": [
+        "E04"
+      ]
+    },
+    {
+      "chapter_id": "chapter_05",
+      "chapter_index": 5,
+      "step_id": "E05",
+      "chapter_label": {
+        "zh-Hans": "第 5 章节",
+        "en": "Chapter 5"
+      },
+      "title": {
+        "zh-Hans": "选择策略",
+        "en": "Choose Strategy"
+      },
+      "description": {
+        "zh-Hans": "选择合适方法，确定分析思路。",
+        "en": "Choose a suitable method and analysis path."
+      },
+      "step_ids": [
+        "E05"
+      ]
+    },
+    {
+      "chapter_id": "chapter_06",
+      "chapter_index": 6,
+      "step_id": "E06",
+      "chapter_label": {
+        "zh-Hans": "第 6 章节",
+        "en": "Chapter 6"
+      },
+      "title": {
+        "zh-Hans": "模型分析",
+        "en": "Model Analysis"
+      },
+      "description": {
+        "zh-Hans": "数据分析训练，生成AI模型。",
+        "en": "Analyze and train with data to generate an AI model."
+      },
+      "step_ids": [
+        "E06"
+      ]
+    },
+    {
+      "chapter_id": "chapter_07",
+      "chapter_index": 7,
+      "step_id": "E07",
+      "chapter_label": {
+        "zh-Hans": "第 7 章节",
+        "en": "Chapter 7"
+      },
+      "title": {
+        "zh-Hans": "质量检测",
+        "en": "Quality Check"
+      },
+      "description": {
+        "zh-Hans": "检查模型质量，判断能否使用。",
+        "en": "Check model quality and decide whether it can be used."
+      },
+      "step_ids": [
+        "E07",
+        "E08"
+      ]
+    },
+    {
+      "chapter_id": "chapter_08",
+      "chapter_index": 8,
+      "step_id": "E09",
+      "chapter_label": {
+        "zh-Hans": "第 8 章节",
+        "en": "Chapter 8"
+      },
+      "title": {
+        "zh-Hans": "验证结果",
+        "en": "Validate Result"
+      },
+      "description": {
+        "zh-Hans": "用新数据验证，判断结果正确性。",
+        "en": "Use new data to verify whether the result is correct."
+      },
+      "step_ids": [
+        "E09"
+      ]
+    },
+    {
+      "chapter_id": "chapter_09",
+      "chapter_index": 9,
+      "step_id": "E10",
+      "chapter_label": {
+        "zh-Hans": "第 9 章节",
+        "en": "Chapter 9"
+      },
+      "title": {
+        "zh-Hans": "优化方案",
+        "en": "Optimize Plan"
+      },
+      "description": {
+        "zh-Hans": "调整最终方案，让结果更准确。",
+        "en": "Adjust the final plan to make the result more accurate."
+      },
+      "step_ids": [
+        "E10"
+      ]
+    }
+  ]
+}

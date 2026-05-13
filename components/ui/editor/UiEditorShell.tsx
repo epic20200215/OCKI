@@ -18,10 +18,10 @@ export function UiEditorShell({ children }: { children: React.ReactNode }) {
 
   const scale = useMemo(() => {
     if (!enabled) return 1;
-    const scaleByWidth = (width - 24) / preset.physicalWidth;
-    const scaleByHeight = (height - 36) / preset.physicalHeight;
+    const scaleByWidth = (width - 24) / preset.logicalWidth;
+    const scaleByHeight = (height - 36) / preset.logicalHeight;
     return Math.min(1, Math.max(0.15, Math.min(scaleByWidth, scaleByHeight)));
-  }, [enabled, height, preset.physicalHeight, preset.physicalWidth, width]);
+  }, [enabled, height, preset.logicalHeight, preset.logicalWidth, width]);
 
   return (
     <View style={styles.root}>
@@ -31,23 +31,15 @@ export function UiEditorShell({ children }: { children: React.ReactNode }) {
             style={[
               styles.deviceFrame,
               {
-                width: preset.physicalWidth,
-                height: preset.physicalHeight,
+                width: preset.logicalWidth,
+                height: preset.logicalHeight,
                 transform: [{ scale }],
               },
             ]}>
             <View style={styles.renderSurface}>
-              <View
-                style={[
-                  styles.appViewport,
-                  {
-                    width: preset.logicalWidth,
-                    height: preset.logicalHeight,
-                    transform: [{ scale: preset.pixelRatio }],
-                  },
-                ]}>
+              <View style={[styles.appViewport, { width: preset.logicalWidth, height: preset.logicalHeight }]}>
                 {children}
-                <UiComposerLayer gestureScale={scale * preset.pixelRatio} />
+                <UiComposerLayer gestureScale={scale} />
               </View>
             </View>
           </View>

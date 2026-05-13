@@ -3,7 +3,7 @@ import type { UiEditorDevicePreset } from '@/lib/ui-editor/types';
 export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   {
     key: 'iphone-14',
-    label: 'iPhone 14 1170x2532 @3x',
+    label: 'iPhone 14 390x844 logical',
     logicalWidth: 390,
     logicalHeight: 844,
     physicalWidth: 1170,
@@ -12,7 +12,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'iphone-15',
-    label: 'iPhone 15 1179x2556 @3x',
+    label: 'iPhone 15 393x852 logical',
     logicalWidth: 393,
     logicalHeight: 852,
     physicalWidth: 1179,
@@ -21,7 +21,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'iphone-15-pro',
-    label: 'iPhone 15 Pro 1179x2556 @3x',
+    label: 'iPhone 15 Pro 393x852 logical',
     logicalWidth: 393,
     logicalHeight: 852,
     physicalWidth: 1179,
@@ -30,7 +30,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'iphone-15-pro-max',
-    label: 'iPhone 15 Pro Max 1290x2796 @3x',
+    label: 'iPhone 15 Pro Max 430x932 logical',
     logicalWidth: 430,
     logicalHeight: 932,
     physicalWidth: 1290,
@@ -39,7 +39,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'iphone-16-pro',
-    label: 'iPhone 16 Pro 1206x2622 @3x',
+    label: 'iPhone 16 Pro 402x874 logical',
     logicalWidth: 402,
     logicalHeight: 874,
     physicalWidth: 1206,
@@ -48,7 +48,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'iphone-16-pro-max',
-    label: 'iPhone 16 Pro Max 1320x2868 @3x',
+    label: 'iPhone 16 Pro Max 440x956 logical',
     logicalWidth: 440,
     logicalHeight: 956,
     physicalWidth: 1320,
@@ -57,7 +57,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'ipad-mini',
-    label: 'iPad mini 1488x2266 @2x',
+    label: 'iPad mini 744x1133 logical',
     logicalWidth: 744,
     logicalHeight: 1133,
     physicalWidth: 1488,
@@ -66,7 +66,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'ipad-air',
-    label: 'iPad Air 1640x2360 @2x',
+    label: 'iPad Air 820x1180 logical',
     logicalWidth: 820,
     logicalHeight: 1180,
     physicalWidth: 1640,
@@ -75,7 +75,7 @@ export const UI_EDITOR_DEVICE_PRESETS: UiEditorDevicePreset[] = [
   },
   {
     key: 'ipad-pro-11',
-    label: 'iPad Pro 11 1668x2388 @2x',
+    label: 'iPad Pro 11 834x1194 logical',
     logicalWidth: 834,
     logicalHeight: 1194,
     physicalWidth: 1668,

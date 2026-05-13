@@ -51,7 +51,7 @@
 - 高价值品牌素材专用模型：`doubao-seedream-5.0-lite`
 - 普通批量素材默认先走 4.5，再退 4.0。不要把 5.0-lite 当作常规批量生图默认模型。
 - 只有品牌级关键素材才优先使用 5.0-lite，例如奥奇小章鱼、品牌主视觉、宣传级 key art，或明确标记为 premium 的素材。
-- 当前版本的常规 NPC 小头像、NPC 对话半身像、今日速递封面、任务封面、关键步骤插图，均按“先 4.5、再 4.0”的顺序处理。
+- 当前版本的常规 NPC 小头像、NPC 对话半身像、任务封面、关键步骤插图，均按“先 4.5、再 4.0”的顺序处理。
 
 ## 透明通道与背景规则
 
@@ -1237,4 +1237,3 @@ Step brief: Show a forest observation table where stream samples and note cards 
 ```text
 Step brief: Show a forest quality-check moment where the investigator compares cleaned stream clues and decides whether the generated inspection ai-model is reliable. The scene should clearly belong to the forest region of the game world. This moment belongs to the quality_check phase of the mission.
 ```
-

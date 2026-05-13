@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "task_id": "task_example_id",
+  "default_locale": "zh-Hans",
+  "supported_locales": [
+    "zh-Hans",
+    "en"
+  ],
+  "task": {
+    "title": {
+      "zh-Hans": "任务中文名",
+      "en": "Task English Name"
+    },
+    "type": "mainline",
+    "type_label": {
+      "zh-Hans": "主线任务",
+      "en": "Main Mission"
+    },
+    "region_id": "town",
+    "summary": {
+      "zh-Hans": "任务简介，用于卡片、埋点或任务说明。",
+      "en": "Task summary for cards, analytics, or task briefings."
+    }
+  },
+  "participants": {
+    "npcs": [
+      {
+        "npc_id": "npc_example",
+        "display_name": {
+          "zh-Hans": "NPC中文名",
+          "en": "NPC English Name"
+        },
+        "role": "task_specific_role",
+        "avatar_asset_id": "npc_example.avatar",
+        "dialogue_portrait_asset_ids": {
+          "default": "npc_example.dialogue.default",
+          "concerned": "npc_example.dialogue.concerned",
+          "celebrate": "npc_example.dialogue.celebrate",
+          "sad": "npc_example.dialogue.sad"
+        }
+      }
+    ],
+    "user": {
+      "display_name_source": "profile.nickname",
+      "dialogue_portrait_asset_id": "user.dialogue.default"
+    }
+  },
+  "assets": [
+    {
+      "id": "task_example.step01.art",
+      "kind": "step_art",
+      "path": "assets/images/generated/task-exclusive/task_example_id/steps/ui-assets/step01.png",
+      "notes": {
+        "zh-Hans": "任务专属步骤素材说明。",
+        "en": "Task-specific step asset notes."
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "chapter_id": "chapter_01",
+      "chapter_index": 1,
+      "step_id": "B01",
+      "chapter_label": {
+        "zh-Hans": "第 1 章节",
+        "en": "Chapter 1"
+      },
+      "title": {
+        "zh-Hans": "任务开启",
+        "en": "Mission Start"
+      },
+      "description": {
+        "zh-Hans": "明确任务目标，了解任务流程。",
+        "en": "Clarify the mission goal and understand the flow."
+      },
+      "step_ids": [
+        "B01"
+      ]
+    },
+    {
+      "chapter_id": "chapter_02",
+      "chapter_index": 2,
+      "step_id": "B02",
+      "chapter_label": {
+        "zh-Hans": "第 2 章节",
+        "en": "Chapter 2"
+      },
+      "title": {
+        "zh-Hans": "收集数据",
+        "en": "Collect Data"
+      },
+      "description": {
+        "zh-Hans": "找到有用信息，收集重要数据。",
+        "en": "Find useful information and collect important data."
+      },
+      "step_ids": [
+        "B02"
+      ]
+    },
+    {
+      "chapter_id": "chapter_03",
+      "chapter_index": 3,
+      "step_id": "B03",
+      "chapter_label": {
+        "zh-Hans": "第 3 章节",
+        "en": "Chapter 3"
+      },
+      "title": {
+        "zh-Hans": "清洗数据",
+        "en": "Clean Data"
+      },
+      "description": {
+        "zh-Hans": "去掉无用信息，保留可靠数据。",
+        "en": "Remove useless information and keep reliable data."
+      },
+      "step_ids": [
+        "B03"
+      ]
+    },
+    {
+      "chapter_id": "chapter_04",
+      "chapter_index": 4,
+      "step_id": "B04",
+      "chapter_label": {
+        "zh-Hans": "第 4 章节",
+        "en": "Chapter 4"
+      },
+      "title": {
+        "zh-Hans": "数据标记",
+        "en": "Label Data"
+      },
+      "description": {
+        "zh-Hans": "给数据分类，让AI能看懂。",
+        "en": "Classify data so AI can understand it."
+      },
+      "step_ids": [
+        "B04"
+      ]
+    },
+    {
+      "chapter_id": "chapter_05",
+      "chapter_index": 5,
+      "step_id": "B05",
+      "chapter_label": {
+        "zh-Hans": "第 5 章节",
+        "en": "Chapter 5"
+      },
+      "title": {
+        "zh-Hans": "选择策略",
+        "en": "Choose Strategy"
+      },
+      "description": {
+        "zh-Hans": "选择合适方法，确定分析思路。",
+        "en": "Choose a suitable method and analysis path."
+      },
+      "step_ids": [
+        "B05"
+      ]
+    },
+    {
+      "chapter_id": "chapter_06",
+      "chapter_index": 6,
+      "step_id": "B06",
+      "chapter_label": {
+        "zh-Hans": "第 6 章节",
+        "en": "Chapter 6"
+      },
+      "title": {
+        "zh-Hans": "模型分析",
+        "en": "Model Analysis"
+      },
+      "description": {
+        "zh-Hans": "数据分析训练，生成AI模型。",
+        "en": "Analyze and train with data to generate an AI model."
+      },
+      "step_ids": [
+        "B06"
+      ]
+    },
+    {
+      "chapter_id": "chapter_07",
+      "chapter_index": 7,
+      "step_id": "B07",
+      "chapter_label": {
+        "zh-Hans": "第 7 章节",
+        "en": "Chapter 7"
+      },
+      "title": {
+        "zh-Hans": "质量检测",
+        "en": "Quality Check"
+      },
+      "description": {
+        "zh-Hans": "检查模型质量，判断能否使用。质量未达标时在本章节内返工优化。",
+        "en": "Check model quality and rework inside this chapter if quality is not good enough."
+      },
+      "step_ids": [
+        "B07",
+        "B08"
+      ]
+    },
+    {
+      "chapter_id": "chapter_08",
+      "chapter_index": 8,
+      "step_id": "B08",
+      "chapter_label": {
+        "zh-Hans": "第 8 章节",
+        "en": "Chapter 8"
+      },
+      "title": {
+        "zh-Hans": "验证结果",
+        "en": "Validate Result"
+      },
+      "description": {
+        "zh-Hans": "用新数据验证，判断结果正确性。",
+        "en": "Use new data to verify whether the result is correct."
+      },
+      "step_ids": [
+        "B08"
+      ]
+    },
+    {
+      "chapter_id": "chapter_09",
+      "chapter_index": 9,
+      "step_id": "B09",
+      "chapter_label": {
+        "zh-Hans": "第 9 章节",
+        "en": "Chapter 9"
+      },
+      "title": {
+        "zh-Hans": "优化方案",
+        "en": "Optimize Plan"
+      },
+      "description": {
+        "zh-Hans": "调整最终方案，让结果更准确。",
+        "en": "Adjust the final plan to make the result more accurate."
+      },
+      "step_ids": [
+        "B09"
+      ]
+    },
+    {
+      "chapter_id": "chapter_10",
+      "chapter_index": 10,
+      "step_id": "B10",
+      "chapter_label": {
+        "zh-Hans": "第 10 章节",
+        "en": "Chapter 10"
+      },
+      "title": {
+        "zh-Hans": "发布成果",
+        "en": "Publish Result"
+      },
+      "description": {
+        "zh-Hans": "整理最终结果，展示解决过程。",
+        "en": "Organize the final result and show the solution process."
+      },
+      "step_ids": [
+        "B10"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "B01",
+      "step_index": 0,
+      "chapter_id": "chapter_01",
+      "title": {
+        "zh-Hans": "步骤中文标题",
+        "en": "Step English Title"
+      },
+      "instruction": {
+        "zh-Hans": "步骤中文说明。",
+        "en": "Step English instruction."
+      },
+      "ui_shell": "incoming_call",
+      "focus_npc_id": "npc_example",
+      "dialogue_turns": [
+        {
+          "speaker": "npc",
+          "npc_id": "npc_example",
+          "expression": "sad",
+          "text": {
+            "zh-Hans": "NPC中文对白。",
+            "en": "NPC English dialogue."
+          }
+        },
+        {
+          "speaker": "player",
+          "text": {
+            "zh-Hans": "用户中文对白。",
+            "en": "Player English dialogue."
+          }
+        }
+      ],
+      "asset_ids": [
+        "task_example.step01.art"
+      ]
+    }
+  ]
+}

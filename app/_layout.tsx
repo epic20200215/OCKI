@@ -1,14 +1,14 @@
 import { ThemeProvider } from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { Platform } from 'react-native';
+import { Platform, useColorScheme as useNativeColorScheme } from 'react-native';
 import 'react-native-reanimated';
 
 import { UiEditorShell } from '@/components/ui/editor/UiEditorShell';
-import { useColorScheme } from '@/components/useColorScheme';
 import { StitchSplashScreen } from '@/components/splash/StitchSplashScreen';
 import { WebPreviewShell } from '@/components/web/WebPreviewShell';
 import {
@@ -21,6 +21,7 @@ import { preloadUiSounds } from '@/lib/audio/sfx';
 import { i18n, initI18n } from '@/lib/i18n';
 import { useUserStore } from '@/lib/stores/userStore';
 import { getNavigationTheme } from '@/lib/theme/navigationTheme';
+import '@/lib/theme/loadCartoonFonts';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -49,6 +50,12 @@ function I18nBootFallback() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    'OckiNotoSansSC-Bold': require('../assets/fonts/NotoSansSC-Bold.otf'),
+    'ZCOOLKuaiLe-Regular': require('../assets/fonts/ZCOOLKuaiLe-Regular.ttf'),
+    'ZCOOLQingKeHuangYou-Regular': require('../assets/fonts/ZCOOLQingKeHuangYou-Regular.ttf'),
+    'MaShanZheng-Regular': require('../assets/fonts/MaShanZheng-Regular.ttf'),
+  });
   const [i18nReady, setI18nReady] = useState(false);
   const [bootSplashDone, setBootSplashDone] = useState(false);
   const localeOverride = useUserStore((s) => s.localeOverride);
@@ -114,7 +121,44 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (!i18nReady || !bootSplashDone) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+
+    const elements = [
+      document.documentElement,
+      document.body,
+      document.getElementById('root'),
+      document.getElementById('expo-root'),
+    ].filter(Boolean) as HTMLElement[];
+    const previous = elements.map((element) => ({
+      element,
+      height: element.style.height,
+      minHeight: element.style.minHeight,
+      margin: element.style.margin,
+      overflow: element.style.overflow,
+      width: element.style.width,
+    }));
+
+    elements.forEach((element) => {
+      element.style.width = '100%';
+      element.style.height = '100%';
+      element.style.minHeight = '100%';
+      element.style.margin = '0';
+      element.style.overflow = 'hidden';
+    });
+
+    return () => {
+      previous.forEach(({ element, height, minHeight, margin, overflow, width }) => {
+        element.style.width = width;
+        element.style.height = height;
+        element.style.minHeight = minHeight;
+        element.style.margin = margin;
+        element.style.overflow = overflow;
+      });
+    };
+  }, []);
+
+  if (!fontsLoaded || !i18nReady || !bootSplashDone) {
     return <I18nBootFallback />;
   }
 
@@ -129,13 +173,13 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const { t } = useTranslation();
-  const colorScheme = useColorScheme();
-  const uiEditorEnabled = __DEV__ || process.env.EXPO_PUBLIC_UI_EDITOR === '1';
+  const colorScheme = useNativeColorScheme() ?? 'light';
+  const uiEditorEnabled = Platform.OS === 'web' || __DEV__ || process.env.EXPO_PUBLIC_UI_EDITOR === '1';
   const webDeviceFrameEnabled = Platform.OS === 'web' && process.env.EXPO_PUBLIC_WEB_DEVICE_FRAME === '1';
 
   const stack = uiEditorEnabled ? (
     <UiEditorShell>
-      <Stack>
+        <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="preview-home" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />

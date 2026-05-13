@@ -17,6 +17,7 @@ import {
   type NewsFeedItem,
 } from '@/lib/db/newsFeedRepository';
 import { useUserStore } from '@/lib/stores/userStore';
+import { OckiFontStyles } from '@/lib/theme/typography';
 import { buildWorldMapRows } from '@/lib/world/worldMapRows';
 
 export default function WorldMapScreen() {
@@ -89,7 +90,7 @@ export default function WorldMapScreen() {
             const { taskId, role } = item.action;
             action = () =>
               router.push({
-                pathname: '/demo-task',
+                pathname: '/(db)/demo-task',
                 params: { taskId, role },
               });
           } else if (item.action?.kind === 'route') {
@@ -240,6 +241,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   regionName: {
+    ...OckiFontStyles.fontStory,
     flex: 1,
     fontSize: 25,
     lineHeight: 28,
@@ -263,6 +265,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   metaPillText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 11,
     fontWeight: '800',
     color: OckiTheme.color.outlineStrong,
@@ -301,6 +304,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statePillText: {
+    ...OckiFontStyles.fontTitle,
     fontSize: 11,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,
@@ -332,6 +336,7 @@ const styles = StyleSheet.create({
     borderRightColor: OckiTheme.color.outlineStrong,
   },
   progressText: {
+    ...OckiFontStyles.fontCartoon,
     fontSize: 12,
     fontWeight: '900',
     color: OckiTheme.color.outlineStrong,

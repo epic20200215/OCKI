@@ -77,7 +77,7 @@ type SquareFeedRow = {
   actionTarget?:
     | { kind: 'result'; cardId: string }
     | { kind: 'achievement'; achievementId: string }
-    | { kind: 'route'; pathname: '/world-map' | '/today-briefing' | '/growth' };
+    | { kind: 'route'; pathname: '/world-map' | '/growth' };
 };
 
 function pickRecommendedUsers(
