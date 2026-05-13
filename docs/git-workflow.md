@@ -1,87 +1,98 @@
 # Git Workflow
 
-This repository uses `main` as the stable trunk branch. Product work should happen on short-lived feature or fix branches, then merge back through a reviewed pull request.
+This repository continues to be the home for the OCKI new product. V1 is archived for reference only and will not be maintained.
 
-## Branch Roles
+## Repository Policy
 
-- `main`: stable trunk. It should always build, pass checks, and be safe to release from.
-- `feature/<short-name>`: new product functionality, UI work, content systems, or experiments intended to merge.
-- `fix/<short-name>`: bug fixes.
-- `chore/<short-name>`: dependency, tooling, documentation, or maintenance changes.
-- `hotfix/<short-name>`: urgent production fix. Keep this very small and merge as soon as checks pass.
+- Remote repository: `https://github.com/epic20200215/OCKI.git`
+- `main` represents the current new-product trunk.
+- V1 is preserved by the Git tag `v1-archive-20260513`.
+- Do not commit a full copied legacy project into this repository.
+- Do not rewrite published history with force pushes.
+- Do not delete the remote archive tag.
 
-## Daily Flow
+## Current Branch Roles
 
-1. Start from a fresh trunk:
+- `main`: new product trunk. It should keep the reusable Expo, Web preview, and packaging foundation in a buildable state.
+- `v2/new-product-foundation`: first V2 reconstruction branch for removing old product layers and rebuilding the new foundation.
+- `fix/<short-name>`: small fixes for the current new-product trunk.
+- `chore/<short-name>`: tooling, documentation, dependency, or cleanup work.
+- `hotfix/<short-name>`: urgent repair only.
+
+The previous branch `codex/clean-release-20260513` is the cleaned V1 baseline that should be advanced into `main` before V2 deletion work begins.
+
+## V1 Archive Point
+
+Before old pages, old tasks, old planning documents, or old resources are removed from trunk, preserve this tag:
+
+```powershell
+git tag -a v1-archive-20260513 -m "OCKI V1 archived before new product reconstruction"
+git push origin v1-archive-20260513
+```
+
+Use this tag or the local backup to inspect old implementation details. Do not restore old product code to `main` unless explicitly needed for the new product.
+
+## V2 Reconstruction Flow
+
+1. Advance the cleaned baseline to `main`:
 
 ```powershell
 git switch main
-git pull --ff-only origin main
+git merge --ff-only codex/clean-release-20260513
+git push origin main
 ```
 
-2. Create a focused branch:
+2. Create the V1 archive tag if it does not already exist:
 
 ```powershell
-git switch -c feature/task-pack-unlock-flow
+git tag -a v1-archive-20260513 -m "OCKI V1 archived before new product reconstruction"
+git push origin v1-archive-20260513
 ```
 
-3. Commit small, reviewable changes:
+3. Start the new product foundation branch:
 
 ```powershell
-git status
-git add -A
-git commit -m "feat: add task pack unlock flow"
+git switch -c v2/new-product-foundation
+git push -u origin v2/new-product-foundation
 ```
 
-4. Verify before pushing:
+4. On the V2 branch, remove or disconnect old product layers and keep reusable infrastructure:
+
+- Keep Expo / React Native / Expo Router.
+- Keep Web PC preview scripts.
+- Keep Android / EAS packaging configuration.
+- Keep TypeScript, lint, test, and release-readiness tooling.
+- Remove old product screens, old task flows, old planning documents, and old assets when they are no longer needed.
+
+## Verification
+
+Before pushing meaningful V2 changes, run the checks that match the change:
 
 ```powershell
-npm run lint
 npm run typecheck
+npm run lint
 npm test
 ```
 
-5. Push the branch and open a pull request:
+For packaging or release-flow changes:
 
 ```powershell
-git push -u origin feature/task-pack-unlock-flow
+npm run verify:release
 ```
 
-6. Merge only after review and checks pass. Prefer squash merge for small feature branches so `main` stays easy to read.
-
-## Keeping Branches Safe
-
-- Keep branches short-lived, ideally one feature or one bug fix per branch.
-- Pull from `main` before starting work and before final verification.
-- Do not commit generated build output, local logs, temporary images, credentials, or machine-specific SDK files.
-- If a feature is risky or incomplete, hide it behind a feature flag or keep it out of `main`.
-- If `main` breaks, stop new merges until it is fixed. The fix should be the next PR unless it is truly urgent enough for a hotfix.
-
-## Recommended GitHub Branch Protection
-
-Enable branch protection for `main` in GitHub:
-
-- Require pull request before merging.
-- Require at least one approval.
-- Require status checks to pass before merging.
-- Require branches to be up to date before merging.
-- Block force pushes.
-- Block branch deletion.
-- Restrict who can push directly to `main` if multiple people work on the repository.
-
-## Emergency Fix Flow
-
-Use this only when the trunk needs a small urgent repair:
+For browser preview changes:
 
 ```powershell
-git switch main
-git pull --ff-only origin main
-git switch -c hotfix/fix-startup-crash
-# make the smallest safe change
-npm run lint
-npm run typecheck
-npm test
-git push -u origin hotfix/fix-startup-crash
+npm run web
+npm run web:gm
 ```
 
-Open a pull request, merge after checks pass, then immediately update any active feature branches from `main`.
+## Local Archive
+
+A full local backup may exist outside the Git worktree, for example:
+
+```text
+F:\cursor\OCKI\archives\ocki-v1-20260513\
+```
+
+If an archive directory is ever placed inside the Git worktree, keep it ignored. The repository history and `v1-archive-20260513` tag are the source of truth for archived code inside Git.

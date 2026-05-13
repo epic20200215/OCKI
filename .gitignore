@@ -54,6 +54,7 @@ pnpm-debug.*
 assets/.generated-cache/
 
 # local browser/debug/test artifacts
+archives/
 .chrome-*/
 .expo*.log
 .lint.out
